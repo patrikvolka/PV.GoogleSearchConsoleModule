@@ -1,0 +1,150 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleComparisonData
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@*
+    Záložka Srovnání: souhrn aktuálního a srovnávaného období a největší změny dotazů a stránek.
+    Data počítá SearchConsoleAnalysisService.GetComparisonAsync, tabulky šablona _ComparisonTable.
+*@
+@{
+    ViewData["Title"] = T["Google Search Console – Comparison"].Value;
+    var current = Model.Current;
+    var previous = Model.Previous;
+    var periodText = T["{0} – {1}", Model.StartDate.ToString("d"), Model.EndDate.ToString("d")];
+    var comparisonText = T["{0} – {1}", Model.ComparisonStartDate.ToString("d"), Model.ComparisonEndDate.ToString("d")];
+    var toolbar = new SearchConsoleToolbarViewModel { ActiveTab = SearchConsoleTab.Comparison, Days = Model.Days, SearchType = Model.SearchType, Brand = Model.Brand, ComparisonMode = Model.Mode };
+
+    // Relativní změna v procentech; bez hodnoty ve srovnávaném období se nezobrazuje.
+    string Percent(double now, double before)
+        => before == 0 ? string.Empty : ((now - before) / before).ToString("+0.0%;-0.0%;0.0%");
+
+    // Barva změny: zlepšení zeleně, zhoršení červeně (u pozice je zlepšení pokles čísla).
+    string ChangeClass(double change) => change > 0 ? "text-success" : change < 0 ? "text-danger" : "text-body-secondary";
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Google Search Console – Comparison"]</h1>
+
+    @if (ViewBag.NotConfigured == true)
+    {
+        <div class="alert alert-secondary text-center p-4">
+            <h3>@T["Google Search Console is not configured"]</h3>
+            <p>@T["To view data, you must first configure the connection to the Google Search Console API."]</p>
+            <a href="@Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId })" class="btn btn-primary">@T["Go to Settings"]</a>
+        </div>
+    }
+    else
+    {
+        <partial name="_Toolbar" model="toolbar" />
+
+        if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        else
+        {
+            <partial name="_FilterNotice" model="new SearchConsoleFilterNoticeViewModel(Model.Brand, false, null)" />
+
+            @if (Model.ComparisonStartsBeforeRetention)
+            {
+                <div class="alert alert-warning small">@T["Part of the comparison period is older than 16 months. Search Console no longer has data for it, so the comparison is distorted. Choose a shorter period."]</div>
+            }
+
+            <p class="text-body-secondary small">
+                @T["Current period: {0}. Compared with: {1}. The comparison uses complete data only.", periodText, comparisonText]
+            </p>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Clicks"]</h3>
+                            <div class="gsc-metric-value">@current.Clicks.ToString("N0")</div>
+                            <div class="small">
+                                <span class="@ChangeClass(current.Clicks - previous.Clicks)">@((current.Clicks - previous.Clicks).ToString("+#,0;-#,0;0")) @Percent(current.Clicks, previous.Clicks)</span>
+                                <span class="text-body-secondary">(@previous.Clicks.ToString("N0"))</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Impressions"]</h3>
+                            <div class="gsc-metric-value">@current.Impressions.ToString("N0")</div>
+                            <div class="small">
+                                <span class="@ChangeClass(current.Impressions - previous.Impressions)">@((current.Impressions - previous.Impressions).ToString("+#,0;-#,0;0")) @Percent(current.Impressions, previous.Impressions)</span>
+                                <span class="text-body-secondary">(@previous.Impressions.ToString("N0"))</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Average CTR"]</h3>
+                            <div class="gsc-metric-value">@current.Ctr.ToString("P2")</div>
+                            <div class="small">
+                                <span class="@ChangeClass(current.Ctr - previous.Ctr)">@T["{0} pp", ((current.Ctr - previous.Ctr) * 100).ToString("+0.00;-0.00;0.00")]</span>
+                                <span class="text-body-secondary">(@previous.Ctr.ToString("P2"))</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Average Position"]</h3>
+                            @if (Model.QueriesSupported)
+                            {
+                                <div class="gsc-metric-value">@current.Position.ToString("F1")</div>
+                                <div class="small">
+                                    <span class="@ChangeClass(previous.Position - current.Position)">@((current.Position - previous.Position).ToString("+0.0;-0.0;0.0"))</span>
+                                    <span class="text-body-secondary">(@previous.Position.ToString("F1"))</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="gsc-metric-value">—</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.IsTruncated)
+            {
+                <div class="alert alert-secondary small">@T["The site has many queries or pages, only the ones with the most clicks were compared. Some items in New and Lost may only have dropped out of the compared list in the other period."]</div>
+            }
+
+            @if (Model.QueriesSupported)
+            {
+                <div class="row g-3 mb-3">
+                    <div class="col-xl-6">
+                        @await Html.PartialAsync("_ComparisonTable", new SearchConsoleComparisonTableViewModel(T["Queries with the largest decline"].Value, T["Query"].Value, Model.QueryDeclines, SearchConsoleComparisonTableKind.Change, toolbar, SearchConsoleDetailKind.Query))
+                    </div>
+                    <div class="col-xl-6">
+                        @await Html.PartialAsync("_ComparisonTable", new SearchConsoleComparisonTableViewModel(T["Queries with the largest growth"].Value, T["Query"].Value, Model.QueryGains, SearchConsoleComparisonTableKind.Change, toolbar, SearchConsoleDetailKind.Query))
+                    </div>
+                    <div class="col-xl-6">
+                        @await Html.PartialAsync("_ComparisonTable", new SearchConsoleComparisonTableViewModel(T["New queries"].Value, T["Query"].Value, Model.NewQueries, SearchConsoleComparisonTableKind.New, toolbar, SearchConsoleDetailKind.Query))
+                    </div>
+                    <div class="col-xl-6">
+                        @await Html.PartialAsync("_ComparisonTable", new SearchConsoleComparisonTableViewModel(T["Lost queries"].Value, T["Query"].Value, Model.LostQueries, SearchConsoleComparisonTableKind.Lost, toolbar, SearchConsoleDetailKind.Query))
+                    </div>
+                </div>
+            }
+
+            <div class="row g-3 mb-3">
+                <div class="col-xl-6">
+                    @await Html.PartialAsync("_ComparisonTable", new SearchConsoleComparisonTableViewModel(T["Pages with the largest decline"].Value, T["Page"].Value, Model.PageDeclines, SearchConsoleComparisonTableKind.Change, toolbar, SearchConsoleDetailKind.Page, Model.QueriesSupported))
+                </div>
+                <div class="col-xl-6">
+                    @await Html.PartialAsync("_ComparisonTable", new SearchConsoleComparisonTableViewModel(T["Pages with the largest growth"].Value, T["Page"].Value, Model.PageGains, SearchConsoleComparisonTableKind.Change, toolbar, SearchConsoleDetailKind.Page, Model.QueriesSupported))
+                </div>
+            </div>
+        }
+    }
+</div>

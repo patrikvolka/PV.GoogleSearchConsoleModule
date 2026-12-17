@@ -1,0 +1,41 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleChartViewModel
+@using System.Text.Json
+@using PV.GoogleSearchConsoleModule
+@*
+    Graf vývoje kliknutí a zobrazení v čase (přehled a detail). Data a popisky jdou do <script type="application/json">,
+    vykresluje je dashboard.js. Na stránce smí být jen jeden graf (pevné id canvasu).
+*@
+@if (Model.Data.Count > 0)
+{
+    var firstIncomplete = Model.FirstIncompleteDate;
+    var chartData = new
+    {
+        labels = Model.Data.Select(d => d.Date.ToString("d")),
+        clicks = Model.Data.Select(d => d.Clicks),
+        impressions = Model.Data.Select(d => d.Impressions),
+        // Index prvního dne s neúplnými daty (čerstvá data), -1 = všechny dny jsou úplné.
+        incompleteFrom = firstIncomplete is { } incomplete
+            ? Model.Data.ToList().FindIndex(d => DateOnly.FromDateTime(d.Date) >= incomplete)
+            : -1,
+        i18n = new
+        {
+            date = T["Date"].Value,
+            clicks = T["Clicks"].Value,
+            impressions = T["Impressions"].Value,
+            incomplete = T["Incomplete data"].Value,
+        },
+    };
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h3 class="h6 card-title">@T["Development over time"]</h3>
+            <div class="gsc-chart-container">
+                <canvas id="gsc-overview-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    @* JsonSerializer escapuje <, > a &, takže obsah nemůže ukončit element script. *@
+    <script type="application/json" data-gsc-chart-data>@Html.Raw(JsonSerializer.Serialize(chartData))</script>
+    <script asp-name="@ResourceManagementOptionsConfiguration.DashboardResourceName" at="Foot"></script>
+}

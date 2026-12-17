@@ -1,0 +1,260 @@
+﻿@model PV.GoogleSearchConsoleModule.Models.SearchConsoleDashboardData
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@inject SearchConsoleDisplayNames DisplayNames
+@{
+    ViewData["Title"] = T["Google Search Console Dashboard"].Value;
+    // Skutečné období dotazu (končí několik dní před dneškem, viz SearchConsoleDateRange).
+    var periodText = T["{0} days ({1} – {2})", Model.Days, Model.StartDate.ToString("d"), Model.EndDate.ToString("d")];
+    // Discover a Google Zprávy nemají dotazy ani pozici.
+    var supportsQueries = SearchConsoleSearchTypes.SupportsQueries(Model.SearchType);
+    var toolbar = new SearchConsoleToolbarViewModel { ActiveTab = SearchConsoleTab.Overview, Days = Model.Days, SearchType = Model.SearchType, Brand = Model.Brand, IncludeFreshData = Model.IncludesFreshData };
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Google Search Console Dashboard"]</h1>
+
+    @if (ViewBag.NotConfigured != true)
+    {
+        <partial name="_Toolbar" model="toolbar" />
+    }
+
+    @if (ViewBag.NotConfigured == true)
+    {
+        <div class="alert alert-secondary text-center p-4">
+            <h3>@T["Google Search Console is not configured"]</h3>
+            <p>@T["To view data, you must first configure the connection to the Google Search Console API."]</p>
+            <a href="@Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId })" class="btn btn-primary">@T["Go to Settings"]</a>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(ViewBag.Error))
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    else
+    {
+        <partial name="_FilterNotice" model="new SearchConsoleFilterNoticeViewModel(Model.Brand, Model.IncludesFreshData, Model.FirstIncompleteDate)" />
+
+        <!-- Metriky přehled -->
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Total Clicks"]</h3>
+                        <div class="gsc-metric-value">@Model.TotalClicks.ToString("N0")</div>
+                        <div class="text-body-secondary small">@periodText</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Total Impressions"]</h3>
+                        <div class="gsc-metric-value">@Model.TotalImpressions.ToString("N0")</div>
+                        <div class="text-body-secondary small">@periodText</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Average CTR"]</h3>
+                        <div class="gsc-metric-value">@Model.AverageCtr.ToString("P2")</div>
+                        <div class="text-body-secondary small">@periodText</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Average Position"]</h3>
+                        <div class="gsc-metric-value">@(supportsQueries ? Model.AveragePosition.ToString("F1") : "—")</div>
+                        <div class="text-body-secondary small">@periodText</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graf přehledu -->
+        <partial name="_OverviewChart" model="new SearchConsoleChartViewModel(Model.OverviewData, Model.FirstIncompleteDate)" />
+
+        <div class="row g-3 mb-3">
+            <!-- Top dotazy -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Top Queries"]</h3>
+                        @if (!supportsQueries)
+                        {
+                            <p class="mb-0">@T["Search queries are not available for this search type."]</p>
+                        }
+                        else if (Model.TopQueries.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>@T["Query"]</th>
+                                            <th class="text-end">@T["Clicks"]</th>
+                                            <th class="text-end">@T["Impressions"]</th>
+                                            <th class="text-end">@T["CTR"]</th>
+                                            <th class="text-end">@T["Position"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var query in Model.TopQueries)
+                                        {
+                                            <tr>
+                                                <td class="gsc-truncate" title="@query.Query"><a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(SearchConsoleDetailKind.Query, query.Query))">@query.Query</a></td>
+                                                <td class="text-end">@query.Clicks.ToString("N0")</td>
+                                                <td class="text-end">@query.Impressions.ToString("N0")</td>
+                                                <td class="text-end">@query.Ctr.ToString("P2")</td>
+                                                <td class="text-end">@query.Position.ToString("F1")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="mb-0">@T["No data to display."]</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top stránky -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Top Pages"]</h3>
+                        @if (Model.TopPages.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>@T["Page"]</th>
+                                            <th class="text-end">@T["Clicks"]</th>
+                                            <th class="text-end">@T["Impressions"]</th>
+                                            <th class="text-end">@T["CTR"]</th>
+                                            <th class="text-end">@T["Position"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var pageItem in Model.TopPages)
+                                        {
+                                            <tr>
+                                                <td class="gsc-truncate" title="@pageItem.Page"><a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(SearchConsoleDetailKind.Page, pageItem.Page))">@pageItem.Page</a></td>
+                                                <td class="text-end">@pageItem.Clicks.ToString("N0")</td>
+                                                <td class="text-end">@pageItem.Impressions.ToString("N0")</td>
+                                                <td class="text-end">@pageItem.Ctr.ToString("P2")</td>
+                                                <td class="text-end">@(supportsQueries ? pageItem.Position.ToString("F1") : "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="mb-0">@T["No data to display."]</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <!-- Top země -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Top Countries"]</h3>
+                        @if (Model.TopCountries.Any())
+                        {
+                            <script asp-name="@ResourceManagementOptionsConfiguration.RegionNamesResourceName" at="Foot"></script>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>@T["Country"]</th>
+                                            <th class="text-end">@T["Clicks"]</th>
+                                            <th class="text-end">@T["Impressions"]</th>
+                                            <th class="text-end">@T["CTR"]</th>
+                                            <th class="text-end">@T["Position"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var country in Model.TopCountries)
+                                        {
+                                            var countryName = SearchConsoleDisplayNames.GetCountry(country.Country);
+                                            <tr>
+                                                <td><span data-gsc-region="@countryName.TwoLetterCode">@countryName.Name</span></td>
+                                                <td class="text-end">@country.Clicks.ToString("N0")</td>
+                                                <td class="text-end">@country.Impressions.ToString("N0")</td>
+                                                <td class="text-end">@country.Ctr.ToString("P2")</td>
+                                                <td class="text-end">@(supportsQueries ? country.Position.ToString("F1") : "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="mb-0">@T["No data to display."]</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zařízení -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">@T["Breakdown by device"]</h3>
+                        @if (Model.DeviceBreakdown.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>@T["Device"]</th>
+                                            <th class="text-end">@T["Clicks"]</th>
+                                            <th class="text-end">@T["Impressions"]</th>
+                                            <th class="text-end">@T["CTR"]</th>
+                                            <th class="text-end">@T["Position"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var device in Model.DeviceBreakdown)
+                                        {
+                                            <tr>
+                                                <td>@DisplayNames.GetDeviceName(device.Device)</td>
+                                                <td class="text-end">@device.Clicks.ToString("N0")</td>
+                                                <td class="text-end">@device.Impressions.ToString("N0")</td>
+                                                <td class="text-end">@device.Ctr.ToString("P2")</td>
+                                                <td class="text-end">@(supportsQueries ? device.Position.ToString("F1") : "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="mb-0">@T["No data to display."]</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

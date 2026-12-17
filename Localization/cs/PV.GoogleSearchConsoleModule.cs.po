@@ -1,0 +1,1254 @@
+# Czech translations for PV.GoogleSearchConsoleModule
+msgid ""
+msgstr ""
+"Plural-Forms: nplurals=4; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 3;\n"
+"Project-Id-Version: PV.GoogleSearchConsoleModule 3.0.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: Czech\n"
+"Language: cs_CZ\n"
+"PO-Revision-Date: 2026-04-28 12:00\n"
+
+# Admin menu texts
+#: PV.GoogleSearchConsoleModule\AdminMenu.cs:28
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Tools"
+msgstr "Nástroje"
+
+# PV.GoogleSearchConsoleModule\AdminMenu.cs:29
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Analytics"
+msgstr "Analytika"
+
+#: PV.GoogleSearchConsoleModule\AdminMenu.cs:30
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Google Search Console"
+msgstr "Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\AdminMenu.cs:31
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Dashboard"
+msgstr "Přehled"
+
+#: PV.GoogleSearchConsoleModule\AdminMenu.cs:42
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Settings"
+msgstr "Nastavení"
+
+#: PV.GoogleSearchConsoleModule\AdminMenu.cs:43
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Integrations"
+msgstr "Integrace"
+
+#: PV.GoogleSearchConsoleModule\AdminMenu.cs:44
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Google Search Console"
+msgstr "Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Enable Google Search Console module"
+msgstr "Povolit modul Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Check to activate the Google Search Console module"
+msgstr "Zaškrtněte pro aktivaci modulu Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Website URL in Search Console"
+msgstr "URL webu ve Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Enter the exact website URL as registered in Google Search Console (e.g., https://example.com/)"
+msgstr "Zadejte přesnou URL webu, jak je registrována v Google Search Console (např. https://example.com/)"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "For a domain property, enter sc-domain:example.com."
+msgstr "U doménové property zadejte sc-domain:example.cz."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Service Account Key (JSON)"
+msgstr "Klíč účtu služby (JSON)"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "A key is stored (encrypted)."
+msgstr "Klíč je uložen (šifrovaně)."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Service account: {0}"
+msgstr "Účet služby: {0}"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Leave the field empty to keep the stored key, or paste a new key to replace it."
+msgstr "Pole nechte prázdné pro ponechání uloženého klíče, nebo vložte nový klíč, který ho nahradí."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Remove the stored key"
+msgstr "Odebrat uložený klíč"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Paste the JSON content of the service account key file here..."
+msgstr "Vložte sem obsah JSON souboru s klíčem účtu služby..."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "How to obtain a Service Account Key:"
+msgstr "Jak získat klíč účtu služby:"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Go to Google Cloud Console"
+msgstr "Přejděte do Google Cloud Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Create a new project or select an existing one"
+msgstr "Vytvořte nový projekt nebo vyberte existující"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Enable the Google Search Console API"
+msgstr "Povolte API Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Create a Service Account in the 'IAM & Admin' -> 'Service Accounts' section"
+msgstr "Vytvořte účet služby v sekci 'IAM & Admin' -> 'Service Accounts'"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Generate and download the JSON key"
+msgstr "Vygenerujte a stáhněte JSON klíč"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Add the service account email to Google Search Console as a user with 'View' permission"
+msgstr "Přidejte e-mail účtu služby do Google Search Console jako uživatele s oprávněním 'Viewer'"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Copy the contents of the JSON file here"
+msgstr "Zkopírujte obsah JSON souboru sem"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Test Connection"
+msgstr "Otestovat připojení"
+
+# Settings validation messages
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "Enter the Search Console property to enable the module."
+msgstr "Pro zapnutí modulu zadejte property ze Search Console."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "Enter the service account key to enable the module."
+msgstr "Pro zapnutí modulu zadejte klíč účtu služby."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "Enter the domain property as sc-domain:example.com."
+msgstr "Doménovou property zadejte ve tvaru sc-domain:example.cz."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "Enter the property as a URL prefix (https://example.com/) or a domain (sc-domain:example.com)."
+msgstr "Zadejte property jako předponu URL (https://example.cz/) nebo doménu (sc-domain:example.cz)."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The JSON is not a service account key (type must be \"service_account\")."
+msgstr "JSON není klíč účtu služby (type musí být \"service_account\")."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The service account key is missing client_email or private_key."
+msgstr "V klíči účtu služby chybí client_email nebo private_key."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The service account key is not valid JSON."
+msgstr "Klíč účtu služby není platný JSON."
+
+#: PV.GoogleSearchConsoleModule\Drivers\GoogleSearchConsoleSettingsDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver"
+msgid "The settings were saved, but the connection to Google Search Console failed: {0}"
+msgstr "Nastavení bylo uloženo, ale připojení k Google Search Console selhalo: {0}"
+
+#: PV.GoogleSearchConsoleModule\Controllers\AdminController.cs
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AdminController"
+msgid "The connection to Google Search Console works."
+msgstr "Připojení k Google Search Console je funkční."
+
+#: PV.GoogleSearchConsoleModule\Controllers\AdminController.cs
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AdminController"
+msgid "Error while testing the connection."
+msgstr "Chyba při testování připojení."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Testing..."
+msgstr "Testuje se…"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Close"
+msgstr "Zavřít"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Error while testing the connection."
+msgstr "Chyba při testování připojení."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "The test uses the values in the form, they do not have to be saved first."
+msgstr "Test použije hodnoty z formuláře, není potřeba je nejdřív uložit."
+
+# Google Search Console error messages
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "The Search Console property or the service account key is missing."
+msgstr "Chybí property ze Search Console nebo klíč účtu služby."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "The service account key is invalid, revoked or cannot be read. Check the key in the settings."
+msgstr "Klíč účtu služby je neplatný, zrušený nebo ho nelze načíst. Zkontrolujte klíč v nastavení."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "The Google Search Console API is not enabled in the Google Cloud project of the service account."
+msgstr "V projektu Google Cloud, ke kterému patří účet služby, není povolené Google Search Console API."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "The service account does not have access to this Search Console property, or the property does not exist. Check the property and add the service account e-mail to it as a user."
+msgstr "Účet služby nemá přístup k této property ve Search Console, nebo property neexistuje. Zkontrolujte property a přidejte do ní e-mail účtu služby jako uživatele."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "The Google Search Console API quota has been exhausted. Try again later."
+msgstr "Kvóta Google Search Console API je vyčerpaná. Zkuste to později."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "Google Search Console is temporarily unavailable. Try again later."
+msgstr "Google Search Console je dočasně nedostupná. Zkuste to později."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleErrorLocalizer.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer"
+msgid "Error loading data: {0}"
+msgstr "Chyba při načítání dat: {0}"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Displayed period (days)"
+msgstr "Zobrazované období (dny)"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Number of days shown in the dashboard ({0}–{1}). Search Console keeps data for 16 months."
+msgstr "Počet dní zobrazených v přehledu ({0}–{1}). Search Console uchovává data 16 měsíců."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "The period ends {0} days before today, because the most recent data in Search Console is not complete yet."
+msgstr "Období končí {0} dny před dneškem, protože nejnovější data v Search Console ještě nejsou úplná."
+
+#: PV.GoogleSearchConsoleModule\Services\GoogleSearchConsoleSettingsValidator.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The period must be between {0} and {1} days."
+msgstr "Období musí být od {0} do {1} dní."
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "{0} days ({1} – {2})"
+msgstr "{0} dní ({1} – {2})"
+
+# Dashboard page texts
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:71
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Google Search Console Dashboard"
+msgstr "Přehled Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:76
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Google Search Console is not configured"
+msgstr "Google Search Console není nakonfigurována"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:77
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "To view data, you must first configure the connection to the Google Search Console API."
+msgstr "Pro zobrazení dat musíte nejprve nakonfigurovat připojení k API Google Search Console."
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:78
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Go to Settings"
+msgstr "Přejít do nastavení"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:93
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Total Clicks"
+msgstr "Celkem kliknutí"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:100
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Total Impressions"
+msgstr "Celkem zobrazení"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:107
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Average CTR"
+msgstr "Průměrné CTR"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:114
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Average Position"
+msgstr "Průměrná pozice"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:125
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Development over time"
+msgstr "Vývoj v čase"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:134
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Top Queries"
+msgstr "Nejlepší dotazy"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:140
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Query"
+msgstr "Dotaz"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:141
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:179
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:217
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:254
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:292
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:142
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:180
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:218
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:255
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:293
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:143
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:181
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:219
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:256
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "CTR"
+msgstr "CTR"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:144
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:182
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:220
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:257
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Position"
+msgstr "Pozice"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:163
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:201
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:239
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:276
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "No data to display."
+msgstr "Žádná data k zobrazení."
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:172
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Top Pages"
+msgstr "Nejlepší stránky"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:178
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Page"
+msgstr "Stránka"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:210
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Top Countries"
+msgstr "Nejlepší země"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:216
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Country"
+msgstr "Země"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:247
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Breakdown by device"
+msgstr "Rozdělení podle zařízení"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:253
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Device"
+msgstr "Zařízení"
+
+#: PV.GoogleSearchConsoleModule\Views\Admin\Index.cshtml:291
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Date"
+msgstr "Datum"
+
+# Admin Dashboard widget
+#: PV.GoogleSearchConsoleModule\Widgets\GoogleSearchConsoleWidgetPartDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Google Search Console is not configured."
+msgstr "Google Search Console není nakonfigurovaná."
+
+#: PV.GoogleSearchConsoleModule\Widgets\GoogleSearchConsoleWidgetPartDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Top search queries"
+msgstr "Nejčastější vyhledávací dotazy"
+
+#: PV.GoogleSearchConsoleModule\Widgets\GoogleSearchConsoleWidgetPartDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Top pages in search"
+msgstr "Nejlepší stránky ve vyhledávání"
+
+#: PV.GoogleSearchConsoleModule\Widgets\GoogleSearchConsoleWidgetPartDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Search by country"
+msgstr "Vyhledávání podle zemí"
+
+#: PV.GoogleSearchConsoleModule\Widgets\GoogleSearchConsoleWidgetPartDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Search by device"
+msgstr "Vyhledávání podle zařízení"
+
+#: PV.GoogleSearchConsoleModule\Widgets\GoogleSearchConsoleWidgetPartDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Search performance"
+msgstr "Výkon ve vyhledávání"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "{0} days"
+msgstr "{0} dní"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Settings"
+msgstr "Nastavení"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "No data for the selected period."
+msgstr "Za vybrané období nejsou žádná data."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Query"
+msgstr "Dotaz"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Page"
+msgstr "Stránka"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Country"
+msgstr "Země"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Device"
+msgstr "Zařízení"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Position"
+msgstr "Pozice"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Average CTR"
+msgstr "Průměrné CTR"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Average position"
+msgstr "Průměrná pozice"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidget.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Google Search Console dashboard"
+msgstr "Přehled Google Search Console"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Displayed data"
+msgstr "Zobrazovaná data"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Search performance (clicks, impressions, CTR, position)"
+msgstr "Výkon ve vyhledávání (kliknutí, zobrazení, CTR, pozice)"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Top search queries"
+msgstr "Nejčastější vyhledávací dotazy"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Top pages in search"
+msgstr "Nejlepší stránky ve vyhledávání"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Search by country"
+msgstr "Vyhledávání podle zemí"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Search by device"
+msgstr "Vyhledávání podle zařízení"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Time period"
+msgstr "Období"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "As in the module settings"
+msgstr "Podle nastavení modulu"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Last {0} days"
+msgstr "Posledních {0} dní"
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleWidgetPart.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "The period ends a few days before today, because the most recent data in Search Console is not complete yet."
+msgstr "Období končí několik dní před dneškem, protože nejnovější data v Search Console ještě nejsou úplná."
+
+# Dávka 8 – lokalizace hlášek a názvů zařízení
+#: PV.GoogleSearchConsoleModule\Controllers\AdminController.cs
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AdminController"
+msgid "Could not load data from Google Search Console. Please check the settings."
+msgstr "Nepodařilo se načíst data z Google Search Console. Zkontrolujte prosím nastavení."
+
+#: PV.GoogleSearchConsoleModule\Controllers\AdminController.cs
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AdminController"
+msgid "Error while loading the data."
+msgstr "Chyba při načítání dat."
+
+#: PV.GoogleSearchConsoleModule\Services\SearchConsoleDisplayNames.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Desktop"
+msgstr "Počítač"
+
+#: PV.GoogleSearchConsoleModule\Services\SearchConsoleDisplayNames.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Mobile"
+msgstr "Mobil"
+
+#: PV.GoogleSearchConsoleModule\Services\SearchConsoleDisplayNames.cs
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Tablet"
+msgstr "Tablet"
+
+# Dávka 9 – nastavení na stránce Nastavení OrchardCore
+#: PV.GoogleSearchConsoleModule\Drivers\GoogleSearchConsoleSettingsDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver"
+msgid "The connection to Google Search Console works."
+msgstr "Připojení k Google Search Console je funkční."
+
+#: PV.GoogleSearchConsoleModule\Drivers\GoogleSearchConsoleSettingsDisplayDriver.cs
+msgctxt "PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver"
+msgid "The settings were saved, but the connection test failed with an unexpected error."
+msgstr "Nastavení bylo uloženo, ale test připojení skončil neočekávanou chybou."
+
+#: PV.GoogleSearchConsoleModule\Views\GoogleSearchConsoleSettings.Edit.cshtml
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "View dashboard"
+msgstr "Zobrazit přehled"
+
+# Fáze 1 roadmapy – typ vyhledávání a příležitosti
+
+#: AdminMenu
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Opportunities"
+msgstr "Příležitosti"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Overview"
+msgstr "Přehled"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Opportunities"
+msgstr "Příležitosti"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Period"
+msgstr "Období"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Last {0} days"
+msgstr "Posledních {0} dní"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Search type"
+msgstr "Typ vyhledávání"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Apply"
+msgstr "Použít"
+
+#: Services.SearchConsoleDisplayNames
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Web"
+msgstr "Web"
+
+#: Services.SearchConsoleDisplayNames
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Image"
+msgstr "Obrázky"
+
+#: Services.SearchConsoleDisplayNames
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Video"
+msgstr "Videa"
+
+#: Services.SearchConsoleDisplayNames
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "News"
+msgstr "Zprávy"
+
+#: Services.SearchConsoleDisplayNames
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Discover"
+msgstr "Discover"
+
+#: Services.SearchConsoleDisplayNames
+msgctxt "PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames"
+msgid "Google News"
+msgstr "Google Zprávy"
+
+#: Views.Admin.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Search queries are not available for this search type."
+msgstr "Pro tento typ vyhledávání nejsou dotazy k dispozici."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Google Search Console – Opportunities"
+msgstr "Google Search Console – příležitosti"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "{0} days ({1} – {2})"
+msgstr "{0} dní ({1} – {2})"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Google Search Console is not configured"
+msgstr "Google Search Console není nakonfigurována"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "To view data, you must first configure the connection to the Google Search Console API."
+msgstr "Pro zobrazení dat musíte nejprve nakonfigurovat připojení k API Google Search Console."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Go to Settings"
+msgstr "Přejít do nastavení"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Opportunities need search queries and positions, which are not available for this search type."
+msgstr "Příležitosti potřebují vyhledávací dotazy a pozice, které pro tento typ vyhledávání nejsou k dispozici."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Queries within reach"
+msgstr "Dotazy na dosah"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Queries with an average position of {0}–{1} (end of the first and the second page of results). Improving the content of the page that ranks for them can move them to the first page."
+msgstr "Dotazy s průměrnou pozicí {0}–{1} (konec první a druhá strana výsledků). Vylepšení obsahu stránky, která se na ně zobrazuje, je může posunout na první stranu."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Potential = estimated additional clicks in the same period at position {0}."
+msgstr "Potenciál = odhad kliknutí navíc za stejné období na {0}. pozici."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Query"
+msgstr "Dotaz"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Page"
+msgstr "Stránka"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "CTR"
+msgstr "CTR"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Position"
+msgstr "Pozice"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Potential"
+msgstr "Potenciál"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "No queries within reach in the selected period."
+msgstr "Ve vybraném období nejsou žádné dotazy na dosah."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Low CTR for the position"
+msgstr "Nízké CTR vůči pozici"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Pages on the first page of results whose CTR is below half of the usual CTR for their position. Usually the title or the meta description does not attract clicks."
+msgstr "Stránky na první straně výsledků, jejichž CTR je pod polovinou obvyklého CTR pro jejich pozici. Obvykle neláká k prokliku titulek nebo meta popis."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "The expected CTR is an approximate industry average, use it as a guide only."
+msgstr "Očekávané CTR je přibližný oborový průměr, berte ho jen orientačně."
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Expected CTR"
+msgstr "Očekávané CTR"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "Lost clicks"
+msgstr "Ztracená kliknutí"
+
+#: Views.Admin.Opportunities
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Opportunities"
+msgid "No pages with low CTR in the selected period."
+msgstr "Ve vybraném období nejsou žádné stránky s nízkým CTR."
+
+# Fáze 1 roadmapy, dávka 2 – srovnání období, značka, čerstvá data
+
+#: AdminMenu
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Comparison"
+msgstr "Srovnání"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Comparison"
+msgstr "Srovnání"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Queries"
+msgstr "Dotazy"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "All queries"
+msgstr "Všechny dotazy"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Brand queries"
+msgstr "Značkové dotazy"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Non-brand queries"
+msgstr "Neznačkové dotazy"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Compare with"
+msgstr "Srovnat s"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Previous period"
+msgstr "Předchozím obdobím"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Same period a year ago"
+msgstr "Stejným obdobím před rokem"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Include fresh data"
+msgstr "Včetně čerstvých dat"
+
+#: Views.Admin._FilterNotice
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice"
+msgid "Only brand queries are shown."
+msgstr "Zobrazují se jen značkové dotazy."
+
+#: Views.Admin._FilterNotice
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice"
+msgid "Only non-brand queries are shown."
+msgstr "Zobrazují se jen neznačkové dotazy."
+
+#: Views.Admin._FilterNotice
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice"
+msgid "Google omits anonymized queries when filtering by query, so the totals are lower than without the filter."
+msgstr "Při filtrování podle dotazu Google vynechává anonymizované dotazy, součty jsou proto nižší než bez filtru."
+
+#: Views.Admin._FilterNotice
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice"
+msgid "Fresh data is included. Data from {0} is not complete yet and may still change."
+msgstr "Zahrnuta jsou čerstvá data. Data od {0} ještě nejsou úplná a mohou se změnit."
+
+#: Views.Admin._FilterNotice
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice"
+msgid "Fresh data is included. Data for the last days may not be complete yet."
+msgstr "Zahrnuta jsou čerstvá data. Data za poslední dny ještě nemusí být úplná."
+
+#: Views.Admin.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Index"
+msgid "Incomplete data"
+msgstr "Neúplná data"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Google Search Console – Comparison"
+msgstr "Google Search Console – srovnání"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "{0} – {1}"
+msgstr "{0} – {1}"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Google Search Console is not configured"
+msgstr "Google Search Console není nakonfigurována"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "To view data, you must first configure the connection to the Google Search Console API."
+msgstr "Pro zobrazení dat musíte nejprve nakonfigurovat připojení k API Google Search Console."
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Go to Settings"
+msgstr "Přejít do nastavení"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Part of the comparison period is older than 16 months. Search Console no longer has data for it, so the comparison is distorted. Choose a shorter period."
+msgstr "Část srovnávaného období je starší než 16 měsíců. Search Console pro ni už data nemá, srovnání je proto zkreslené. Zvolte kratší období."
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Current period: {0}. Compared with: {1}. The comparison uses complete data only."
+msgstr "Aktuální období: {0}. Srovnáno s: {1}. Srovnání používá jen úplná data."
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Average CTR"
+msgstr "Průměrné CTR"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "{0} pp"
+msgstr "{0} p. b."
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Average Position"
+msgstr "Průměrná pozice"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "The site has many queries or pages, only the ones with the most clicks were compared. Some items in New and Lost may only have dropped out of the compared list in the other period."
+msgstr "Web má mnoho dotazů nebo stránek, srovnaly se jen ty s nejvíce kliknutími. Některé nové a ztracené položky mohou jen vypadnout ze srovnávaného seznamu v druhém období."
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Queries with the largest decline"
+msgstr "Dotazy s největším poklesem"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Query"
+msgstr "Dotaz"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Queries with the largest growth"
+msgstr "Dotazy s největším růstem"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "New queries"
+msgstr "Nové dotazy"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Lost queries"
+msgstr "Ztracené dotazy"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Pages with the largest decline"
+msgstr "Stránky s největším poklesem"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Page"
+msgstr "Stránka"
+
+#: Views.Admin.Comparison
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Pages with the largest growth"
+msgstr "Stránky s největším růstem"
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "Values from the compared period."
+msgstr "Hodnoty ze srovnávaného období."
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "No data to display."
+msgstr "Žádná data k zobrazení."
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "Change"
+msgstr "Změna"
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "Position"
+msgstr "Pozice"
+
+#: Views.Admin._ComparisonTable
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._ComparisonTable"
+msgid "Previously: {0}"
+msgstr "Dříve: {0}"
+
+#: Services.GoogleSearchConsoleSettingsValidator
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The brand regular expression can have at most {0} characters."
+msgstr "Regulární výraz značky může mít nejvýše {0} znaků."
+
+#: Services.GoogleSearchConsoleSettingsValidator
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The brand regular expression uses lookahead, lookbehind or a backreference, which Search Console does not support."
+msgstr "Regulární výraz značky používá lookahead, lookbehind nebo zpětný odkaz, které Search Console nepodporuje."
+
+#: Services.GoogleSearchConsoleSettingsValidator
+msgctxt "PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator"
+msgid "The brand regular expression is not valid."
+msgstr "Regulární výraz značky není platný."
+
+#: Views.GoogleSearchConsoleSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Brand queries (regular expression)"
+msgstr "Značkové dotazy (regulární výraz)"
+
+#: Views.GoogleSearchConsoleSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "Search queries that contain your brand, e.g. the company or website name including typos. Separate variants with |, (?i) at the start ignores letter case."
+msgstr "Vyhledávací dotazy, které obsahují vaši značku, např. název firmy nebo webu včetně překlepů. Varianty oddělte znakem |, (?i) na začátku vypne rozlišování velkých a malých písmen."
+
+#: Views.GoogleSearchConsoleSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit"
+msgid "When filled in, the reports offer a filter of brand and non-brand queries. Leave empty to disable the filter."
+msgstr "Po vyplnění nabízí přehledy filtr značkových a neznačkových dotazů. Prázdné pole filtr vypne."
+
+# Fáze 1 roadmapy, dávka 3 – detail stránky a dotazu, kanibalizace
+
+#: AdminMenu
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Cannibalization"
+msgstr "Kanibalizace"
+
+#: Views.Admin._Toolbar
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
+msgid "Cannibalization"
+msgstr "Kanibalizace"
+
+#: Views.Admin._OverviewChart
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._OverviewChart"
+msgid "Date"
+msgstr "Datum"
+
+#: Views.Admin._OverviewChart
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._OverviewChart"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.Admin._OverviewChart
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._OverviewChart"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.Admin._OverviewChart
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._OverviewChart"
+msgid "Incomplete data"
+msgstr "Neúplná data"
+
+#: Views.Admin._OverviewChart
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._OverviewChart"
+msgid "Development over time"
+msgstr "Vývoj v čase"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Google Search Console is not configured"
+msgstr "Google Search Console není nakonfigurována"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "To view data, you must first configure the connection to the Google Search Console API."
+msgstr "Pro zobrazení dat musíte nejprve nakonfigurovat připojení k API Google Search Console."
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Go to Settings"
+msgstr "Přejít do nastavení"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "{0} days ({1} – {2})"
+msgstr "{0} dní ({1} – {2})"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Page detail"
+msgstr "Detail stránky"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Query detail"
+msgstr "Detail dotazu"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Search queries are not available for this search type."
+msgstr "Pro tento typ vyhledávání nejsou dotazy k dispozici."
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Average CTR"
+msgstr "Průměrné CTR"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Average Position"
+msgstr "Průměrná pozice"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Queries of this page"
+msgstr "Dotazy této stránky"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Pages shown for this query"
+msgstr "Stránky zobrazené na tento dotaz"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "No data to display."
+msgstr "Žádná data k zobrazení."
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Several pages compete for this query. See the Cannibalization tab."
+msgstr "Na tento dotaz se zobrazuje více stránek. Podívejte se na záložku Kanibalizace."
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Query"
+msgstr "Dotaz"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Page"
+msgstr "Stránka"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "CTR"
+msgstr "CTR"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Position"
+msgstr "Pozice"
+
+#: Views.Admin.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Detail"
+msgid "Only the first {0} rows with the most clicks are shown."
+msgstr "Zobrazuje se jen prvních {0} řádků s nejvíce kliknutími."
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Google Search Console is not configured"
+msgstr "Google Search Console není nakonfigurována"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "To view data, you must first configure the connection to the Google Search Console API."
+msgstr "Pro zobrazení dat musíte nejprve nakonfigurovat připojení k API Google Search Console."
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Go to Settings"
+msgstr "Přejít do nastavení"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "{0} days ({1} – {2})"
+msgstr "{0} dní ({1} – {2})"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Google Search Console – Cannibalization"
+msgstr "Google Search Console – kanibalizace"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Cannibalization needs search queries, which are not available for this search type."
+msgstr "Kanibalizace potřebuje vyhledávací dotazy, které pro tento typ vyhledávání nejsou k dispozici."
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Queries for which several pages of the site share the impressions (each at least {0} %). Such pages compete with each other and usually rank worse than one strong page would. Merge them, redirect the weaker one, or make their topics clearly different."
+msgstr "Dotazy, u kterých se o zobrazení dělí více stránek webu (každá aspoň {0} %). Takové stránky si navzájem konkurují a obvykle se umisťují hůř, než by se umístila jedna silná stránka. Slučte je, slabší přesměrujte, nebo jejich témata jasně odlište."
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "The site has many combinations of queries and pages, only the ones with the most clicks were analyzed."
+msgstr "Web má mnoho kombinací dotazů a stránek, analyzovaly se jen ty s nejvíce kliknutími."
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "No cannibalization found in the selected period."
+msgstr "Ve vybraném období nebyla nalezena žádná kanibalizace."
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Query / pages"
+msgstr "Dotaz / stránky"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Impression share"
+msgstr "Podíl zobrazení"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "Position"
+msgstr "Pozice"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "{0} pages"
+msgstr "Stránek: {0}"
+
+#: Views.Admin.Cannibalization
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
+msgid "and {0} more pages with a smaller share"
+msgstr "a další stránky s menším podílem: {0}"

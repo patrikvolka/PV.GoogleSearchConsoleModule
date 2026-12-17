@@ -1,0 +1,108 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleCannibalizationData
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@*
+    Záložka Kanibalizace: dotazy, o jejichž zobrazení se dělí více stránek webu.
+    Výpočet je v SearchConsoleCannibalizationAnalyzer.
+*@
+@{
+    ViewData["Title"] = T["Google Search Console – Cannibalization"].Value;
+    var periodText = T["{0} days ({1} – {2})", Model.Days, Model.StartDate.ToString("d"), Model.EndDate.ToString("d")];
+    var toolbar = new SearchConsoleToolbarViewModel { ActiveTab = SearchConsoleTab.Cannibalization, Days = Model.Days, SearchType = Model.SearchType, Brand = Model.Brand, IncludeFreshData = Model.IncludesFreshData };
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Google Search Console – Cannibalization"]</h1>
+
+    @if (ViewBag.NotConfigured == true)
+    {
+        <div class="alert alert-secondary text-center p-4">
+            <h3>@T["Google Search Console is not configured"]</h3>
+            <p>@T["To view data, you must first configure the connection to the Google Search Console API."]</p>
+            <a href="@Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId })" class="btn btn-primary">@T["Go to Settings"]</a>
+        </div>
+    }
+    else
+    {
+        <partial name="_Toolbar" model="toolbar" />
+
+        if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        else if (!Model.IsSupported)
+        {
+            <div class="alert alert-info">@T["Cannibalization needs search queries, which are not available for this search type."]</div>
+        }
+        else
+        {
+            <partial name="_FilterNotice" model="new SearchConsoleFilterNoticeViewModel(Model.Brand, Model.IncludesFreshData, null)" />
+
+            <p class="small text-body-secondary">
+                @periodText.
+                @T["Queries for which several pages of the site share the impressions (each at least {0} %). Such pages compete with each other and usually rank worse than one strong page would. Merge them, redirect the weaker one, or make their topics clearly different.", SearchConsoleCannibalizationAnalyzer.DefaultMinShare * 100]
+            </p>
+
+            @if (Model.IsTruncated)
+            {
+                <div class="alert alert-secondary small">@T["The site has many combinations of queries and pages, only the ones with the most clicks were analyzed."]</div>
+            }
+
+            @if (Model.Items.Count == 0)
+            {
+                <p>@T["No cannibalization found in the selected period."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Query / pages"]</th>
+                                <th class="text-end">@T["Impression share"]</th>
+                                <th class="text-end">@T["Clicks"]</th>
+                                <th class="text-end">@T["Impressions"]</th>
+                                <th class="text-end">@T["Position"]</th>
+                            </tr>
+                        </thead>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tbody>
+                                <tr class="table-light">
+                                    <th scope="row" class="gsc-truncate" title="@item.Query">
+                                        <a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(SearchConsoleDetailKind.Query, item.Query))">@item.Query</a>
+                                    </th>
+                                    <td class="text-end text-body-secondary small">@T["{0} pages", item.Pages.Count]</td>
+                                    <td class="text-end fw-semibold">@item.Clicks.ToString("N0")</td>
+                                    <td class="text-end fw-semibold">@item.Impressions.ToString("N0")</td>
+                                    <td></td>
+                                </tr>
+                                @foreach (var pageRow in item.Pages)
+                                {
+                                    <tr>
+                                        <td class="gsc-truncate ps-4" title="@pageRow.Page">
+                                            <a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(SearchConsoleDetailKind.Page, pageRow.Page))">@pageRow.Page</a>
+                                        </td>
+                                        <td class="text-end">@pageRow.ImpressionShare.ToString("P0")</td>
+                                        <td class="text-end">@pageRow.Clicks.ToString("N0")</td>
+                                        <td class="text-end">@pageRow.Impressions.ToString("N0")</td>
+                                        <td class="text-end">@pageRow.Position.ToString("F1")</td>
+                                    </tr>
+                                }
+                                @if (item.OtherPages > 0)
+                                {
+                                    <tr>
+                                        <td colspan="5" class="ps-4 small text-body-secondary">@T["and {0} more pages with a smaller share", item.OtherPages]</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        }
+                    </table>
+                </div>
+            }
+        }
+    }
+</div>

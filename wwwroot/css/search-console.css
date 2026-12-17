@@ -1,0 +1,58 @@
+/* PV.GoogleSearchConsoleModule – styly administrace. Rozvržení a formuláře řeší Bootstrap z TheAdmin. */
+
+/* Dashboard: hodnoty metrik */
+.gsc-metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+    line-height: 1.2;
+}
+
+/* Dashboard: graf vývoje v čase */
+.gsc-chart-container {
+    position: relative;
+    height: 300px;
+}
+
+/* Dlouhé URL a dotazy se zkracují CSS, celý text je v atributu title. */
+.gsc-truncate {
+    max-width: 22rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Nastavení: pole pro JSON klíč */
+.gsc-key-input {
+    min-height: 12rem;
+    font-family: var(--bs-font-monospace);
+    font-size: .85rem;
+}
+
+/* Widget Admin Dashboardu */
+.gsc-widget-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+    line-height: 1.2;
+}
+
+/* Přehled ve widgetu: dva sloupce, minmax(0, …) dovolí sloupcům zúžit se pod šířku obsahu. */
+.gsc-widget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* table-layout: fixed, aby .text-truncate zkracoval dlouhé dotazy a URL; číselné sloupce jsou úzké,
+   aby se tabulka vešla i do úzkého widgetu bez vodorovného posuvníku. */
+.gsc-widget-table {
+    table-layout: fixed;
+    font-size: .875rem;
+}
+
+.gsc-widget-table th:not(:first-child),
+.gsc-widget-table td:not(:first-child) {
+    width: 4.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

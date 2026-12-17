@@ -1,0 +1,473 @@
+# PV Google Search Console pro Orchard Core
+
+[English](README.md) · **Čeština**
+
+Modul OrchardCore 3.0.1 (.NET 10), který v administraci zobrazuje data z Google Search Console: kliknutí, zobrazení,
+CTR a průměrnou pozici ve vyhledávání Google, nejčastější dotazy, stránky, země a zařízení, pro web i obrázky, videa,
+zprávy a Discover, volitelně jen pro značkové nebo neznačkové dotazy a včetně čerstvých dat. Nad daty počítá SEO
+analýzy (příležitosti „na dosah“, nízké CTR vůči pozici, srovnání s předchozím obdobím a meziročně, kanibalizace)
+a ukazuje detail jednotlivé stránky nebo dotazu. Data čte přes Search
+Analytics API (`Google.Apis.SearchConsole.v1`, REST) pod servisním účtem. Nabízí dashboard v administraci, volitelné
+widgety pro Admin Dashboard a nastavení na standardní stránce Nastavení OrchardCore.
+
+Uživatelský návod pro administrátora je v [NAVOD.md](NAVOD.md) (anglicky [GUIDE.md](GUIDE.md)).
+
+Licence: [MIT](LICENSE).
+
+---
+
+## 0. Instalace
+
+Požadavky: Orchard Core 3.0.1, .NET 10.
+
+1. Naklonujte repozitář vedle své hostitelské aplikace Orchard Core.
+2. V projektu hostitelské aplikace přidejte odkaz na modul:
+
+   ```xml
+   <ProjectReference Include="..\PV.GoogleSearchConsoleModule\PV.GoogleSearchConsoleModule.csproj" />
+   ```
+
+3. Sestavte a spusťte aplikaci.
+4. V administraci zapněte v **Konfigurace → Funkce** feature „Google Search Console Dashboard“, případně i
+   „Google Search Console – widgety dashboardu“.
+5. Volitelně: pro českou administraci zkopírujte `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` do složky
+   `Localization/cs/` hostitelské aplikace.
+6. Nastavení v Googlu a v administraci popisuje [NAVOD.md](NAVOD.md).
+
+## 1. Feature a závislosti
+
+| | |
+| --- | --- |
+| Feature `PV.GoogleSearchConsoleModule` | „Google Search Console Dashboard“, kategorie SEO. Dashboard, nastavení, AJAX endpointy. |
+| Závislosti | `OrchardCore.Admin`, `OrchardCore.Settings`, `OrchardCore.Resources` |
+| Feature `PV.GoogleSearchConsoleModule.DashboardWidgets` | „Google Search Console – widgety dashboardu“. Widget pro Admin Dashboard. |
+| Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.AdminDashboard`, `OrchardCore.Contents` |
+| Licence | MIT, bez licenčního klíče |
+| NuGet | `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
+
+Verze modulu odpovídá verzi OrchardCore, pro kterou je určený (`<Version>` v csproj, `Version` v `Manifest.cs`,
+`ModuleVersion` u resources).
+
+**Hlavní feature je v `Manifest.cs` deklarovaná výslovně.** Jakmile má modul nějaký `[assembly: Feature]`, OrchardCore
+z `[assembly: Module]` samostatnou feature nevytvoří. Typy bez atributu `[Feature]` (Startup, controller, menu,
+driver nastavení) patří do feature s Id modulu. Bez výslovné deklarace se služby neregistrují a driver widgetu
+spadne na chybějící `IGoogleSearchConsoleService`.
+
+Widgety jsou samostatná feature, aby hlavní modul nevynucoval zapnutí OrchardCore.AdminDashboard.
+
+## 2. Struktura projektu
+
+| Cesta | Obsah |
+| --- | --- |
+| `Manifest.cs` | modul, hlavní feature a feature widgetů |
+| `Startup.cs` | registrace služeb hlavní feature, site display driveru, resources, menu a oprávnění |
+| `Permissions.cs` | `ManageGoogleSearchConsole`, `ViewGoogleSearchConsole` (kap. 9) |
+| `AdminMenu.cs` | položky Nástroje → Analytika a Nastavení → Integrace |
+| `ResourceManagementOptionsConfiguration.cs` | Chart.js, skripty a styly modulu (kap. 8) |
+| `Controllers/AdminController.cs` | dashboard (`Index`), příležitosti (`Opportunities`), srovnání (`Comparison`), kanibalizace (`Cannibalization`), detail (`Detail`), `GetDashboardData`, `TestConnection`, přesměrování `Settings` |
+| `Drivers/GoogleSearchConsoleSettingsDisplayDriver.cs` | editor nastavení (`SiteDisplayDriver<GoogleSearchConsoleSettings>`) |
+| `Models/GoogleSearchConsoleSettings.cs` | nastavení v site settings, konstanty období |
+| `Models/GoogleSearchConsoleSettingsViewModel.cs` | formulář nastavení (sdílí ho editor i test připojení) |
+| `Models/SearchConsoleData.cs` | modely řádků (`SearchConsoleMetrics` a odvozené), `SearchConsoleDashboardData`, `SearchConsoleTotals` |
+| `Models/SearchConsoleQuery.cs` | obecný dotaz (`SearchConsoleQuery`, `SearchConsoleRow`), dimenze, typ vyhledávání, stav dat, filtry |
+| `Models/SearchConsoleOpportunities.cs` | výsledky analýzy příležitostí |
+| `Models/SearchConsoleComparisonData.cs` | výsledky srovnání období |
+| `Models/SearchConsoleDetailData.cs` | detail stránky nebo dotazu (`SearchConsoleDetailKind`) |
+| `Models/SearchConsoleCannibalizationData.cs` | výsledky kanibalizace |
+| `Models/SearchConsoleChartViewModel.cs` | model grafu vývoje |
+| `Models/SearchConsoleReportOptions.cs` | volby stránek (`SearchConsoleReportOptions`), filtr značky, režim srovnání, `SearchConsoleQueryResult` |
+| `Models/SearchConsoleReportRequest.cs` | parametry stránek z URL (`days`, `type`, `brand`, `fresh`, `compare`, `page`, `query`) |
+| `Models/SearchConsoleFilterNoticeViewModel.cs`, `SearchConsoleComparisonTableViewModel.cs` | modely partial šablon |
+| `Models/SearchConsoleToolbarViewModel.cs` | záložky a filtr období a typu vyhledávání |
+| `Services/IGoogleSearchConsoleService.cs`, `GoogleSearchConsoleService.cs` | dotazy na Search Analytics API (stránkování), cache, převod chyb |
+| `Services/SearchConsoleAnalysisService.cs` | `ISearchConsoleAnalysisService`: analýzy nad `QueryRowsAsync` |
+| `Services/SearchConsoleOpportunityAnalyzer.cs` | výpočty „na dosah“ a nízkého CTR (čisté funkce) |
+| `Services/SearchConsoleCannibalizationAnalyzer.cs` | výpočet kanibalizace (čistá funkce) |
+| `Services/SearchConsoleCtrCurve.cs` | orientační očekávané CTR podle pozice |
+| `Services/SearchConsoleComparison.cs` | párování řádků dvou období (nové, ztracené, změny) |
+| `Services/SearchConsoleReportFilters.cs` | filtry, období a stav dat z voleb, převody hodnot URL |
+| `Services/SearchConsoleSearchTypes.cs` | převod typu vyhledávání na hodnotu API/URL, omezení Discover a Google Zpráv |
+| `Services/IGoogleSearchConsoleSettingsService.cs`, `GoogleSearchConsoleSettingsService.cs` | čtení nastavení s dešifrovaným klíčem (cache na request) |
+| `Services/GoogleSearchConsoleSettingsValidator.cs` | kontrola formuláře nastavení a normalizace property |
+| `Services/GoogleSearchConsoleKeyProtector.cs` | šifrování klíče servisního účtu (Data Protection) |
+| `Services/ServiceAccountKeyParser.cs` | kontrola JSON klíče (`type`, `client_email`, `private_key`) |
+| `Services/GoogleSearchConsoleClientProvider.cs` | sdílený `SearchConsoleService` (singleton tenantu) |
+| `Services/GoogleSearchConsoleCache.cs` | paměťová cache s klíči podle tenantu a property |
+| `Services/SearchConsoleDateRange.cs` | výpočet období dotazu (zpoždění dat, pacifický čas) |
+| `Services/GoogleSearchConsoleException.cs` | výjimka s druhem chyby (`GoogleSearchConsoleErrorKind`) |
+| `Services/GoogleSearchConsoleErrorLocalizer.cs` | lokalizované hlášky chyb (controller, driver, widget) |
+| `Services/SearchConsoleDisplayNames.cs` | čitelné názvy zařízení a zemí |
+| `Widgets/` | feature widgetů: část, driver, migrace, startup, view modely |
+| `Views/Admin/Index.cshtml` | dashboard |
+| `Views/Admin/Opportunities.cshtml` | záložka Příležitosti |
+| `Views/Admin/Comparison.cshtml` | záložka Srovnání |
+| `Views/Admin/Cannibalization.cshtml` | záložka Kanibalizace |
+| `Views/Admin/Detail.cshtml` | detail stránky nebo dotazu |
+| `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
+| `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
+| `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
+| `Views/Admin/_ComparisonTable.cshtml` | tabulka srovnání (změny, nové, ztracené) |
+| `Views/GoogleSearchConsoleSettings.Edit.cshtml` | editor nastavení |
+| `Views/GoogleSearchConsoleWidget.cshtml`, `GoogleSearchConsoleWidgetPart.Edit.cshtml` | widget a jeho editor |
+| `Views/NavigationItemText-googleSearchConsoleSettings.Id.cshtml` | ikona položky menu nastavení |
+| `wwwroot/js/` | `dashboard.js` (graf), `settings.js` (test připojení), `region-names.js` (názvy zemí) |
+| `wwwroot/css/search-console.css` | styly dashboardu, editoru a widgetu |
+| `wwwroot/lib/chart.js/chart.umd.min.js` | lokální kopie Chart.js 4.4.7 (licence MIT) |
+| `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` | zdroj překladů (kap. 11) |
+
+## 3. Nastavení
+
+### Úložiště (`GoogleSearchConsoleSettings`)
+
+Uloženo v site settings pod klíčem `GoogleSearchConsoleSettings`. Čte se přes
+`IGoogleSearchConsoleSettingsService.GetSettingsAsync()`: `site.GetOrCreate<GoogleSearchConsoleSettings>()`, kopie,
+dešifrování klíče a cache v rámci requestu (služba je scoped). Každé volání vrací novou kopii, takže dešifrovaný klíč
+se nedostane do sdílené instance webu v cache. Při chybě čtení služba vrátí výchozí nastavení a chybu zaloguje.
+
+| Vlastnost | Výchozí | Význam |
+| --- | --- | --- |
+| `IsEnabled` | `false` | modul zapnutý |
+| `SiteUrl` | `null` | property: `https://example.com/` (URL prefix, vždy s koncovým lomítkem) nebo `sc-domain:example.com` (doména) |
+| `ServiceAccountKey` | `null` | JSON klíč servisního účtu, **v úložišti zašifrovaný** (prefix `protected:`) |
+| `DataRetentionDays` | `30` | zobrazované období ve dnech, 7–480 (`MinDays`/`MaxDays`). Název zůstal kvůli kompatibilitě, modul žádná data neuchovává. |
+| `BrandRegex` | `null` | regulární výraz značkových dotazů (RE2, nejvýše 4096 znaků); prázdný = filtr značky se nenabízí |
+
+`IsConfiguredAsync()` vrací `true`, jen když je modul zapnutý a má property i klíč.
+
+### Šifrování klíče
+
+`GoogleSearchConsoleKeyProtector` (singleton) používá Data Protection tenantu (purpose
+`PV.GoogleSearchConsoleModule.ServiceAccountKey`). Starší nešifrovaná hodnota (bez prefixu) se při čtení použije beze
+změny a zašifruje se při dalším uložení. Když klíč nejde dešifrovat (jiné klíče Data Protection: přesun bez
+`App_Data`, export nastavení na jinou instanci), zaloguje se chyba a modul se chová jako nenakonfigurovaný.
+Purpose ani prefix neměnit, jinak uložené klíče nepůjdou přečíst.
+
+Obsah klíče se **nikdy neloguje** a do formuláře se nikdy nevypisuje, ani po chybě validace.
+
+### Editor nastavení
+
+`GoogleSearchConsoleSettingsDisplayDriver`, skupina `googlesearchconsole` (`/Admin/Settings/googlesearchconsole`),
+oprávnění `ManageGoogleSearchConsole`.
+
+- Formulář, antiforgery token a tlačítko Uložit dává stránka Nastavení OrchardCore. Driver vrací editor jen
+  s oprávněním, jinak `null`.
+- Kontrolu formuláře dělá `GoogleSearchConsoleSettingsValidator.Validate(model, storedKey, requireConnection, modelState, prefix)`:
+  - property: `sc-domain:` bez mezer, lomítek a dvojteček, nebo absolutní `http(s)` URL bez query a fragmentu;
+    URL prefix dostane koncové „/“,
+  - nově vložený klíč musí být JSON servisního účtu (`ServiceAccountKeyParser`),
+  - období 7–480 dní (chybu převodu nečíselné hodnoty už zapsal model binder),
+  - výraz značky: nejvýše 4096 znaků, musí jít zkompilovat v .NET a nesmí obsahovat konstrukce, které RE2 nezná
+    (`(?=`, `(?!`, `(?<=`, `(?<!`, `\1`–`\9`, `\k<`). Plnou kompatibilitu s RE2 to nezaručuje, chybu syntaxe pak
+    vrátí API při načtení dat,
+  - u zapnutého modulu jsou property i klíč povinné.
+- Klíč: prázdné pole = ponechat uložený, vložený JSON = nahradit, `RemoveServiceAccountKey` = odebrat.
+- Při chybě validace driver nastavení nemění a OrchardCore web neuloží. Pole se vykreslí z ModelState.
+  Textarea klíče nemá `TextAreaFor`/`asp-for` (vyplnila by odeslanou hodnotu z ModelState), název s prefixem skládá
+  `Html.NameFor`.
+- Zaškrtávací pole používají `Html.CheckBoxFor`, aby se doplnilo skryté `false`.
+- Po platném uložení driver zavolá `IGoogleSearchConsoleCache.Invalidate()` a u zapnutého modulu
+  `TestConnectionAsync(settings)` s **odeslanými** hodnotami (OrchardCore ukládá web až po driverech). Výsledek jde
+  do notifikací vedle standardního „Nastavení webu bylo aktualizováno“.
+- Stará adresa `/Admin/PV.GoogleSearchConsoleModule/Admin/Settings` jen přesměruje na skupinu nastavení.
+
+## 4. Načítání dat (`IGoogleSearchConsoleService`)
+
+```csharp
+Task<SearchConsoleDashboardData> GetDashboardDataAsync(SearchConsoleReportOptions? options = null);
+Task<SearchConsoleQueryResult> QueryAsync(SearchConsoleQuery query);
+Task<IReadOnlyList<SearchConsoleRow>> QueryRowsAsync(SearchConsoleQuery query);
+Task<List<SearchConsoleQueryData>> GetTopQueriesAsync(int days = 30, int rowLimit = 10);
+Task<List<SearchConsolePageData>> GetTopPagesAsync(int days = 30, int rowLimit = 10);
+Task<List<SearchConsoleCountryData>> GetTopCountriesAsync(int days = 30, int rowLimit = 10);
+Task<List<SearchConsoleDeviceData>> GetDeviceBreakdownAsync(int days = 30);
+Task<List<SearchConsoleData>> GetOverviewDataAsync(int days = 30);
+Task TestConnectionAsync(GoogleSearchConsoleSettings? settings = null);
+```
+
+- **Nenakonfigurovaný modul:** datové metody vrací prázdná data (bez výjimky). Volající má nejdřív zjistit
+  `IsConfiguredAsync()`, aby uživateli ukázal hlášku.
+- **Období** počítá `SearchConsoleDateRange.ForLastDays(days)`: počet dní se omezí na 7–480 a období končí
+  `DataDelayDays` (3) dny před dneškem podle pacifického času (`America/Los_Angeles`, fallback UTC). Data za
+  poslední dny jsou v Search Console neúplná a graf by na konci padal k nule. `days = null` znamená období z nastavení.
+- **Dashboard** spouští 5 dotazů (dimenze `date`, `query`, `page`, `country`, `device`) souběžně přes `Task.WhenAll`.
+  Nastavení se načte jednou předem, paralelní větve sahají jen na singletony (klient, cache), ne na scoped služby
+  s YesSql session.
+- Všechny dotazy jdou přes `QueryRowsCoreAsync(settings, SearchConsoleQuery)`; metody s jednou dimenzí řádky jen
+  převedou na své modely. API vrací řádky seřazené podle kliknutí, řadí se jen vývoj v čase (podle data).
+- **Typ vyhledávání** (`SearchConsoleSearchType` → parametr `type`: `web`, `image`, `video`, `news`, `discover`,
+  `googleNews`). Discover a Google Zprávy nemají dimenzi `query` ani pozici (`SearchConsoleSearchTypes.SupportsQueries`):
+  dashboard pro ně dotazy nenačítá a pozici zobrazí jako „—“, dotaz s dimenzí nebo filtrem `query` vyhodí
+  `ArgumentException`. Widgety používají vždy web, finální data a bez filtru značky.
+- **Volby stránek** (`SearchConsoleReportOptions`: `Days`, `SearchType`, `Brand`, `IncludeFreshData`) převádí na
+  období, stav dat a filtry `SearchConsoleReportFilters` (`GetRange`, `GetDataState`, `Build`).
+- **Filtr značky:** `Brand`/`NonBrand` přidá filtr `query` s `includingRegex`/`excludingRegex` a výrazem
+  `BrandRegex`. Použije se jen s vyplněným výrazem a u typů s dotazy (`IsBrandFilterActive`), jinak se tiše
+  ignoruje a modely vrací `Brand = All`. Filtruje všechny dotazy stránky (i vývoj v čase, stránky, země a zařízení).
+  Google při filtrování podle dotazu vynechává anonymizované dotazy, součty jsou proto nižší.
+- **Čerstvá data:** `IncludeFreshData` = `dataState = all` a období končí `FreshDataDelayDays` (1) den před
+  dneškem místo 3 dnů. API pak v metadatech vrací `firstIncompleteDate`; dashboard ho předá grafu (`incompleteFrom`)
+  a `dashboard.js` kreslí neúplné dny přerušovaně s poznámkou v tooltipu.
+- **Souhrnné metriky** (`SearchConsoleTotals.From`) se počítají z denních řádků: CTR = kliknutí / zobrazení,
+  pozice je průměr vážený zobrazeními. Není to průměr průměrů.
+- Vrácené seznamy mohou pocházet z cache, **volající je nesmí měnit**.
+- `TestConnectionAsync` používá vlastního dočasného klienta (`CreateClient`, uvolní se přes `using`), aby neuložený
+  klíč nenahradil sdíleného klienta. Posílá dotaz za 7 dní s jedním řádkem, bez cache. Nezávisí na `IsEnabled`.
+
+### Klient API
+
+`GoogleSearchConsoleClientProvider` (singleton tenantu) drží jeden `SearchConsoleService` podle otisku SHA-256 klíče,
+takže se znovu používá i OAuth token. Nový klient vznikne jen po změně klíče; vytváření chrání `SemaphoreSlim`,
+klient a otisk jsou v jednom neměnném záznamu. Nahrazený klient se neuvolňuje (mohou ho používat běžící requesty),
+aktuální se uvolní při ukončení tenantu. Údaje se načítají přes `CredentialFactory.FromJson<ServiceAccountCredential>`
+se scope `webmasters.readonly`: přijme se jen klíč servisního účtu. `ApplicationName` je `PV.GoogleSearchConsoleModule`.
+
+### Obecný dotaz (`QueryRowsAsync`)
+
+`SearchConsoleQuery` popisuje období, dimenze (`SearchConsoleDimensions`, pořadí = pořadí v `SearchConsoleRow.Keys`),
+filtry (`SearchConsoleFilter`: `Equals`, `NotEquals`, `Contains`, `NotContains`, `IncludingRegex`, `ExcludingRegex`;
+všechny v jedné skupině AND), typ vyhledávání, stav dat (`Final`/`All`) a `MaxRows`.
+
+- API vrací nejvýše 25 000 řádků na volání (`ApiPageSize`). Při větším `MaxRows` služba načítá další stránky přes
+  `startRow`, dokud API vrací plné stránky. `MaxRows` se omezí na 1–100 000 (`MaxRowsLimit`).
+- Řádky bez očekávaného počtu klíčů se přeskočí.
+- `QueryAsync` vrací `SearchConsoleQueryResult`: řádky, `FirstIncompleteDate` (metadata API, jen se `dataState = all`)
+  a `IsTruncated` (API vrátilo tolik řádků, kolik dovoloval `MaxRows`). `QueryRowsAsync` vrací jen řádky.
+- Výsledek se cachuje celý (kap. 5), vrácený seznam se nesmí měnit.
+- Ve filtru `Operator` mapuje na vlastnost `ApiDimensionFilter.Operator__` (klientská knihovna přejmenovala klíčové slovo).
+
+### Srovnání období
+
+`SearchConsoleDateRange.PreviousPeriod()` (stejně dlouhé období těsně před) a `YearAgo()` (o rok dříve).
+`SearchConsoleComparison.Compare(current, previous)` spáruje řádky podle hodnot dimenzí (rozlišuje velikost písmen)
+a vrátí `SearchConsoleRowComparison` s `IsNew`, `IsLost`, `ClicksChange`, `ImpressionsChange` a `PositionChange`
+(kladná = zlepšení). `TopDeclines`, `TopGains` (jen řádky v obou obdobích), `TopNew` a `TopLost` vyberou tabulky
+záložky Srovnání. `SearchConsoleDateRange.StartsBeforeRetention` hlásí období starší než 16 měsíců.
+
+## 4a. Analýzy (`ISearchConsoleAnalysisService`)
+
+`GetOpportunitiesAsync(options)` načte souběžně 5 000 nejlepších dotazů a 5 000 stránek
+(`QueryRowsAsync`) a spočítá:
+
+| Analýza | Pravidlo (`SearchConsoleOpportunityAnalyzer`) | Řazení |
+| --- | --- | --- |
+| Dotazy na dosah | pozice ≥ 8 a < 21, zobrazení ≥ 20 | potenciál = zobrazení × očekávané CTR na 3. pozici − kliknutí |
+| Nízké CTR vůči pozici | stránka, pozice ≤ 10,5, zobrazení ≥ 20, CTR < 50 % očekávaného | ztracená kliknutí = zobrazení × očekávané CTR − kliknutí |
+
+Obě vrací nejvýše 50 řádků. Prahy jsou konstanty analyzátoru. Očekávané CTR (`SearchConsoleCtrCurve`) je tabulka pro
+pozice 1–20 z veřejných studií CTR s lineární interpolací, za 20. pozicí 0,3 %. Je jen orientační.
+
+Služba nejdřív načte nastavení (settings service si ho pamatuje na request), teprve pak spouští paralelní dotazy, aby
+souběžné větve nesahaly na YesSql session. U typů bez dotazů vrací `IsSupported = false` bez volání API.
+
+`GetComparisonAsync(options, mode)` srovná aktuální období s předchozím (`PreviousPeriod`) nebo o rok dříve
+(`YearOverYear`), vždy s finálními daty (čerstvá data by aktuální období znevýhodnila). Souběžně načte pro obě období
+denní řádky (souhrn přes `SearchConsoleTotals.From`), 5 000 stránek a u typů s dotazy 5 000 dotazů. Vrací souhrny,
+po 20 řádcích poklesů a růstů dotazů i stránek, nové a ztracené dotazy, `ComparisonStartsBeforeRetention`
+a `IsTruncated` (některý seznam byl oříznutý, „nové“ a „ztracené“ pak nemusí být skutečně nové).
+
+`GetDetailAsync(options, kind, key)` přidá k filtrům voleb filtr `page` nebo `query` s operátorem `equals` a souběžně
+načte denní řádky (souhrn, graf, `FirstIncompleteDate`) a 250 souvisejících řádků: u stránky dimenzi `query`, u dotazu
+dimenzi `page`. Detail dotazu u typů bez dotazů vrací `IsSupported = false` bez volání API, detail stránky pak jen
+souhrn a vývoj.
+
+`GetCannibalizationAsync(options)` načte až 50 000 kombinací `query` × `page` (dvě stránky API) a
+`SearchConsoleCannibalizationAnalyzer.Find` je vyhodnotí:
+
+- řádky stránky s fragmentem (`…#sekce`, rozbalené odkazy ve výsledcích) se sloučí se stránkou bez fragmentu
+  (pozice vážená zobrazeními), jinak by se jedna stránka tvářila jako několik soupeřících,
+- dotaz musí mít aspoň 20 zobrazení a aspoň dvě stránky s podílem zobrazení ≥ 10 % (`DefaultMinShare`),
+- řadí se podle `SplitImpressions` (zobrazení mimo nejsilnější stránku), vrací 50 dotazů; stránky pod prahem
+  se jen spočítají (`OtherPages`).
+
+## 5. Cache
+
+`GoogleSearchConsoleCache` (singleton tenantu nad `IMemoryCache`):
+
+- klíč `PV.GoogleSearchConsoleModule:{tenant}:{siteUrl}:{od}:{do}:{typ}:{stav dat}:{maxRows}:{dimenze}[:{filtry}]`
+  (`SearchConsoleQuery.GetCacheKey`; výraz filtru je uvozený délkou, takže se klíče nemohou překrývat). Obsahuje
+  konkrétní data, takže se po posunu období (o půlnoci pacifického času) data načtou znovu,
+- platnost 1 hodina (`GoogleSearchConsoleCache.Expiration`); data Search Console se mění zhruba jednou denně,
+- všechny záznamy jsou navázané na jeden `CancellationTokenSource`; `Invalidate()` ho zruší a nahradí. Volá ho driver
+  nastavení po každém platném uložení,
+- dashboard i widgety sdílí stejné záznamy (widget volá `GetDashboardDataAsync`),
+- chyby se necachují.
+
+Cache je jen v paměti procesu. Na více serverech má každý server vlastní cache a mazání po uložení se týká jen
+serveru, který nastavení uložil.
+
+## 6. Chyby
+
+Servis chyby nelogují ani nepolykají. `ExecuteQueryAsync` je převede přes `GoogleSearchConsoleException.From`
+a zalogovat a zobrazit je má volající (controller, driver, widget):
+
+| `GoogleSearchConsoleErrorKind` | Zdroj |
+| --- | --- |
+| `NotConfigured` | test připojení bez property nebo klíče |
+| `InvalidCredentials` | klíč nejde načíst, `TokenResponseException`, HTTP 401 |
+| `ApiNotEnabled` | důvod `accessNotConfigured` (API není v projektu Google Cloud povolené) |
+| `PermissionDenied` | HTTP 403, 404 (servisní účet nemá přístup k property, nebo property neexistuje) |
+| `QuotaExceeded` | důvody `rateLimitExceeded`, `userRateLimitExceeded`, `quotaExceeded`, `dailyLimitExceeded`, HTTP 429 |
+| `Unavailable` | HTTP 500, 502, 503, 504, chyby sítě a timeouty |
+| `Unknown` | ostatní |
+
+`IGoogleSearchConsoleErrorLocalizer.GetMessage` z druhu udělá českou hlášku (prostý text pro JSON, widget i notifikace;
+`IHtmlLocalizer` argumenty HTML-kóduje). Controller loguje očekávané chyby jako Warning, neočekávané jako Error.
+
+## 7. Administrace
+
+### Dashboard (`AdminController`)
+
+| Akce | Popis |
+| --- | --- |
+| `Index(request)` | dashboard; `days` mimo 7–480 se ignoruje a použije se období z nastavení, neznámý `type` = web, `brand` = `all`/`brand`/`nonbrand`, `fresh` = čerstvá data. Nenakonfigurovaný modul → hláška s odkazem do nastavení. |
+| `Opportunities(request)` | záložka Příležitosti (kap. 4a), parametry jako `Index` |
+| `Comparison(request)` | záložka Srovnání (kap. 4a), navíc `compare` = `previous`/`yoy`; `fresh` se ignoruje |
+| `Cannibalization(request)` | záložka Kanibalizace (kap. 4a), parametry jako `Index` |
+| `Detail(request)` | detail stránky (`page`) nebo dotazu (`query`; stránka má přednost), nejvýše 2 048 znaků; bez hodnoty přesměruje na `Index` |
+| `GetDashboardData(request)` | JSON dat přehledu; neplatné `days` → 400, chyba API → `{ error }` |
+| `TestConnection(model)` | POST s antiforgery; testuje **odeslané** (neuložené) hodnoty, prázdné pole klíče = uložený klíč. Vrací `{ success, message }`. |
+| `Settings()` | přesměrování na `/Admin/Settings/googlesearchconsole` |
+
+Parametry z URL binduje `SearchConsoleReportRequest` (`[FromQuery]`) a `ToOptions()` je převede na platné volby.
+
+Stránky sdílí `RenderAsync` (oprávnění, konfigurace, převod chyb na `ViewBag.Error`) a partial `_Toolbar` se
+záložkami a GET formulářem. Výběr značky se zobrazí jen s vyplněným `BrandRegex` (partial si nastavení načte sám),
+čerstvá data mimo Srovnání, režim srovnání jen na Srovnání. Odkazy záložek přenáší období, typ vyhledávání a značku;
+čerstvá data a režim srovnání jen tehdy, když je aktuální stránka zná (Srovnání nezná čerstvá data, ostatní stránky
+režim srovnání). Upozornění na filtr značky a čerstvá data vykresluje `_FilterNotice`.
+
+Dotazy a stránky v tabulkách přehledu, příležitostí, srovnání, kanibalizace i detailu odkazují na detail
+(`SearchConsoleToolbarViewModel.GetDetailRouteValues` zachová období, typ, značku a čerstvá data). Detail nemá
+aktivní záložku, filtr nese stránku nebo dotaz ve skrytém poli. Graf (`_OverviewChart`) sdílí přehled a detail;
+na stránce smí být jen jeden (pevné id canvasu). Výběr
+období nabízí 7, 28, 90, 180, 365 a 480 dní a navíc aktuální období, pokud mezi nimi není (např. z nastavení).
+
+Dashboard je akce `Index` controlleru `Admin` v area `PV.GoogleSearchConsoleModule`. Odkazy se vždy skládají přes `Url.Action` s `area`
+(funguje s prefixem tenantu i se změněným `AdminUrlPrefix`).
+
+Data grafu jsou v šabloně jako `<script type="application/json" data-gsc-chart-data>` (`JsonSerializer` kóduje `<`,
+`>` a `&`). Popisky dat formátuje server podle kultury uživatele, `dashboard.js` je jen vykreslí.
+
+### Test připojení na stránce nastavení
+
+`settings.js` posílá `FormData` formuláře stránky nastavení. Pole editoru mají prefix driveru
+(`GoogleSearchConsoleSettings.SiteUrl`), tlačítko ho nese v `data-prefix` a skript ho před odesláním odstraní; pole
+ostatních částí stránky se neposílají. Controller pak binduje `GoogleSearchConsoleSettingsViewModel` bez prefixu.
+Výsledek se zobrazí jako toast se stejným markupem, jaký TheAdmin používá pro `INotifier`.
+
+### Widget Admin Dashboardu
+
+- Typ obsahu `GoogleSearchConsoleWidget` (stereotyp `DashboardWidget`, `Securable`) s částí
+  `GoogleSearchConsoleWidgetPart` (`Kind`, `Days`). Zakládá ho `GoogleSearchConsoleWidgetMigrations`, `DashboardPart`
+  (pozice, velikost) připojí AdminDashboard sám.
+- `GoogleSearchConsoleWidgetPartDisplayDriver` vykresluje jen v zobrazení `DetailAdmin` a jen s
+  `ViewGoogleSearchConsole`. Bez konfigurace nebo při chybě API zobrazí hlášku místo dat. Odkaz do
+  nastavení dostane jen uživatel s `ManageGoogleSearchConsole`.
+- Druhy (`GoogleSearchConsoleWidgetKind`): `Overview`, `TopQueries`, `TopPages`, `TopCountries`, `Devices`. Všechny
+  berou data z `GetDashboardDataAsync(days)`, tabulky ukazují prvních 8 řádků.
+- Období: `null` (podle nastavení) nebo 7, 28, 90, 180, 365 dní (`DayOptions`). Jiná uložená hodnota se bere jako `null`.
+- Tlačítko „Přehled Google Search Console“ otevře dashboard se stejným obdobím (`Index?days=`).
+- Rámeček widgetu nemá padding kontejneru: nepoužívat `.row` (záporné okraje → vodorovný posuvník), tabulky mají
+  `table-layout: fixed` a úzké číselné sloupce (`.gsc-widget-table`).
+- Role bez `ManageAdminDashboard` potřebují i oprávnění zobrazit obsah typu „Google Search Console“ (typ je `Securable`).
+
+### Názvy zemí a zařízení
+
+Search Console vrací zařízení jako `DESKTOP`/`MOBILE`/`TABLET` a země jako ISO 3166-1 alpha-3 malými písmeny (`cze`).
+`SearchConsoleDisplayNames` (scoped):
+
+- `GetDeviceName` překládá zařízení přes `.po`,
+- `GetCountry` převede kód přes `RegionInfo` na anglický název a kód alpha-2 (slovník se sestaví jednou ze
+  specifických kultur .NET). Neznámý kód vrátí velkými písmeny.
+
+.NET neumí název země přeložit do jazyka uživatele (`RegionInfo.DisplayName` se řídí jazykem systému). Šablona proto
+vypíše `<span data-gsc-region="CZ">Czechia</span>` a `region-names.js` text nahradí přes `Intl.DisplayNames` podle
+`<html lang>`. Bez JavaScriptu zůstane anglický název.
+
+## 8. Skripty, styly a Resource Manager
+
+| Prostředek | Soubor | Závislost |
+| --- | --- | --- |
+| `PV.GoogleSearchConsoleModule.ChartJs` | `lib/chart.js/chart.umd.min.js` (4.4.7); CDN jsDelivr se SRI jen při „Use CDN“ | – |
+| `PV.GoogleSearchConsoleModule.Dashboard` | `js/dashboard.js` | ChartJs |
+| `PV.GoogleSearchConsoleModule.Settings` | `js/settings.js` | – |
+| `PV.GoogleSearchConsoleModule.RegionNames` | `js/region-names.js` | – |
+| `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
+
+Šablony je vkládají přes `<script asp-name="…" at="Foot">` a `<style asp-name="…">`. Názvy jsou konstanty
+v `ResourceManagementOptionsConfiguration`. Modul nemá inline skripty ani styly; konfigurace a texty pro JavaScript
+jdou přes `data-*` atributy a vkládají se přes `textContent`. Skripty nejsou v `bundleconfig.json`, nic se
+neminifikuje. Při přechodu na jinou verzi Chart.js vyměnit lokální soubor, URL CDN i SRI hash.
+
+## 9. Oprávnění a menu
+
+| Oprávnění | Název v UI | Chrání |
+| --- | --- | --- |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení, test připojení, odkaz do nastavení ve widgetu |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget; implikuje ho Manage |
+
+Obě má stereotyp Administrator. `View` je implikované oprávněním `Manage` (`ImpliedBy`): kdo smí nastavení spravovat, smí vidět i data. Stránku Nastavení
+navíc hlídá OrchardCore vlastním oprávněním skupin nastavení, samotné `ManageGoogleSearchConsole` na ni nestačí.
+
+Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace** a **Nastavení → Integrace → Google Search Console**
+(ikona z `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
+
+## 10. Známá omezení a rozhodnutí
+
+- Cache je jen v paměti procesu (kap. 5).
+- Šifrovaný klíč je vázaný na Data Protection klíče tenantu (kap. 3).
+- Období končí 3 dny před dneškem, s čerstvými daty den před dneškem (dnešek by měl jen zlomek dat).
+- Search Console uchovává data 16 měsíců, proto je horní mez období 480 dní.
+- Tabulky ukazují jen prvních 10 řádků (widget 8); API vrací řádky seřazené podle kliknutí.
+- Analýzy berou jen 5 000 dotazů a stránek s nejvíce kliknutími. Nízké CTR se počítá po stránkách: pozice stránky je
+  průměr přes všechny její dotazy, takže stránku s mnoha dotazy z 2. strany nemusí zachytit.
+- Křivka očekávaného CTR je orientační oborový průměr, nezohledňuje značkové dotazy ani prvky stránky výsledků.
+- API může vynechat anonymizované dotazy (ochrana soukromí), součty po dotazech a s filtrem značky proto bývají nižší než celkové.
+- Srovnání páruje jen nejlepších 5 000 dotazů a stránek každého období (viz `IsTruncated`). Meziroční srovnání delších
+  období narazí na 16měsíční historii Search Console.
+- Režim srovnání a čerstvá data se při přechodu mezi Srovnáním a ostatními záložkami nepřenáší.
+- Kanibalizace vychází jen ze 50 000 kombinací dotaz × stránka s nejvíce kliknutími a nezná záměr stránek: dvě stránky
+  na různé záměry (např. produkt a návod) se mohou objevit, i když jde o správný stav.
+- Zprávy v logu jsou česky.
+
+## 11. Lokalizace
+
+Český překlad je `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. Pro použití ho zkopírujte do složky
+`Localization/cs/` hostitelské aplikace (po každé změně znovu). Texty v kódu a views jsou anglické `msgid` s kontextem (`msgctxt`) podle typu nebo view,
+například:
+
+- `PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleErrorLocalizer` – hlášky chyb API,
+- `PV.GoogleSearchConsoleModule.Services.GoogleSearchConsoleSettingsValidator` – validace nastavení,
+- `PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver` – notifikace po uložení,
+- `PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit` – editor nastavení,
+- `PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames` – názvy zařízení a typů vyhledávání,
+- `PV.GoogleSearchConsoleModule.Views.Admin._Toolbar` – záložky a filtr,
+- `PV.GoogleSearchConsoleModule.Views.Admin.Opportunities` – záložka Příležitosti,
+- `PV.GoogleSearchConsoleModule.Views.Admin.Comparison`, `…Views.Admin._ComparisonTable` – záložka Srovnání,
+- `PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice` – upozornění na filtry,
+- `…Views.Admin.Detail`, `…Views.Admin.Cannibalization`, `…Views.Admin._OverviewChart` – detail, kanibalizace, graf.
+
+Stejný text použitý ve dvou typech nebo views potřebuje v `.po` dvě položky (jednu pro každý kontext).
+
+## 12. Sestavení a ověření
+
+```powershell
+dotnet build PV.GoogleSearchConsoleModule.csproj
+```
+
+Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou, změny se ověřují ručně:
+
+1. Ve **Funkcích** zapnout „Google Search Console Dashboard“ (případně i widgety).
+2. V **Nastavení → Integrace → Google Search Console** zadat property a klíč, zapnout modul a uložit: musí přijít
+   notifikace o funkčním připojení. Ověřit i „Otestovat připojení“ s neuloženými hodnotami.
+3. Neplatná property, období nebo JSON: chyba u pole, nic se neuloží a klíč se do formuláře nevrátí.
+4. **Nástroje → Analytika → Google Search Console → Přehled**: metriky, graf, tabulky, české názvy zemí a zařízení.
+5. Cizí property: hláška o chybějícím přístupu místo nul.
+6. Filtr nad přehledem: změna období a typu vyhledávání (obrázky, Discover: bez dotazů, pozice „—“), záložky
+   přenáší výběr. **Příležitosti**: tabulky dotazů na dosah a stránek s nízkým CTR, u Discover informační hláška.
+   **Čerstvá data**: graf končí včera, neúplné dny přerušovaně. **Značka**: po vyplnění výrazu v nastavení výběr
+   dotazů a upozornění nad daty. **Srovnání**: předchozí období a meziročně, karty se změnami, tabulky, varování
+   u období staršího než 16 měsíců. **Detail**: proklik z dotazu nebo stránky v tabulkách, souhrn, graf, související
+   tabulka s prokliky na opačný detail, změna filtru zůstane na detailu. **Kanibalizace**: dotazy s více stránkami,
+   podíly zobrazení, u Discover informační hláška.
+7. Na Admin Dashboard přidat widget „Google Search Console“ pro každý druh dat a ověřit, že nemá vodorovný posuvník.

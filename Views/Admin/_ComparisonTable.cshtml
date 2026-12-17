@@ -1,0 +1,66 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleComparisonTableViewModel
+@using PV.GoogleSearchConsoleModule.Models
+@*
+    Tabulka srovnání dotazů nebo stránek (záložka Srovnání). Sloupce podle druhu: změny, nové, ztracené.
+*@
+<div class="card h-100">
+    <div class="card-body">
+        <h3 class="h6 card-title">@Model.Title</h3>
+        @if (Model.Kind == SearchConsoleComparisonTableKind.Lost)
+        {
+            <p class="small text-body-secondary">@T["Values from the compared period."]</p>
+        }
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="mb-0">@T["No data to display."]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>@Model.KeyHeader</th>
+                            @if (Model.Kind == SearchConsoleComparisonTableKind.Change)
+                            {
+                                <th class="text-end">@T["Clicks"]</th>
+                                <th class="text-end">@T["Change"]</th>
+                                <th class="text-end">@T["Impressions"]</th>
+                                @if (Model.ShowPosition) { <th class="text-end">@T["Position"]</th> }
+                            }
+                            else
+                            {
+                                <th class="text-end">@T["Clicks"]</th>
+                                <th class="text-end">@T["Impressions"]</th>
+                                @if (Model.ShowPosition) { <th class="text-end">@T["Position"]</th> }
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            var key = row.Keys.Count > 0 ? row.Keys[0] : string.Empty;
+                            <tr>
+                                <td class="gsc-truncate" title="@key"><a href="@Url.Action("Detail", "Admin", Model.Toolbar.GetDetailRouteValues(Model.DetailKind, key))">@key</a></td>
+                                @if (Model.Kind == SearchConsoleComparisonTableKind.Change)
+                                {
+                                    <td class="text-end">@row.Current!.Clicks.ToString("N0")</td>
+                                    <td class="text-end @(row.ClicksChange < 0 ? "text-danger" : "text-success")">@row.ClicksChange.ToString("+#,0;-#,0;0")</td>
+                                    <td class="text-end" title="@T["Previously: {0}", row.Previous!.Impressions.ToString("N0")]">@row.Current.Impressions.ToString("N0")</td>
+                                    @if (Model.ShowPosition) { <td class="text-end" title="@T["Previously: {0}", row.Previous.Position.ToString("F1")]">@row.Current.Position.ToString("F1")</td> }
+                                }
+                                else
+                                {
+                                    var metrics = Model.Kind == SearchConsoleComparisonTableKind.New ? row.Current! : row.Previous!;
+                                    <td class="text-end">@metrics.Clicks.ToString("N0")</td>
+                                    <td class="text-end">@metrics.Impressions.ToString("N0")</td>
+                                    @if (Model.ShowPosition) { <td class="text-end">@metrics.Position.ToString("F1")</td> }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

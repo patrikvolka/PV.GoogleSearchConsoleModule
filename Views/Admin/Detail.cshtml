@@ -1,0 +1,159 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleDetailData
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@*
+    Detail stránky (souhrn, vývoj, její dotazy) nebo dotazu (souhrn, vývoj, stránky, které se na něj zobrazují).
+    Řádky související tabulky odkazují na opačný detail. Data připravuje SearchConsoleAnalysisService.GetDetailAsync.
+*@
+@{
+    var isPage = Model.Kind == SearchConsoleDetailKind.Page;
+    ViewData["Title"] = (isPage ? T["Page detail"] : T["Query detail"]).Value;
+    var periodText = T["{0} days ({1} – {2})", Model.Days, Model.StartDate.ToString("d"), Model.EndDate.ToString("d")];
+    var supportsQueries = SearchConsoleSearchTypes.SupportsQueries(Model.SearchType);
+    var toolbar = new SearchConsoleToolbarViewModel
+    {
+        ActiveTab = SearchConsoleTab.Detail,
+        Days = Model.Days,
+        SearchType = Model.SearchType,
+        Brand = Model.Brand,
+        IncludeFreshData = Model.IncludesFreshData,
+        DetailKind = Model.Kind,
+        DetailKey = Model.Key,
+    };
+    var relatedKind = isPage ? SearchConsoleDetailKind.Query : SearchConsoleDetailKind.Page;
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@(isPage ? T["Page detail"] : T["Query detail"])</h1>
+    <p class="lead text-break">
+        @if (isPage && Uri.TryCreate(Model.Key, UriKind.Absolute, out var pageUri) && (pageUri.Scheme == Uri.UriSchemeHttps || pageUri.Scheme == Uri.UriSchemeHttp))
+        {
+            <a href="@Model.Key" target="_blank" rel="noopener noreferrer">@Model.Key</a>
+        }
+        else
+        {
+            @Model.Key
+        }
+    </p>
+
+    @if (ViewBag.NotConfigured == true)
+    {
+        <div class="alert alert-secondary text-center p-4">
+            <h3>@T["Google Search Console is not configured"]</h3>
+            <p>@T["To view data, you must first configure the connection to the Google Search Console API."]</p>
+            <a href="@Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId })" class="btn btn-primary">@T["Go to Settings"]</a>
+        </div>
+    }
+    else
+    {
+        <partial name="_Toolbar" model="toolbar" />
+
+        if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        else if (!isPage && !Model.IsSupported)
+        {
+            <div class="alert alert-info">@T["Search queries are not available for this search type."]</div>
+        }
+        else
+        {
+            <partial name="_FilterNotice" model="new SearchConsoleFilterNoticeViewModel(Model.Brand, Model.IncludesFreshData, Model.FirstIncompleteDate)" />
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Clicks"]</h3>
+                            <div class="gsc-metric-value">@Model.Totals.Clicks.ToString("N0")</div>
+                            <div class="text-body-secondary small">@periodText</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Impressions"]</h3>
+                            <div class="gsc-metric-value">@Model.Totals.Impressions.ToString("N0")</div>
+                            <div class="text-body-secondary small">@periodText</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Average CTR"]</h3>
+                            <div class="gsc-metric-value">@Model.Totals.Ctr.ToString("P2")</div>
+                            <div class="text-body-secondary small">@periodText</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">@T["Average Position"]</h3>
+                            <div class="gsc-metric-value">@(supportsQueries ? Model.Totals.Position.ToString("F1") : "—")</div>
+                            <div class="text-body-secondary small">@periodText</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <partial name="_OverviewChart" model="new SearchConsoleChartViewModel(Model.OverviewData, Model.FirstIncompleteDate)" />
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="h6 card-title">@(isPage ? T["Queries of this page"] : T["Pages shown for this query"])</h3>
+                    @if (!supportsQueries)
+                    {
+                        <p class="mb-0">@T["Search queries are not available for this search type."]</p>
+                    }
+                    else if (Model.Related.Count == 0)
+                    {
+                        <p class="mb-0">@T["No data to display."]</p>
+                    }
+                    else
+                    {
+                        @if (!isPage && Model.Related.Count > 1)
+                        {
+                            <p class="small text-body-secondary">@T["Several pages compete for this query. See the Cannibalization tab."]</p>
+                        }
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>@(isPage ? T["Query"] : T["Page"])</th>
+                                        <th class="text-end">@T["Clicks"]</th>
+                                        <th class="text-end">@T["Impressions"]</th>
+                                        <th class="text-end">@T["CTR"]</th>
+                                        <th class="text-end">@T["Position"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in Model.Related)
+                                    {
+                                        var key = row.Keys[0];
+                                        <tr>
+                                            <td class="gsc-truncate" title="@key"><a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(relatedKind, key))">@key</a></td>
+                                            <td class="text-end">@row.Clicks.ToString("N0")</td>
+                                            <td class="text-end">@row.Impressions.ToString("N0")</td>
+                                            <td class="text-end">@row.Ctr.ToString("P2")</td>
+                                            <td class="text-end">@row.Position.ToString("F1")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (Model.RelatedTruncated)
+                        {
+                            <p class="small text-body-secondary mt-2 mb-0">@T["Only the first {0} rows with the most clicks are shown.", Model.Related.Count]</p>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

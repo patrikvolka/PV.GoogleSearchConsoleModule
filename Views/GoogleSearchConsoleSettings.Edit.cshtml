@@ -1,0 +1,104 @@
+@model PV.GoogleSearchConsoleModule.Models.GoogleSearchConsoleSettingsViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@*
+    Editor nastavení modulu na stránce Nastavení OrchardCore (GoogleSearchConsoleSettingsDisplayDriver).
+    Formulář, antiforgery token a tlačítko Uložit poskytuje stránka nastavení. Test připojení obstarává
+    settings.js: pošle hodnoty formuláře bez prefixu driveru (data-prefix), výsledek zobrazí jako toast.
+*@
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+<script asp-name="@ResourceManagementOptionsConfiguration.SettingsResourceName" at="Foot"></script>
+
+<div data-gsc-settings>
+    <div class="mb-4">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.IsEnabled, new { @class = "form-check-input" })
+            <label asp-for="IsEnabled" class="form-check-label">@T["Enable Google Search Console module"]</label>
+        </div>
+        <div class="form-text">
+            @T["Check to activate the Google Search Console module"]
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="SiteUrl" class="form-label">@T["Website URL in Search Console"]</label>
+        @Html.TextBoxFor(m => m.SiteUrl, new { @class = "form-control", placeholder = "https://example.com/" })
+        @Html.ValidationMessageFor(m => m.SiteUrl, "", new { @class = "text-danger" })
+        <div class="form-text">
+            @T["Enter the exact website URL as registered in Google Search Console (e.g., https://example.com/)"]
+            @T["For a domain property, enter sc-domain:example.com."]
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label for="@Html.IdFor(m => m.ServiceAccountKey)" class="form-label">@T["Service Account Key (JSON)"]</label>
+        @if (Model.HasStoredKey)
+        {
+            <div class="alert alert-info">
+                @T["A key is stored (encrypted)."]
+                @if (!string.IsNullOrEmpty(Model.StoredKeyClientEmail))
+                {
+                    <br />@T["Service account: {0}", Model.StoredKeyClientEmail]
+                }
+                <br />@T["Leave the field empty to keep the stored key, or paste a new key to replace it."]
+            </div>
+        }
+        @* Obsah klíče se do stránky nikdy nevypisuje (ani po chybě validace), proto bez TextAreaFor,
+           které by vyplnilo odeslanou hodnotu z ModelState. Název a id s prefixem driveru skládá NameFor/IdFor. *@
+        <textarea id="@Html.IdFor(m => m.ServiceAccountKey)" name="@Html.NameFor(m => m.ServiceAccountKey)"
+                  class="form-control gsc-key-input" autocomplete="off" spellcheck="false"
+                  placeholder="@T["Paste the JSON content of the service account key file here..."]"></textarea>
+        @Html.ValidationMessageFor(m => m.ServiceAccountKey, "", new { @class = "text-danger" })
+        @if (Model.HasStoredKey)
+        {
+            <div class="form-check mt-2">
+                @Html.CheckBoxFor(m => m.RemoveServiceAccountKey, new { @class = "form-check-input" })
+                <label asp-for="RemoveServiceAccountKey" class="form-check-label">@T["Remove the stored key"]</label>
+            </div>
+        }
+        <div class="form-text">
+            <strong>@T["How to obtain a Service Account Key:"]</strong>
+            <ol class="mb-0 ps-3">
+                <li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">@T["Go to Google Cloud Console"]</a></li>
+                <li>@T["Create a new project or select an existing one"]</li>
+                <li>@T["Enable the Google Search Console API"]</li>
+                <li>@T["Create a Service Account in the 'IAM & Admin' -> 'Service Accounts' section"]</li>
+                <li>@T["Generate and download the JSON key"]</li>
+                <li>@T["Add the service account email to Google Search Console as a user with 'View' permission"]</li>
+                <li>@T["Copy the contents of the JSON file here"]</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="DataRetentionDays" class="form-label">@T["Displayed period (days)"]</label>
+        @Html.TextBoxFor(m => m.DataRetentionDays, new { @class = "form-control", type = "number", min = GoogleSearchConsoleSettings.MinDays, max = GoogleSearchConsoleSettings.MaxDays })
+        @Html.ValidationMessageFor(m => m.DataRetentionDays, "", new { @class = "text-danger" })
+        <div class="form-text">
+            @T["Number of days shown in the dashboard ({0}–{1}). Search Console keeps data for 16 months.", GoogleSearchConsoleSettings.MinDays, GoogleSearchConsoleSettings.MaxDays]
+            @T["The period ends {0} days before today, because the most recent data in Search Console is not complete yet.", SearchConsoleDateRange.DataDelayDays]
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="BrandRegex" class="form-label">@T["Brand queries (regular expression)"]</label>
+        @Html.TextBoxFor(m => m.BrandRegex, new { @class = "form-control font-monospace", placeholder = "(?i)example|exmpl", maxlength = GoogleSearchConsoleSettings.MaxBrandRegexLength, spellcheck = "false", autocomplete = "off" })
+        @Html.ValidationMessageFor(m => m.BrandRegex, "", new { @class = "text-danger" })
+        <div class="form-text">
+            @T["Search queries that contain your brand, e.g. the company or website name including typos. Separate variants with |, (?i) at the start ignores letter case."]
+            @T["When filled in, the reports offer a filter of brand and non-brand queries. Leave empty to disable the filter."]
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <button type="button" class="btn btn-secondary" id="gsc-test-connection"
+                data-url="@Url.Action("TestConnection", "Admin", new { area = "PV.GoogleSearchConsoleModule" })"
+                data-prefix="@ViewData.TemplateInfo.HtmlFieldPrefix"
+                data-testing-text="@T["Testing..."]"
+                data-error-text="@T["Error while testing the connection."]"
+                data-close-text="@T["Close"]">@T["Test Connection"]</button>
+        <a href="@Url.Action("Index", "Admin", new { area = "PV.GoogleSearchConsoleModule" })" class="btn btn-outline-primary">@T["View dashboard"]</a>
+        <div class="form-text">@T["The test uses the values in the form, they do not have to be saved first."]</div>
+    </div>
+</div>

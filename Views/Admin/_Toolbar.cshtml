@@ -1,0 +1,95 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleToolbarViewModel
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@inject SearchConsoleDisplayNames DisplayNames
+@inject IGoogleSearchConsoleSettingsService SettingsService
+@*
+    Záložky stránek Google Search Console a filtr (GET formulář, bez JavaScriptu): období, typ vyhledávání,
+    filtr značky (jen s regulárním výrazem značky v nastavení), čerstvá data (ne na Srovnání) a režim srovnání
+    (jen na Srovnání). Na detailu stránky nebo dotazu není žádná záložka aktivní a formulář nese stránku či dotaz
+    ve skrytém poli. Odkazy záložek přenáší období, typ vyhledávání a filtr značky, čerstvá data a režim srovnání
+    jen tam, kde je stránka zná.
+*@
+@{
+    var settings = await SettingsService.GetSettingsAsync();
+    var brandAvailable = !string.IsNullOrEmpty(settings.BrandRegex);
+    var routeValues = Model.GetRouteValues();
+    var tabs = new[]
+    {
+        (Tab: SearchConsoleTab.Overview, Name: T["Overview"]),
+        (Tab: SearchConsoleTab.Opportunities, Name: T["Opportunities"]),
+        (Tab: SearchConsoleTab.Comparison, Name: T["Comparison"]),
+        (Tab: SearchConsoleTab.Cannibalization, Name: T["Cannibalization"]),
+    };
+}
+
+@* gap-2: mezery mezi oušky záložek (konvence administrace modulů PV). *@
+<ul class="nav nav-tabs gap-2 mb-3">
+    @foreach (var tab in tabs)
+    {
+        var active = tab.Tab == Model.ActiveTab;
+        <li class="nav-item">
+            <a class="nav-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)"
+               href="@Url.Action(SearchConsoleToolbarViewModel.GetAction(tab.Tab), "Admin", routeValues)">@tab.Name</a>
+        </li>
+    }
+</ul>
+
+<form method="get" action="@Url.Action(SearchConsoleToolbarViewModel.GetAction(Model.ActiveTab), "Admin", new { area = "PV.GoogleSearchConsoleModule" })" class="row g-2 align-items-end mb-3">
+    @if (Model.ActiveTab == SearchConsoleTab.Detail && !string.IsNullOrEmpty(Model.DetailKey))
+    {
+        @* Detail zůstane po změně filtru na stejné stránce nebo dotazu. *@
+        <input type="hidden" name="@(Model.DetailKind == SearchConsoleDetailKind.Page ? "page" : "query")" value="@Model.DetailKey" />
+    }
+    <div class="col-auto">
+        <label for="gsc-days" class="form-label">@T["Period"]</label>
+        <select id="gsc-days" name="days" class="form-select">
+            @foreach (var option in Model.GetDayOptions())
+            {
+                <option value="@option" selected="@(option == Model.Days)">@T["Last {0} days", option]</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <label for="gsc-type" class="form-label">@T["Search type"]</label>
+        <select id="gsc-type" name="type" class="form-select">
+            @foreach (var type in SearchConsoleSearchTypes.All)
+            {
+                <option value="@SearchConsoleSearchTypes.ToApiValue(type)" selected="@(type == Model.SearchType)">@DisplayNames.GetSearchTypeName(type)</option>
+            }
+        </select>
+    </div>
+    @if (brandAvailable)
+    {
+        <div class="col-auto">
+            <label for="gsc-brand" class="form-label">@T["Queries"]</label>
+            <select id="gsc-brand" name="brand" class="form-select">
+                <option value="all" selected="@(Model.Brand == SearchConsoleBrandFilter.All)">@T["All queries"]</option>
+                <option value="brand" selected="@(Model.Brand == SearchConsoleBrandFilter.Brand)">@T["Brand queries"]</option>
+                <option value="nonbrand" selected="@(Model.Brand == SearchConsoleBrandFilter.NonBrand)">@T["Non-brand queries"]</option>
+            </select>
+        </div>
+    }
+    @if (Model.ActiveTab == SearchConsoleTab.Comparison)
+    {
+        <div class="col-auto">
+            <label for="gsc-compare" class="form-label">@T["Compare with"]</label>
+            <select id="gsc-compare" name="compare" class="form-select">
+                <option value="previous" selected="@(Model.ComparisonMode == SearchConsoleComparisonMode.PreviousPeriod)">@T["Previous period"]</option>
+                <option value="yoy" selected="@(Model.ComparisonMode == SearchConsoleComparisonMode.YearOverYear)">@T["Same period a year ago"]</option>
+            </select>
+        </div>
+    }
+    else
+    {
+        <div class="col-auto">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="gsc-fresh" name="fresh" value="true" checked="@Model.IncludeFreshData" />
+                <label class="form-check-label" for="gsc-fresh">@T["Include fresh data"]</label>
+            </div>
+        </div>
+    }
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">@T["Apply"]</button>
+    </div>
+</form>

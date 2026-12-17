@@ -1,0 +1,28 @@
+@model PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartEditViewModel
+@using PV.GoogleSearchConsoleModule.Widgets
+@*
+    Editor widgetu Google Search Console na Admin Dashboardu: druh zobrazovaných dat a období.
+*@
+
+<div class="mb-3">
+    <label asp-for="Kind" class="form-label">@T["Displayed data"]</label>
+    <select asp-for="Kind" class="form-select">
+        <option value="@GoogleSearchConsoleWidgetKind.Overview">@T["Search performance (clicks, impressions, CTR, position)"]</option>
+        <option value="@GoogleSearchConsoleWidgetKind.TopQueries">@T["Top search queries"]</option>
+        <option value="@GoogleSearchConsoleWidgetKind.TopPages">@T["Top pages in search"]</option>
+        <option value="@GoogleSearchConsoleWidgetKind.TopCountries">@T["Search by country"]</option>
+        <option value="@GoogleSearchConsoleWidgetKind.Devices">@T["Search by device"]</option>
+    </select>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Days" class="form-label">@T["Time period"]</label>
+    <select asp-for="Days" class="form-select">
+        <option value="">@T["As in the module settings"]</option>
+        @foreach (var days in GoogleSearchConsoleWidgetPartEditViewModel.DayOptions)
+        {
+            <option value="@days">@T["Last {0} days", days]</option>
+        }
+    </select>
+    <span class="hint">@T["The period ends a few days before today, because the most recent data in Search Console is not complete yet."]</span>
+</div>

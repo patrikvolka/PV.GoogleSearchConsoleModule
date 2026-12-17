@@ -1,0 +1,31 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleFilterNoticeViewModel
+@using PV.GoogleSearchConsoleModule.Models
+@*
+    Upozornění nad daty: filtr značky (anonymizované dotazy se při filtrování nezapočítají) a čerstvá data.
+*@
+@if (Model.Brand != SearchConsoleBrandFilter.All || Model.IncludesFreshData)
+{
+    <div class="alert alert-info small">
+        @if (Model.Brand == SearchConsoleBrandFilter.Brand)
+        {
+            <div>@T["Only brand queries are shown."] @T["Google omits anonymized queries when filtering by query, so the totals are lower than without the filter."]</div>
+        }
+        else if (Model.Brand == SearchConsoleBrandFilter.NonBrand)
+        {
+            <div>@T["Only non-brand queries are shown."] @T["Google omits anonymized queries when filtering by query, so the totals are lower than without the filter."]</div>
+        }
+        @if (Model.IncludesFreshData)
+        {
+            <div>
+                @if (Model.FirstIncompleteDate is { } incomplete)
+                {
+                    @T["Fresh data is included. Data from {0} is not complete yet and may still change.", incomplete.ToString("d")]
+                }
+                else
+                {
+                    @T["Fresh data is included. Data for the last days may not be complete yet."]
+                }
+            </div>
+        }
+    </div>
+}

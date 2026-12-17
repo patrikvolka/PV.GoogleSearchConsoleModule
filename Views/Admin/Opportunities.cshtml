@@ -1,0 +1,136 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleOpportunitiesData
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Models
+@using PV.GoogleSearchConsoleModule.Services
+@*
+    Záložka Příležitosti: dotazy „na dosah“ (pozice 8–20) a stránky s nízkým CTR vůči pozici.
+    Výpočty jsou v SearchConsoleOpportunityAnalyzer, očekávané CTR v SearchConsoleCtrCurve.
+*@
+@{
+    ViewData["Title"] = T["Google Search Console – Opportunities"].Value;
+    var periodText = T["{0} days ({1} – {2})", Model.Days, Model.StartDate.ToString("d"), Model.EndDate.ToString("d")];
+    var toolbar = new SearchConsoleToolbarViewModel { ActiveTab = SearchConsoleTab.Opportunities, Days = Model.Days, SearchType = Model.SearchType, Brand = Model.Brand, IncludeFreshData = Model.IncludesFreshData };
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Google Search Console – Opportunities"]</h1>
+
+    @if (ViewBag.NotConfigured == true)
+    {
+        <div class="alert alert-secondary text-center p-4">
+            <h3>@T["Google Search Console is not configured"]</h3>
+            <p>@T["To view data, you must first configure the connection to the Google Search Console API."]</p>
+            <a href="@Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId })" class="btn btn-primary">@T["Go to Settings"]</a>
+        </div>
+    }
+    else
+    {
+        <partial name="_Toolbar" model="toolbar" />
+
+        if (!string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        else if (!Model.IsSupported)
+        {
+            <div class="alert alert-info">@T["Opportunities need search queries and positions, which are not available for this search type."]</div>
+        }
+        else
+        {
+            <partial name="_FilterNotice" model="new SearchConsoleFilterNoticeViewModel(Model.Brand, Model.IncludesFreshData, null)" />
+            <p class="text-body-secondary small">@periodText</p>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="h6 card-title">@T["Queries within reach"]</h3>
+                    <p class="small text-body-secondary">
+                        @T["Queries with an average position of {0}–{1} (end of the first and the second page of results). Improving the content of the page that ranks for them can move them to the first page.", SearchConsoleOpportunityAnalyzer.StrikingDistanceMinPosition, SearchConsoleOpportunityAnalyzer.StrikingDistanceMaxPosition - 1]
+                        @T["Potential = estimated additional clicks in the same period at position {0}.", SearchConsoleOpportunityAnalyzer.TargetPosition]
+                    </p>
+                    @if (Model.StrikingDistance.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>@T["Query"]</th>
+                                        <th class="text-end">@T["Impressions"]</th>
+                                        <th class="text-end">@T["Clicks"]</th>
+                                        <th class="text-end">@T["CTR"]</th>
+                                        <th class="text-end">@T["Position"]</th>
+                                        <th class="text-end">@T["Potential"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.StrikingDistance)
+                                    {
+                                        <tr>
+                                            <td class="gsc-truncate" title="@item.Key"><a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(SearchConsoleDetailKind.Query, item.Key))">@item.Key</a></td>
+                                            <td class="text-end">@item.Impressions.ToString("N0")</td>
+                                            <td class="text-end">@item.Clicks.ToString("N0")</td>
+                                            <td class="text-end">@item.Ctr.ToString("P2")</td>
+                                            <td class="text-end">@item.Position.ToString("F1")</td>
+                                            <td class="text-end">+@item.PotentialClicks.ToString("N0")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="mb-0">@T["No queries within reach in the selected period."]</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="h6 card-title">@T["Low CTR for the position"]</h3>
+                    <p class="small text-body-secondary">
+                        @T["Pages on the first page of results whose CTR is below half of the usual CTR for their position. Usually the title or the meta description does not attract clicks."]
+                        @T["The expected CTR is an approximate industry average, use it as a guide only."]
+                    </p>
+                    @if (Model.LowCtrPages.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>@T["Page"]</th>
+                                        <th class="text-end">@T["Impressions"]</th>
+                                        <th class="text-end">@T["Clicks"]</th>
+                                        <th class="text-end">@T["CTR"]</th>
+                                        <th class="text-end">@T["Expected CTR"]</th>
+                                        <th class="text-end">@T["Position"]</th>
+                                        <th class="text-end">@T["Lost clicks"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.LowCtrPages)
+                                    {
+                                        <tr>
+                                            <td class="gsc-truncate" title="@item.Key"><a href="@Url.Action("Detail", "Admin", toolbar.GetDetailRouteValues(SearchConsoleDetailKind.Page, item.Key))">@item.Key</a></td>
+                                            <td class="text-end">@item.Impressions.ToString("N0")</td>
+                                            <td class="text-end">@item.Clicks.ToString("N0")</td>
+                                            <td class="text-end">@item.Ctr.ToString("P2")</td>
+                                            <td class="text-end">@item.ExpectedCtr.ToString("P1")</td>
+                                            <td class="text-end">@item.Position.ToString("F1")</td>
+                                            <td class="text-end">@item.PotentialClicks.ToString("N0")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="mb-0">@T["No pages with low CTR in the selected period."]</p>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
