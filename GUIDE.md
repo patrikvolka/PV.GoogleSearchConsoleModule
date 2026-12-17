@@ -10,9 +10,10 @@ The **Google Search Console Dashboard** module shows right in the admin how your
 - what to improve on the site: queries that are just below the first page of results, and pages that get fewer clicks than their position would suggest,
 - what changed compared with the previous period or with last year: which queries and pages grow, decline, appeared or disappeared,
 - which queries show several pages of the site at once that compete with each other (cannibalization),
-- details of a single page or a single query.
+- details of a single page or a single query,
+- how a crawler sees the site and what to fix on its pages: broken pages and links, titles, descriptions, headings, structured data and a site score (SEO audit).
 
-Optionally, it can also show this data as widgets on the admin home page.
+Optionally, it can also show this data as widgets on the admin home page and right in the editor of the page you are editing.
 
 The module only reads data. It never changes anything in Search Console and never submits pages to Google.
 
@@ -24,10 +25,10 @@ Technical details for developers are in [README.md](README.md).
 
 You will need:
 
-- access to the site admin with the **Administrator** role (or the permissions described in section 11),
+- access to the site admin with the **Administrator** role (or the permissions described in section 13),
 - the website verified in **Google Search Console**, with **Owner** permission there, so that you can grant access to the website,
 - a Google account with access to **Google Cloud Console**,
-- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets).
+- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) and for crawling the site **Google Search Console – SEO audit webu** (website SEO audit).
 
 The module is free (MIT license) and needs no license key.
 
@@ -85,7 +86,7 @@ After saving, the key is stored **encrypted** and is never shown again. Instead 
 ### Testing and saving
 
 - **Test Connection** tries the values currently in the form. You do not have to save them first. The result appears as a pop-up message, like other admin messages.
-- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 12).
+- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 14).
 - If a field is filled in incorrectly, a red error appears under it and **nothing is saved**. In that case paste the key again; for security reasons it is not returned to the form.
 - The **View dashboard** button opens the data overview.
 
@@ -208,7 +209,111 @@ The detail shows at most 250 queries or pages with the most clicks. From the det
 
 For **Discover** and **Google News**, the page detail shows only the totals and the chart; the query detail is not available.
 
-## 9. Widgets on the admin home page
+## 9. Panel in the content editor
+
+With the **Google Search Console – panel v editoru obsahu** (content editor panel) feature enabled, editors see the Search Console data right while editing a page, without switching to the dashboard.
+
+**Where to find the panel:** in the editor of pages that have their own address on the website (the **Autoroute** part, e.g. pages and articles):
+
+- if the content type has the **SEO** part, the panel is in the **SEO** tab as the **Google Search Console** card,
+- otherwise the panel is at the bottom, below the other parts of the editor.
+
+The panel is not shown for a new item that has not been saved yet. The data loads only when the panel becomes visible on the screen (e.g. after switching to the SEO tab), so opening the editor is not slowed down.
+
+**What the panel shows** (for the period from the module settings, web search):
+
+- the **Clicks**, **Impressions**, **CTR** and **Position** of the page, each with the change against the previous period of the same length (green for an improvement, red for a decline; for the position, a lower number is an improvement),
+- a tip when the page is **within reach of the first page** (average position 8 to 20) or has a **low CTR for its position** (a better title and meta description in the same SEO tab will help),
+- **Top queries** the page appears for (at most 10),
+- the **Page detail** and **Google Search Console dashboard** buttons. The links open in a new window, so unsaved changes in the editor are not lost.
+
+The panel shows the data of the **published** version of the page and its public address. The data includes all variants of the address (with and without www, with and without a trailing slash); if Google knows several of them, you can expand their list below the table. The home page has the data of the site root (/).
+
+When the **SEO audit** (section 10) is enabled too, the panel shows below the Search Console data the result of the latest evaluated audit for this page: the page score and the list of findings with their severity (e.g. a missing meta description or images without alternative text). The **Audit detail** button opens the details in a new window. If the audit did not visit the page, the section is not shown.
+
+Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 13).
+
+## 10. Website SEO audit
+
+With the **Google Search Console – SEO audit webu** (website SEO audit) feature enabled, the module's own crawler walks through the site much like a search engine crawler. It visits the pages, records their status and SEO data, evaluates them and shows what needs fixing: broken pages and links, redirects, missing or duplicate titles and descriptions, headings, images without a description, structured data errors, orphan pages and more. It sums the result up in a site score. The audit does not need the Google Search Console connection; it crawls your website directly.
+
+### Audit settings
+
+Open **Settings → Integrations → Google Search Console**. Below the connection settings there is the **SEO audit of the website** section:
+
+| Field | What to enter |
+| --- | --- |
+| **Start address** | Where the audit starts, usually the home page. If left empty, the base URL of the site from the general settings is used. The audit visits only pages of the same website. |
+| **Use the sitemap** | The audit also checks the addresses from the sitemap. Recommended. |
+| **Sitemap address** | Optional. If empty, the sitemaps listed in robots.txt are used, or `/sitemap.xml`. |
+| **Follow links on the pages** | The audit follows links from the visited pages. Without it, the audit checks only the start address and the sitemap. |
+| **Maximum pages** | How many pages the audit visits at most (10 to 5,000, default 500). |
+| **Maximum click depth** | How many clicks from the start page the audit goes at most (default 10). |
+| **Delay between requests (ms)** | A pause between pages so that the audit does not overload the site (default 500 ms). If robots.txt asks for a longer pause (Crawl-delay), that one is used. |
+| **Keep audit runs** | How many of the latest audits are kept (default 5). Older ones are deleted together with their results. |
+| **Run automatically** | **Manually only**, or every day, week, 2 weeks or 30 days. |
+
+Save the settings with **Save**. The **Open SEO audit** button leads to the audit page.
+
+### Running an audit
+
+1. Open **Tools → Analytics → Google Search Console → SEO audit**.
+2. Check the start address and the limits in the box at the top and click **Run audit now**.
+3. The audit runs in the background; you can leave the page. While it runs, the page shows how many pages it has processed and how many are waiting in the queue, and refreshes itself.
+4. The **Cancel audit** button stops the audit after the current page. The results collected so far are kept.
+
+Only one audit can run at a time. The audit follows the site's robots.txt rules (it does not visit pages disallowed for all crawlers, it only marks them) and identifies itself as the **PVSeoAudit** crawler, so you can also restrict it separately in robots.txt.
+
+### Results
+
+The **Audit runs** table shows the latest audits: when they started, the status (**Running**, **Completed**, **Cancelled**, **Interrupted**, **Failed**), the number of pages, errors and blocked pages, the site **score** and who started the audit. The **limit** badge means that the audit hit the configured number of pages and did not visit some of the found addresses. The **Results** link opens the details.
+
+When it finishes, the audit **evaluates** the pages itself. At the top of the results you see:
+
+- The **Website score** from 0 to 100. Every page starts at 100 and loses points for each finding (error 25, warning 8, notice 2). The site score is the average of all pages except those blocked in robots.txt. Higher is better; above 90 the site is in good shape.
+- The number of findings by severity: **Errors** (the page does not work or a search engine cannot process it), **Warnings** (a problem that worsens search results) and **Notices** (a recommendation or a state to check).
+
+The results have two tabs.
+
+**Findings** groups the problems by area (**Technical**, **Title and description**, **Content structure**, **Structured data**, **Internal links**). Each finding shows its severity, a short explanation of what to do, and the number of pages. Click the name of a finding to open the list of affected pages with a detail (e.g. the length of the title or the number of broken links) and a related address (where the link was found, where the redirect leads, which page has the same title).
+
+What the audit checks:
+
+| Area | Checks |
+| --- | --- |
+| **Technical** | broken pages (4xx, 5xx, not loaded), broken, chained and temporary redirects, links to broken or redirected addresses, the canonical address (broken or pointing elsewhere), pages with **noindex**, the sitemap (pages with noindex, non-canonical, broken or blocked in robots.txt), mixed content (HTTP on an HTTPS page), response over 2 s, language versions (hreflang) |
+| **Title and description** | missing, too long (title over 60, description over 160 characters), too short (title under 30, description under 70 characters), the same on several pages |
+| **Content structure** | missing or multiple H1 headings, a skipped heading level, images without alternative text, fewer than 200 words, missing page language |
+| **Structured data** | invalid JSON-LD, missing required and recommended properties of common types (Product, Offer, Review, BreadcrumbList, FAQPage, Event, Recipe, JobPosting, VideoObject, LocalBusiness, Article and others) |
+| **Internal links** | orphan pages (only in the sitemap, no page links to them), pages more than 3 clicks from the start page, pages without links to the rest of the site |
+
+The title, description, structure and internal links are checked only for pages that are meant to be in search (they loaded, have no noindex and their canonical address is the page itself).
+
+**Addresses** lists all crawled addresses. In the **Show** field choose what you want to see:
+
+| Option | What it shows | What to do |
+| --- | --- | --- |
+| **OK (2xx)** | pages that loaded | – |
+| **Redirects (3xx)** | addresses that redirect elsewhere; the target and the number of redirects in the chain are below the address | Change the links on the site to point directly to the target address. Shorten redirect chains to a single redirect. |
+| **Not found and other errors (4xx)** | broken pages (typically 404) | Fix or remove the link (the page with the link is shown in the address detail as **Found on**), or set up a redirect. |
+| **Server errors (5xx)** | pages on which the site crashed | Hand over to a developer, check the site logs. |
+| **Not loaded** | the page did not respond in time or the redirect was invalid | Check that the page is available. |
+| **Blocked by robots.txt** | addresses disallowed by robots.txt | If the page should be in search, update robots.txt. |
+| **Only in the sitemap** | sitemap addresses that no crawled page links to | Add links to the page from other pages of the site, or remove it from the sitemap. |
+
+The **Address contains** field searches addresses by part of the text. The **Depth** column shows the number of clicks from the start page, the **Title** column the page title (**(missing)** means the page has no title), the **Findings** column the number of findings by severity (in color) and **Score** the page score.
+
+From the page list of a finding and from the address detail, the **Edit** button (**Edit content item** in the detail) opens the page editor in a new window, so you can fix the problem right away. The button appears for pages with their own address (Autoroute) and for the home page; it is missing for other addresses (e.g. lists or pages of other modules).
+
+Click an address to open the **Address detail**: all findings of the page with recommendations, the server response and redirects, where the audit found the page and how many crawled pages link to it, the title and description with their length, the canonical address, robots, language, headings, images, word count, links, language versions and structured data.
+
+**Comparison with the previous run:** from the second evaluated audit on, the cards at the top also show the change against the previous run (green for an improvement, red for a decline). The findings table gets a **Change** column with the change in the number of pages (**new** = the finding was not in the previous run) and below the tables there is a list **Resolved since the previous run**. The comparison follows the number of pages per finding, not individual pages.
+
+**Export:** the **Export findings (CSV)** button on the Findings tab downloads all findings (one row per finding of a page: address, status, severity, area, finding, detail, related address, page score). On the page of a single finding, **Export (CSV)** downloads only its pages. The file opens in Excel with a double click (semicolon separator, UTF-8 with diacritics).
+
+**Evaluate again:** the button above the tabs (only with the *manage* permission) applies the current rules to the already stored pages without crawling the site again. It is useful for runs from before a module update (there it is called **Evaluate results**). Fixed pages, however, show up only in a new audit.
+
+## 11. Widgets on the admin home page
 
 With the **Google Search Console – widgety dashboardu** feature enabled, you can also show the data on the admin home page (Admin Dashboard).
 
@@ -224,27 +329,27 @@ With the **Google Search Console – widgety dashboardu** feature enabled, you c
 
 You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period.
 
-If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 12). Users who may manage the module also see a **Settings** link next to the message.
+If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 14). Users who may manage the module also see a **Settings** link next to the message.
 
-## 10. Key security
+## 12. Key security
 
 - The service account key is stored encrypted in the site database and is never shown in the admin.
 - The service account needs only read permission in Search Console. Do not give it the Owner role.
 - The encryption keys are stored with the site (in the `App_Data` folder). If the site is moved to another server without this folder, or the settings are transferred to another site, the key cannot be read and the dashboard behaves as not configured. Just paste the key into the settings again.
 - If someone may have seen the key (e.g. it was in a shared folder), create a new key for the service account in Google Cloud Console, paste it into the settings and delete the old key in Google Cloud Console.
 
-## 11. Who may use the module
+## 13. Who may use the module
 
 The **Administrator** role has access automatically. Grant permissions to other roles in **Security → Roles**:
 
 | Permission | What it allows |
 | --- | --- |
-| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail and the home page widgets |
-| **Spravovat Google Search Console** (manage) | module settings and the connection test; includes viewing the dashboard and widgets |
+| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel and the SEO audit results |
+| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit; includes viewing the dashboard and widgets |
 
 The settings page is additionally guarded by Orchard Core: if a role with the *manage* permission cannot open it, also give it the permission to manage site settings. For the home page widgets, the role needs access to the admin home page and permission to view content of the **Google Search Console** type.
 
-## 12. Common problems
+## 14. Common problems
 
 | Message or problem | Solution |
 | --- | --- |
@@ -263,6 +368,20 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | **The brand regular expression …** (error in the settings) | The expression contains an error or a construct Search Console does not support (e.g. `(?=`). Use simple variants separated by `\|`. |
 | The **Queries** select is not shown | The **Brand queries** field is not filled in the settings (section 3). |
 | Cannibalization is empty | No query has at least two pages with 10 % of impressions, or the period is short. Try a longer period. |
+| The panel in the content editor is not shown | The **Google Search Console – panel v editoru obsahu** feature is not enabled, the module is not configured, the content type has no Autoroute part, the item has not been saved yet, or you do not have the **Zobrazit Google Search Console** (view) permission. |
+| The panel says the item is not published | Google knows only published pages. After publishing, the data appears once Google finds the page (usually within days to weeks). |
+| The panel has no data although the page is in search | Check that the property in the settings matches the site address (section 3). After the page address changes, Google knows only the old address for a while; data for the new one comes gradually. |
 | Opportunities are empty | The site had few impressions in the selected period (a query or page needs at least 20), or no queries or pages meet the conditions. Try a longer period, e.g. 90 days. |
 | Country names are in English | The browser has JavaScript disabled or is very old. Localized names are provided by the browser. |
-| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 10). Paste the key again. |
+| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 12). Paste the key again. |
+| The **SEO audit** menu item is missing | The **Google Search Console – SEO audit webu** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
+| **The start address is not set.** | Fill in the **Start address** in the audit settings, or the base URL of the site in **Settings → General** (section 10). |
+| The **Run audit now** button is missing | Only users with the **Spravovat Google Search Console** (manage) permission can start the audit. |
+| The audit found only one or a few pages | The start page has no links to the same site (e.g. it redirects to another domain), it is disallowed in robots.txt, or **Follow links on the pages** is turned off. Check the result of the start address. |
+| A run has the status **Interrupted** | The site restarted during the audit. Run the audit again. |
+| A run has the status **Failed** | The audit could not finish because of an unexpected error (details are in the site log). Check the start address and that the site is available. |
+| The results say **The results have not been evaluated yet.** | The run took place before a module update, or the evaluation failed (details in the site log). Click **Evaluate results**. |
+| A finding looks wrong (e.g. the title length) | The rules are indicative: Google truncates titles by the width of the text, not by the number of characters, and not every finding is an error (e.g. an intentional noindex or a canonical to another page). Judge the finding by its explanation. |
+| The **Edit** button is missing for a page | The page has no address of its own from Autoroute (e.g. a list, a search result or a page of another module), the address changed since the audit, or the audit crawled a different domain than this site. |
+| The panel in the editor has no SEO audit section | The SEO audit feature is not enabled, no audit has been evaluated yet, or the audit did not visit the page (page limit, no link and no sitemap entry). |
+| Many pages in the results are **Not loaded** | The site responds slowly or is overloaded. Increase the **Delay between requests**. |

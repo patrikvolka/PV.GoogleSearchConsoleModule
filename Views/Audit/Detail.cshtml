@@ -1,0 +1,214 @@
+@model PV.GoogleSearchConsoleModule.Controllers.SeoAuditDetailViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Audit.Models
+@using PV.GoogleSearchConsoleModule.Audit.Services
+@using PV.GoogleSearchConsoleModule.Controllers
+@inject SeoAuditRuleTexts RuleTexts
+@inject SeoAuditContentLocator ContentLocator
+@*
+    Detail jedné adresy běhu SEO auditu (AuditController.Detail): nálezy s doporučením, stav a přesměrování,
+    údaje stránky (titulek, popis, indexace, nadpisy, obrázky, odkazy, hreflang, strukturovaná data).
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var run = Model.Run;
+    var pageResult = Model.Page;
+    ViewData["Title"] = T["Address detail"].Value;
+
+    var issues = pageResult.Issues
+        .Select(i => (Issue: i, Rule: SeoAuditRules.Find(i.RuleId)))
+        .OrderBy(x => x.Rule?.Severity ?? SeoAuditSeverity.Notice)
+        .ThenBy(x => x.Rule?.Category)
+        .ToList();
+
+    var contentItemId = await ContentLocator.FindContentItemIdAsync(pageResult.Url);
+
+    string Missing(string? value) => string.IsNullOrEmpty(value) ? T["(missing)"].Value : value;
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Address detail"]</h1>
+    <p class="lead text-break mb-1"><a href="@pageResult.Url" target="_blank" rel="noopener noreferrer">@pageResult.Url</a></p>
+    <p class="text-body-secondary small">@run.StartedUtc.ToLocalTime().ToString("g") – @run.StartUrl</p>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <a href="@Url.Action("Run", "Audit", new { area = Area, runId = run.RunId, tab = SeoAuditRunViewModel.PagesTab })">@T["Back to the results"]</a>
+        @if (contentItemId != null)
+        {
+            <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Edit", "Admin", new { area = "OrchardCore.Contents", contentItemId })" target="_blank" rel="noopener">@T["Edit content item"]</a>
+        }
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">
+                @T["Findings"]
+                @if (pageResult.Score is { } score)
+                {
+                    <span class="badge text-bg-light">@T["Score {0}/100", score]</span>
+                }
+            </h2>
+            @if (run.AnalyzedUtc == null)
+            {
+                <p class="mb-0">@T["The results have not been evaluated yet."]</p>
+            }
+            else if (issues.Count == 0)
+            {
+                <p class="mb-0">@T["No problems were found."]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var (issue, rule) in issues)
+                    {
+                        var detail = RuleTexts.DescribeDetail(issue);
+                        <li class="mb-2">
+                            <span class="badge @SeoAuditRuleTexts.GetSeverityCss(rule?.Severity)">@(rule != null ? RuleTexts.GetSeverityName(rule.Severity) : string.Empty)</span>
+                            <a href="@Url.Action("Issue", "Audit", new { area = Area, runId = run.RunId, rule = issue.RuleId })">@RuleTexts.GetName(issue.RuleId)</a>
+                            @if (!string.IsNullOrEmpty(detail))
+                            {
+                                <span class="text-break">– @detail</span>
+                            }
+                            @if (!string.IsNullOrEmpty(issue.Related))
+                            {
+                                <div class="small text-break">@RuleTexts.GetRelatedLabel(issue.RuleId): <a href="@issue.Related" target="_blank" rel="noopener noreferrer">@issue.Related</a></div>
+                            }
+                            <div class="small text-body-secondary">@RuleTexts.GetAdvice(issue.RuleId)</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">@T["Response"]</h2>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">@T["Status"]</dt>
+                        <dd class="col-sm-8">
+                            @(pageResult.BlockedByRobots ? T["Blocked by robots.txt"].Value : pageResult.StatusCode == 0 ? RuleTexts.GetErrorText(pageResult.Error) : pageResult.StatusCode.ToString())
+                            @if (pageResult.StatusCode != 0 && !string.IsNullOrEmpty(pageResult.Error))
+                            {
+                                <span class="text-danger">@RuleTexts.GetErrorText(pageResult.Error)</span>
+                            }
+                        </dd>
+                        @if (pageResult.Redirects.Count > 0)
+                        {
+                            <dt class="col-sm-4">@T["Redirects"]</dt>
+                            <dd class="col-sm-8 text-break">
+                                @foreach (var redirect in pageResult.Redirects)
+                                {
+                                    <div>@redirect.StatusCode: @redirect.Url</div>
+                                }
+                                <div>→ @pageResult.FinalUrl @(pageResult.FinalStatusCode > 0 ? $"({pageResult.FinalStatusCode})" : null)</div>
+                            </dd>
+                        }
+                        <dt class="col-sm-4">@T["Time (ms)"]</dt>
+                        <dd class="col-sm-8">@pageResult.ResponseTimeMs.ToString("N0")</dd>
+                        <dt class="col-sm-4">@T["Content type"]</dt>
+                        <dd class="col-sm-8">@pageResult.ContentType</dd>
+                        <dt class="col-sm-4">@T["Size"]</dt>
+                        <dd class="col-sm-8">@T["{0} kB", (pageResult.ContentLength / 1024d).ToString("N0")]</dd>
+                        <dt class="col-sm-4">@T["Depth"]</dt>
+                        <dd class="col-sm-8">@(pageResult.Depth < 0 ? T["only in the sitemap"].Value : pageResult.Depth.ToString())</dd>
+                        <dt class="col-sm-4">@T["Found on"]</dt>
+                        <dd class="col-sm-8 text-break">@pageResult.FoundOn</dd>
+                        <dt class="col-sm-4">@T["In the sitemap"]</dt>
+                        <dd class="col-sm-8">@(pageResult.InSitemap ? T["Yes"].Value : T["No"].Value)</dd>
+                        <dt class="col-sm-4">@T["Linked from"]</dt>
+                        <dd class="col-sm-8">@T["{0} crawled pages", pageResult.Inlinks]</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        @if (pageResult.IsHtml)
+        {
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">@T["Page data"]</h2>
+                        <dl class="row mb-0 small">
+                            <dt class="col-sm-4">@T["Title"]</dt>
+                            <dd class="col-sm-8 text-break">@Missing(pageResult.Title) <span class="text-body-secondary">(@T["{0} characters", pageResult.Title?.Length ?? 0])</span></dd>
+                            <dt class="col-sm-4">@T["Meta description"]</dt>
+                            <dd class="col-sm-8 text-break">@Missing(pageResult.MetaDescription) <span class="text-body-secondary">(@T["{0} characters", pageResult.MetaDescription?.Length ?? 0])</span></dd>
+                            <dt class="col-sm-4">@T["Canonical"]</dt>
+                            <dd class="col-sm-8 text-break">@Missing(pageResult.Canonical)</dd>
+                            <dt class="col-sm-4">@T["Robots"]</dt>
+                            <dd class="col-sm-8 text-break">@Missing(string.Join(", ", new[] { pageResult.MetaRobots, pageResult.XRobotsTag }.Where(v => !string.IsNullOrEmpty(v))))</dd>
+                            <dt class="col-sm-4">@T["Language"]</dt>
+                            <dd class="col-sm-8">@Missing(pageResult.Language)</dd>
+                            <dt class="col-sm-4">@T["H1 headings"]</dt>
+                            <dd class="col-sm-8 text-break">
+                                @if (pageResult.H1.Count == 0)
+                                {
+                                    @T["(missing)"]
+                                }
+                                @foreach (var h1 in pageResult.H1)
+                                {
+                                    <div>@Missing(h1)</div>
+                                }
+                            </dd>
+                            <dt class="col-sm-4">@T["Heading outline"]</dt>
+                            <dd class="col-sm-8 text-break">@string.Join(" ", pageResult.HeadingLevels.Select(l => "H" + l))</dd>
+                            <dt class="col-sm-4">@T["Images"]</dt>
+                            <dd class="col-sm-8">@T["{0} images, {1} without alt", pageResult.ImageCount, pageResult.ImagesWithoutAlt]</dd>
+                            <dt class="col-sm-4">@T["Words"]</dt>
+                            <dd class="col-sm-8">@pageResult.WordCount.ToString("N0")</dd>
+                            <dt class="col-sm-4">@T["Links"]</dt>
+                            <dd class="col-sm-8">@T["{0} internal, {1} external", pageResult.InternalLinks.Count, pageResult.ExternalLinks.Count]</dd>
+                            <dt class="col-sm-4">@T["Structured data"]</dt>
+                            <dd class="col-sm-8">@T["{0} JSON-LD blocks", pageResult.JsonLd.Count]</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (pageResult.Hreflang.Count > 0)
+    {
+        <div class="card mt-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Language versions (hreflang)"]</h2>
+                <ul class="small mb-0">
+                    @foreach (var hreflang in pageResult.Hreflang)
+                    {
+                        <li class="text-break"><strong>@hreflang.Language</strong>: @hreflang.Url</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    @if (pageResult.InternalLinks.Count > 0)
+    {
+        <details class="card mt-3">
+            <summary class="card-header">@T["Internal links ({0})", pageResult.InternalLinks.Count]</summary>
+            <ul class="card-body small mb-0">
+                @foreach (var link in pageResult.InternalLinks)
+                {
+                    <li class="text-break"><a href="@link" target="_blank" rel="noopener noreferrer">@link</a></li>
+                }
+            </ul>
+        </details>
+    }
+
+    @if (pageResult.JsonLd.Count > 0)
+    {
+        <details class="card mt-3">
+            <summary class="card-header">@T["Structured data (JSON-LD)"]</summary>
+            <div class="card-body">
+                @foreach (var block in pageResult.JsonLd)
+                {
+                    <pre class="small gsc-audit-code">@block</pre>
+                }
+            </div>
+        </details>
+    }
+</div>

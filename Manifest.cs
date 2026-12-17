@@ -28,3 +28,21 @@
     Dependencies = new[] { "PV.GoogleSearchConsoleModule", "OrchardCore.AdminDashboard", "OrchardCore.Contents" },
     Category = "SEO"
 )]
+
+// Panel v editoru obsahu jako samostatná feature: data Search Console pro publikovanou adresu položky s Autoroute.
+[assembly: Feature(
+    Id = "PV.GoogleSearchConsoleModule.ContentPanel",
+    Name = "Google Search Console – panel v editoru obsahu",
+    Description = "Panel s kliknutími, zobrazeními, pozicí a nejčastějšími dotazy stránky přímo v editoru obsahu (typy s Autoroute).",
+    Dependencies = new[] { "PV.GoogleSearchConsoleModule", "OrchardCore.Contents" },
+    Category = "SEO"
+)]
+
+// SEO audit webu: procházení vlastního webu a kontrola stránek, nezávislé na Google API.
+[assembly: Feature(
+    Id = "PV.GoogleSearchConsoleModule.Audit",
+    Name = "Google Search Console – SEO audit webu",
+    Description = "Prochází vlastní web jako vyhledávací robot (robots.txt, sitemapa, odkazy) a ukládá stav a SEO údaje stránek.",
+    Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
+    Category = "SEO"
+)]

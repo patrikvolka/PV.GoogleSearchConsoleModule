@@ -1,0 +1,382 @@
+@model PV.GoogleSearchConsoleModule.Controllers.SeoAuditRunViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Audit.Models
+@using PV.GoogleSearchConsoleModule.Audit.Services
+@using PV.GoogleSearchConsoleModule.Controllers
+@inject SeoAuditRuleTexts RuleTexts
+@*
+    Výsledky jednoho běhu SEO auditu (AuditController.Run): skóre, záložka Nálezy (souhrn pravidel podle oblastí)
+    a záložka Adresy (výsledky stránek s filtrem stavu, hledáním v adrese a stránkováním).
+*@
+@{
+    ViewData["Title"] = T["SEO audit results"].Value;
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var run = Model.Run;
+    var filters = new[]
+    {
+        (Filter: SeoAuditPageFilter.All, Name: T["All"].Value),
+        (Filter: SeoAuditPageFilter.Success, Name: T["OK (2xx)"].Value),
+        (Filter: SeoAuditPageFilter.Redirects, Name: T["Redirects (3xx)"].Value),
+        (Filter: SeoAuditPageFilter.ClientErrors, Name: T["Not found and other errors (4xx)"].Value),
+        (Filter: SeoAuditPageFilter.ServerErrors, Name: T["Server errors (5xx)"].Value),
+        (Filter: SeoAuditPageFilter.Failed, Name: T["Not loaded"].Value),
+        (Filter: SeoAuditPageFilter.Blocked, Name: T["Blocked by robots.txt"].Value),
+        (Filter: SeoAuditPageFilter.SitemapOnly, Name: T["Only in the sitemap"].Value),
+    };
+
+    var scoreCss = run.Score switch
+    {
+        >= 90 => "text-success",
+        >= 70 => "text-warning-emphasis",
+        not null => "text-danger",
+        _ => "text-body-secondary",
+    };
+
+    var previous = Model.Previous;
+
+    // Změna proti předchozímu běhu: text a barva (zelená = zlepšení). Bez předchozího běhu nic.
+    (string Text, string Css)? Delta(int? current, int? before, bool higherIsBetter)
+    {
+        if (current is not { } now || before is not { } then)
+        {
+            return null;
+        }
+
+        var delta = now - then;
+        if (delta == 0)
+        {
+            return ("±0", "text-body-secondary");
+        }
+
+        var better = higherIsBetter ? delta > 0 : delta < 0;
+        return ((delta > 0 ? "+" : "−") + Math.Abs(delta).ToString("N0"), better ? "text-success" : "text-danger");
+    }
+
+    object PageRoute(int number) => new { area = Area, runId = run.RunId, tab = SeoAuditRunViewModel.PagesTab, filter = Model.Filter, q = Model.Search, p = number };
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["SEO audit results"]</h1>
+    <p class="lead mb-1">@run.StartedUtc.ToLocalTime().ToString("g") – <a href="@run.StartUrl" target="_blank" rel="noopener noreferrer">@run.StartUrl</a></p>
+    <p class="text-body-secondary small">
+        @T["Pages: {0}, errors: {1}, blocked by robots.txt: {2}, addresses in the sitemap: {3}.", run.PagesCrawled, run.PagesWithErrors, run.PagesBlocked, run.SitemapUrls]
+        @if (run.RobotsStatusCode == 0)
+        {
+            @T["robots.txt could not be loaded, all pages were allowed."]
+        }
+        else if (run.RobotsStatusCode >= 400)
+        {
+            @T["The website has no robots.txt (status {0}), all pages were allowed.", run.RobotsStatusCode]
+        }
+        @if (run.LimitReached)
+        {
+            <strong>@T["The page limit was reached before all found addresses were visited."]</strong>
+        }
+        @if (Model.IsLive)
+        {
+            <strong>@T["The audit is still running, results are being added."]</strong>
+        }
+    </p>
+    <p><a href="@Url.Action("Index", "Audit", new { area = Area })">@T["Back to the SEO audit"]</a></p>
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-body-secondary small">@T["Website score"]</div>
+                    <div class="gsc-audit-score @scoreCss">@(run.Score?.ToString() ?? "—")<small class="text-body-secondary fs-6"> / 100</small></div>
+                    @if (Delta(run.Score, previous?.Score, true) is { } scoreDelta)
+                    {
+                        <div class="small @scoreDelta.Css">@T["{0} since the previous run", scoreDelta.Text]</div>
+                    }
+                    @if (run.AnalyzedUtc is { } analyzed)
+                    {
+                        <div class="small text-body-secondary">@T["Evaluated {0}", analyzed.ToLocalTime().ToString("g")]</div>
+                    }
+                    else
+                    {
+                        <div class="small text-body-secondary">@T["The results have not been evaluated yet."]</div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-body-secondary small">@T["Errors"]</div>
+                <div class="gsc-audit-score text-danger">@run.Errors.ToString("N0")</div>
+                @if (Delta(run.Errors, previous?.Errors, false) is { } errorsDelta)
+                {
+                    <div class="small @errorsDelta.Css">@T["{0} since the previous run", errorsDelta.Text]</div>
+                }
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-body-secondary small">@T["Warnings"]</div>
+                <div class="gsc-audit-score text-warning-emphasis">@run.Warnings.ToString("N0")</div>
+                @if (Delta(run.Warnings, previous?.Warnings, false) is { } warningsDelta)
+                {
+                    <div class="small @warningsDelta.Css">@T["{0} since the previous run", warningsDelta.Text]</div>
+                }
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-body-secondary small">@T["Notices"]</div>
+                <div class="gsc-audit-score text-info-emphasis">@run.Notices.ToString("N0")</div>
+                @if (Delta(run.Notices, previous?.Notices, false) is { } noticesDelta)
+                {
+                    <div class="small @noticesDelta.Css">@T["{0} since the previous run", noticesDelta.Text]</div>
+                }
+            </div></div>
+        </div>
+    </div>
+
+    @if (Model.CanManage && !Model.IsLive && run.Status != SeoAuditRunStatus.Running && run.PagesCrawled > 0)
+    {
+        <form method="post" asp-action="Analyze" asp-controller="Audit" asp-route-area="@Area" asp-route-runId="@run.RunId" class="mb-3">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">@(run.AnalyzedUtc == null ? T["Evaluate results"] : T["Evaluate again"])</button>
+            <span class="small text-body-secondary ms-2">@T["Applies the current rules to the stored pages without crawling the website again."]</span>
+        </form>
+    }
+
+    @* Mezery mezi záložkami: gap-2 (jednotně v celém modulu). *@
+    <ul class="nav nav-tabs gap-2 mb-3">
+        <li class="nav-item">
+            <a class="nav-link @(Model.Tab == SeoAuditRunViewModel.IssuesTab ? "active" : null)" href="@Url.Action("Run", "Audit", new { area = Area, runId = run.RunId, tab = SeoAuditRunViewModel.IssuesTab })">@T["Findings"]</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(Model.Tab == SeoAuditRunViewModel.PagesTab ? "active" : null)" href="@Url.Action("Run", "Audit", new { area = Area, runId = run.RunId, tab = SeoAuditRunViewModel.PagesTab })">@T["Addresses"]</a>
+        </li>
+    </ul>
+
+    @if (Model.Tab == SeoAuditRunViewModel.IssuesTab)
+    {
+        @if (run.AnalyzedUtc == null)
+        {
+            <div class="alert alert-info">@T["The results have not been evaluated yet."]</div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Export", "Audit", new { area = Area, runId = run.RunId })">@T["Export findings (CSV)"]</a>
+                @if (previous != null)
+                {
+                    <span class="small text-body-secondary">@T["Changes are compared with the run of {0}.", previous.StartedUtc.ToLocalTime().ToString("g")]</span>
+                }
+            </div>
+        }
+
+        @if (run.AnalyzedUtc != null && run.RuleCounts.Count == 0)
+        {
+            <div class="alert alert-success">@T["No problems were found."]</div>
+        }
+        else if (run.AnalyzedUtc != null)
+        {
+            @foreach (var category in Enum.GetValues<SeoAuditCategory>())
+            {
+                var rules = SeoAuditRules.All
+                    .Where(r => r.Category == category && run.RuleCounts.GetValueOrDefault(r.Id) > 0)
+                    .OrderBy(r => r.Severity)
+                    .ToList();
+                if (rules.Count == 0)
+                {
+                    continue;
+                }
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h5">@RuleTexts.GetCategoryName(category)</h2>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="gsc-audit-severity-col">@T["Severity"]</th>
+                                        <th>@T["Finding"]</th>
+                                        <th class="text-end">@T["Pages"]</th>
+                                        @if (previous != null)
+                                        {
+                                            <th class="text-end">@T["Change"]</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var rule in rules)
+                                    {
+                                        <tr>
+                                            <td><span class="badge @SeoAuditRuleTexts.GetSeverityCss(rule.Severity)">@RuleTexts.GetSeverityName(rule.Severity)</span></td>
+                                            <td>
+                                                <a href="@Url.Action("Issue", "Audit", new { area = Area, runId = run.RunId, rule = rule.Id })">@RuleTexts.GetName(rule.Id)</a>
+                                                <div class="small text-body-secondary">@RuleTexts.GetAdvice(rule.Id)</div>
+                                            </td>
+                                            <td class="text-end">@run.RuleCounts[rule.Id].ToString("N0")</td>
+                                            @if (previous != null)
+                                            {
+                                                var before = previous.RuleCounts.GetValueOrDefault(rule.Id);
+                                                <td class="text-end">
+                                                    @if (before == 0)
+                                                    {
+                                                        <span class="badge text-bg-danger">@T["new"]</span>
+                                                    }
+                                                    else if (Delta(run.RuleCounts[rule.Id], before, false) is { } ruleDelta)
+                                                    {
+                                                        <span class="@ruleDelta.Css">@ruleDelta.Text</span>
+                                                    }
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+        @if (run.AnalyzedUtc != null && previous != null)
+        {
+            var resolved = SeoAuditRules.All
+                .Where(r => previous.RuleCounts.GetValueOrDefault(r.Id) > 0 && run.RuleCounts.GetValueOrDefault(r.Id) == 0)
+                .ToList();
+            if (resolved.Count > 0)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h5 text-success">@T["Resolved since the previous run"]</h2>
+                        <ul class="mb-0">
+                            @foreach (var rule in resolved)
+                            {
+                                <li>@RuleTexts.GetName(rule.Id) <span class="text-body-secondary small">(@T["previously {0} pages", previous.RuleCounts[rule.Id]])</span></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        }
+    }
+    else
+    {
+        <form method="get" asp-action="Run" asp-controller="Audit" asp-route-area="@Area" class="row g-2 align-items-end mb-3">
+            <input type="hidden" name="runId" value="@run.RunId" />
+            <input type="hidden" name="tab" value="@SeoAuditRunViewModel.PagesTab" />
+            <div class="col-auto">
+                <label for="gsc-audit-filter" class="form-label">@T["Show"]</label>
+                <select id="gsc-audit-filter" name="filter" class="form-select">
+                    @foreach (var item in filters)
+                    {
+                        <option value="@item.Filter" selected="@(item.Filter == Model.Filter)">@item.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <label for="gsc-audit-q" class="form-label">@T["Address contains"]</label>
+                <input id="gsc-audit-q" name="q" value="@Model.Search" class="form-control" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">@T["Apply"]</button>
+            </div>
+        </form>
+
+        <div class="card">
+            <div class="card-body">
+                @if (Model.Pages.Count == 0)
+                {
+                    <p class="mb-0">@T["No addresses match the filter."]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>@T["Address"]</th>
+                                    <th>@T["Status"]</th>
+                                    <th class="text-end">@T["Time (ms)"]</th>
+                                    <th>@T["Title"]</th>
+                                    <th class="text-end">@T["Depth"]</th>
+                                    <th>@T["Findings"]</th>
+                                    <th class="text-end">@T["Score"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pageRow in Model.Pages)
+                                {
+                                    var statusCss = pageRow.BlockedByRobots ? "text-bg-secondary"
+                                        : pageRow.StatusCode == 0 || pageRow.StatusCode >= 400 ? "text-bg-danger"
+                                        : pageRow.StatusCode >= 300 ? "text-bg-warning"
+                                        : "text-bg-success";
+                                    var severities = pageRow.Issues
+                                        .Select(i => SeoAuditRules.Find(i.RuleId)?.Severity)
+                                        .Where(s => s != null)
+                                        .GroupBy(s => s!.Value)
+                                        .OrderBy(g => g.Key)
+                                        .ToList();
+                                    <tr>
+                                        <td class="gsc-truncate" title="@pageRow.Url">
+                                            <a href="@Url.Action("Detail", "Audit", new { area = Area, runId = run.RunId, url = pageRow.Url })">@pageRow.Url</a>
+                                            @if (pageRow.InSitemap)
+                                            {
+                                                <span class="badge text-bg-light">@T["sitemap"]</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge @statusCss">@(pageRow.BlockedByRobots ? T["robots.txt"].Value : pageRow.StatusCode == 0 ? T["error"].Value : pageRow.StatusCode.ToString())</span>
+                                            @if (pageRow.Redirects.Count > 0)
+                                            {
+                                                <div class="small text-break">
+                                                    → @pageRow.FinalUrl
+                                                    @if (pageRow.FinalStatusCode > 0)
+                                                    {
+                                                        <span>(@pageRow.FinalStatusCode)</span>
+                                                    }
+                                                    @if (pageRow.Redirects.Count > 1)
+                                                    {
+                                                        <span class="text-warning-emphasis">@T["{0} redirects in a chain", pageRow.Redirects.Count]</span>
+                                                    }
+                                                </div>
+                                            }
+                                            @if (!string.IsNullOrEmpty(pageRow.Error))
+                                            {
+                                                <div class="small text-danger">@RuleTexts.GetErrorText(pageRow.Error)</div>
+                                            }
+                                        </td>
+                                        <td class="text-end">@(pageRow.BlockedByRobots ? "—" : pageRow.ResponseTimeMs.ToString("N0"))</td>
+                                        <td class="gsc-truncate" title="@pageRow.Title">
+                                            @if (pageRow.IsHtml)
+                                            {
+                                                @(string.IsNullOrEmpty(pageRow.Title) ? T["(missing)"].Value : pageRow.Title)
+                                            }
+                                        </td>
+                                        <td class="text-end">@(pageRow.Depth < 0 ? "—" : pageRow.Depth.ToString())</td>
+                                        <td class="text-nowrap">
+                                            @foreach (var group in severities)
+                                            {
+                                                <span class="badge @SeoAuditRuleTexts.GetSeverityCss(group.Key)" title="@RuleTexts.GetSeverityName(group.Key)">@group.Count()</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">@(pageRow.Score?.ToString() ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                        <span class="small text-body-secondary">@T["{0} addresses, page {1} of {2}", Model.Total, Model.PageNumber, Model.PageCount]</span>
+                        @if (Model.PageNumber > 1)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Run", "Audit", PageRoute(Model.PageNumber - 1))">@T["Previous"]</a>
+                        }
+                        @if (Model.PageNumber < Model.PageCount)
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Run", "Audit", PageRoute(Model.PageNumber + 1))">@T["Next"]</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

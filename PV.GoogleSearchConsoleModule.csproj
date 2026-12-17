@@ -20,6 +20,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<!-- HTML parser SEO auditu (feature PV.GoogleSearchConsoleModule.Audit) -->
+		<PackageReference Include="AngleSharp" Version="1.10.0" />
 		<PackageReference Include="Google.Apis.Auth" Version="1.77.0" />
 		<PackageReference Include="Google.Apis.SearchConsole.v1" Version="1.75.0.4234" />
 		<!-- Widgety Admin Dashboardu (feature PV.GoogleSearchConsoleModule.DashboardWidgets) -->

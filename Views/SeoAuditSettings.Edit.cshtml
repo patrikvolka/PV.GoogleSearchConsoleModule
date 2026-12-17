@@ -1,0 +1,88 @@
+@model PV.GoogleSearchConsoleModule.Audit.Models.SeoAuditSettingsViewModel
+@using PV.GoogleSearchConsoleModule.Audit.Models
+@*
+    Editor nastavení SEO auditu (SeoAuditSettingsDisplayDriver) pod nastavením Google Search Console.
+*@
+
+<div class="mt-5" data-gsc-audit-settings>
+    <h3 class="h5 border-bottom pb-2 mb-3">@T["SEO audit of the website"]</h3>
+
+    <div class="mb-4">
+        <label asp-for="StartUrl" class="form-label">@T["Start address"]</label>
+        @Html.TextBoxFor(m => m.StartUrl, new { @class = "form-control", placeholder = Model.SiteBaseUrl ?? "https://www.example.com/" })
+        @Html.ValidationMessageFor(m => m.StartUrl, "", new { @class = "text-danger" })
+        <div class="form-text">
+            @T["The audit starts here (usually the home page) and only visits pages of the same website."]
+            @if (!string.IsNullOrEmpty(Model.SiteBaseUrl))
+            {
+                @T["Leave empty to use the base URL of the website ({0}).", Model.SiteBaseUrl]
+            }
+            else
+            {
+                @T["The base URL of the website is not set, so the start address is required."]
+            }
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.UseSitemap, new { @class = "form-check-input" })
+            <label asp-for="UseSitemap" class="form-check-label">@T["Use the sitemap"]</label>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="SitemapUrl" class="form-label">@T["Sitemap address"]</label>
+        @Html.TextBoxFor(m => m.SitemapUrl, new { @class = "form-control", placeholder = "https://www.example.com/sitemap.xml" })
+        @Html.ValidationMessageFor(m => m.SitemapUrl, "", new { @class = "text-danger" })
+        <div class="form-text">@T["Leave empty to use the sitemaps listed in robots.txt, or /sitemap.xml."]</div>
+    </div>
+
+    <div class="mb-4">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.FollowLinks, new { @class = "form-check-input" })
+            <label asp-for="FollowLinks" class="form-check-label">@T["Follow links on the pages"]</label>
+        </div>
+        <div class="form-text">@T["Without following links, the audit checks only the start address and the sitemap."]</div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="MaxPages" class="form-label">@T["Maximum pages"]</label>
+            @Html.TextBoxFor(m => m.MaxPages, new { @class = "form-control", type = "number", min = SeoAuditSettings.MinPages, max = SeoAuditSettings.MaxPagesLimit })
+            @Html.ValidationMessageFor(m => m.MaxPages, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="MaxDepth" class="form-label">@T["Maximum click depth"]</label>
+            @Html.TextBoxFor(m => m.MaxDepth, new { @class = "form-control", type = "number", min = 1, max = SeoAuditSettings.MaxDepthLimit })
+            @Html.ValidationMessageFor(m => m.MaxDepth, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="DelayMs" class="form-label">@T["Delay between requests (ms)"]</label>
+            @Html.TextBoxFor(m => m.DelayMs, new { @class = "form-control", type = "number", min = SeoAuditSettings.MinDelayMs, max = SeoAuditSettings.MaxDelayMs })
+            @Html.ValidationMessageFor(m => m.DelayMs, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="KeepRuns" class="form-label">@T["Keep audit runs"]</label>
+            @Html.TextBoxFor(m => m.KeepRuns, new { @class = "form-control", type = "number", min = 1, max = SeoAuditSettings.MaxKeepRuns })
+            @Html.ValidationMessageFor(m => m.KeepRuns, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-text mb-4">
+        @T["The delay protects the website from load; robots.txt Crawl-delay is respected if it is longer. Older runs are deleted with their results."]
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="ScheduleDays" class="form-label">@T["Run automatically"]</label>
+        <select asp-for="ScheduleDays" class="form-select">
+            <option value="0">@T["Manually only"]</option>
+            <option value="1">@T["Every day"]</option>
+            <option value="7">@T["Every week"]</option>
+            <option value="14">@T["Every 2 weeks"]</option>
+            <option value="30">@T["Every 30 days"]</option>
+        </select>
+        @Html.ValidationMessageFor(m => m.ScheduleDays, "", new { @class = "text-danger" })
+    </div>
+
+    <a href="@Url.Action("Index", "Audit", new { area = "PV.GoogleSearchConsoleModule" })" class="btn btn-outline-primary">@T["Open SEO audit"]</a>
+</div>

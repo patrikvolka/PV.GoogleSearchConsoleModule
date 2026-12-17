@@ -1,0 +1,26 @@
+@model PV.GoogleSearchConsoleModule.ContentPanel.GoogleSearchConsoleContentPanelViewModel
+@using PV.GoogleSearchConsoleModule
+@*
+    Zástupný panel Google Search Console v editoru obsahu (GoogleSearchConsoleContentDisplayDriver). Data načte
+    content-panel.js z ContentPanelController, až je panel vidět (např. po přepnutí na záložku SEO). V kartě záložky
+    SEO nadpis vykreslí OrchardCore, jinak si panel vykreslí vlastní rámeček s nadpisem.
+*@
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+<script asp-name="@ResourceManagementOptionsConfiguration.ContentPanelResourceName" at="Foot"></script>
+
+<div class="gsc-content-panel @(Model.InCard ? null : "card mb-3")"
+     data-gsc-content-panel
+     data-url="@Url.Action("Index", "ContentPanel", new { area = "PV.GoogleSearchConsoleModule", contentItemId = Model.ContentItemId })"
+     data-error-text="@T["Could not load data from Google Search Console."]">
+    <div class="@(Model.InCard ? null : "card-body")">
+        @if (!Model.InCard)
+        {
+            <h3 class="h6 card-title">Google Search Console</h3>
+        }
+        <div data-gsc-content-panel-body aria-live="polite">
+            <span class="spinner-border spinner-border-sm text-body-secondary" aria-hidden="true"></span>
+            <span class="text-body-secondary small">@T["Loading data from Google Search Console…"]</span>
+        </div>
+    </div>
+</div>

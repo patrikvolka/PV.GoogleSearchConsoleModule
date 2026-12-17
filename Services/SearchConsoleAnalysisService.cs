@@ -4,7 +4,8 @@ using PV.GoogleSearchConsoleModule.Models;
 namespace PV.GoogleSearchConsoleModule.Services
 {
     /// <summary>
-    /// Analýzy nad daty Search Analytics (příležitosti, srovnání období, detail stránky a dotazu, kanibalizace).
+    /// Analýzy nad daty Search Analytics (příležitosti, srovnání období, detail stránky a dotazu, kanibalizace,
+    /// souhrn stránky pro panel v editoru obsahu).
     /// </summary>
     /// <remarks>
     /// Stejně jako <see cref="IGoogleSearchConsoleService"/> vrací pro nenakonfigurovaný modul prázdná data a chyby API
@@ -56,6 +57,19 @@ namespace PV.GoogleSearchConsoleModule.Services
         /// <returns>Data záložky Kanibalizace; u typů bez dotazů <see cref="SearchConsoleCannibalizationData.IsSupported"/> = <c>false</c>.</returns>
         /// <exception cref="GoogleSearchConsoleException">Volání API selhalo.</exception>
         Task<SearchConsoleCannibalizationData> GetCannibalizationAsync(SearchConsoleReportOptions options);
+
+        /// <summary>
+        /// Načte souhrn jedné stránky webu (všech variant její adresy) pro panel v editoru obsahu: metriky za období
+        /// a za předchozí období, varianty adresy, nejčastější dotazy a tipy na zlepšení.
+        /// </summary>
+        /// <param name="options">Období, typ vyhledávání, filtr značky a čerstvá data.</param>
+        /// <param name="pageRegex">
+        /// Regulární výraz (RE2) pro dimenzi <c>page</c>, který zachytí varianty adresy stránky
+        /// (viz <see cref="SearchConsolePageAddress.BuildPageRegex"/>).
+        /// </param>
+        /// <returns>Souhrn stránky; bez dat jsou metriky nulové a seznamy prázdné.</returns>
+        /// <exception cref="GoogleSearchConsoleException">Volání API selhalo.</exception>
+        Task<SearchConsolePageSummaryData> GetPageSummaryAsync(SearchConsoleReportOptions options, string pageRegex);
     }
 
     /// <summary>
@@ -84,6 +98,12 @@ namespace PV.GoogleSearchConsoleModule.Services
         /// podle kliknutí, vzácné dotazy na konci výsledek stejně neovlivní.
         /// </summary>
         private const int CannibalizationRows = 50_000;
+
+        /// <summary>Počet nejčastějších dotazů v souhrnu stránky.</summary>
+        private const int SummaryQueryRows = 10;
+
+        /// <summary>Nejvyšší počet variant adresy v souhrnu stránky.</summary>
+        private const int SummaryPageRows = 20;
 
         private readonly IGoogleSearchConsoleService _searchConsoleService;
         private readonly IGoogleSearchConsoleSettingsService _settingsService;
@@ -299,6 +319,56 @@ namespace PV.GoogleSearchConsoleModule.Services
             data.IsTruncated = result.IsTruncated;
             data.Items = SearchConsoleCannibalizationAnalyzer.Find(result.Rows);
             return data;
+        }
+
+        /// <inheritdoc/>
+        public async Task<SearchConsolePageSummaryData> GetPageSummaryAsync(SearchConsoleReportOptions options, string pageRegex)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentException.ThrowIfNullOrEmpty(pageRegex);
+
+            var settings = await _settingsService.GetSettingsAsync();
+            var range = SearchConsoleReportFilters.GetRange(options, settings);
+            var previous = range.PreviousPeriod();
+            var dataState = SearchConsoleReportFilters.GetDataState(options);
+            var filters = SearchConsoleReportFilters.Build(options, settings.BrandRegex)
+                .Append(new SearchConsoleFilter(SearchConsoleDimensions.Page, SearchConsoleFilterOperator.IncludingRegex, pageRegex))
+                .ToList();
+
+            SearchConsoleQuery Query(SearchConsoleDateRange period, string dimension, int maxRows)
+                => CreateQuery(period, dimension, options.SearchType, dataState, filters, maxRows);
+
+            var currentTask = _searchConsoleService.QueryRowsAsync(Query(range, SearchConsoleDimensions.Date, range.DayCount));
+            var previousTask = _searchConsoleService.QueryRowsAsync(Query(previous, SearchConsoleDimensions.Date, previous.DayCount));
+            var pagesTask = _searchConsoleService.QueryRowsAsync(Query(range, SearchConsoleDimensions.Page, SummaryPageRows));
+            var queriesTask = SearchConsoleSearchTypes.SupportsQueries(options.SearchType)
+                ? _searchConsoleService.QueryRowsAsync(Query(range, SearchConsoleDimensions.Query, SummaryQueryRows))
+                : Task.FromResult<IReadOnlyList<SearchConsoleRow>>([]);
+
+            await Task.WhenAll(currentTask, previousTask, pagesTask, queriesTask);
+
+            var current = SearchConsoleTotals.From(await currentTask);
+            var expectedCtr = current.Position > 0 ? SearchConsoleCtrCurve.GetExpectedCtr(current.Position) : 0;
+            var enoughImpressions = current.Impressions >= SearchConsoleOpportunityAnalyzer.DefaultMinImpressions;
+
+            return new SearchConsolePageSummaryData
+            {
+                Days = range.DayCount,
+                StartDate = range.Start,
+                EndDate = range.End,
+                Current = current,
+                Previous = SearchConsoleTotals.From(await previousTask),
+                Pages = (await pagesTask).OrderByDescending(r => r.Impressions).ToList(),
+                TopQueries = await queriesTask,
+                ExpectedCtr = expectedCtr,
+                IsStrikingDistance = enoughImpressions
+                    && current.Position >= SearchConsoleOpportunityAnalyzer.StrikingDistanceMinPosition
+                    && current.Position < SearchConsoleOpportunityAnalyzer.StrikingDistanceMaxPosition,
+                IsLowCtr = enoughImpressions
+                    && current.Position > 0
+                    && current.Position <= SearchConsoleOpportunityAnalyzer.LowCtrMaxPosition
+                    && current.Ctr < expectedCtr * SearchConsoleOpportunityAnalyzer.LowCtrRatio,
+            };
         }
 
         /// <summary>

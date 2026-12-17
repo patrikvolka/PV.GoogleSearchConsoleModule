@@ -1252,3 +1252,1578 @@ msgstr "Stránek: {0}"
 msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Cannibalization"
 msgid "and {0} more pages with a smaller share"
 msgstr "a další stránky s menším podílem: {0}"
+
+#: Controllers.ContentPanelController
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.ContentPanelController"
+msgid "Could not load data from Google Search Console. Please check the settings."
+msgstr "Nepodařilo se načíst data z Google Search Console. Zkontrolujte prosím nastavení."
+
+#: Views.GoogleSearchConsoleContentPanel
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleContentPanel"
+msgid "Could not load data from Google Search Console."
+msgstr "Data z Google Search Console se nepodařilo načíst."
+
+#: Views.GoogleSearchConsoleContentPanel
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleContentPanel"
+msgid "Loading data from Google Search Console…"
+msgstr "Načítám data z Google Search Console…"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Google Search Console is not configured."
+msgstr "Google Search Console není nakonfigurovaná."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "The item is not published yet. Data will appear once Google finds the page in search results."
+msgstr "Položka zatím není publikovaná. Data se zobrazí, až Google stránku najde ve výsledcích vyhledávání."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "The public address of the item cannot be matched with the Search Console property in the settings."
+msgstr "Veřejnou adresu položky nejde spojit s property Search Console z nastavení."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Last {0} days ({1} – {2}) compared with the previous period."
+msgstr "Posledních {0} dní ({1} – {2}) proti předchozímu období."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Google has no data for this page in the selected period. A new page usually appears in search results within days to weeks."
+msgstr "Google za toto období pro stránku nemá žádná data. Nová stránka se ve výsledcích vyhledávání obvykle objeví za několik dní až týdnů."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "CTR"
+msgstr "CTR"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Position"
+msgstr "Pozice"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "pp"
+msgstr "p. b."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "The page is within reach of the first page of results (average position {0}). Expanding the content for its main queries can move it up."
+msgstr "Stránka je na dosah první strany výsledků (průměrná pozice {0}). Rozšíření obsahu o její hlavní dotazy ji může posunout výš."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "The CTR is low for the position (usually about {0}). Try a more attractive title and meta description."
+msgstr "CTR je na tuto pozici nízké (obvykle bývá kolem {0}). Zkuste výstižnější a lákavější titulek a meta popis."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Top queries"
+msgstr "Nejčastější dotazy"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "The data includes {0} variants of the address."
+msgstr "Data zahrnují varianty adresy: {0}."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "{0} impressions"
+msgstr "zobrazení: {0}"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Page detail"
+msgstr "Detail stránky"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Google Search Console dashboard"
+msgstr "Přehled Google Search Console"
+
+#: AdminMenu
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+#: Audit.SeoAuditSettingsDisplayDriver
+msgctxt "PV.GoogleSearchConsoleModule.Audit.SeoAuditSettingsDisplayDriver"
+msgid "Enter an absolute address starting with https:// or http://."
+msgstr "Zadejte absolutní adresu začínající https:// nebo http://."
+
+#: Controllers.AuditController
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AuditController"
+msgid "The SEO audit has started. It runs in the background, you can leave this page."
+msgstr "SEO audit byl spuštěn. Běží na pozadí, stránku můžete opustit."
+
+#: Controllers.AuditController
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AuditController"
+msgid "An SEO audit is already running."
+msgstr "SEO audit už běží."
+
+#: Controllers.AuditController
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AuditController"
+msgid "The SEO audit will stop after the current page."
+msgstr "SEO audit se zastaví po dokončení aktuální stránky."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "The audit visits the pages of the website like a search engine robot: it respects robots.txt, reads the sitemap and follows links. It records the status, redirects and SEO data of every page."
+msgstr "Audit prochází stránky webu jako robot vyhledávače: respektuje robots.txt, čte sitemapu a následuje odkazy. U každé stránky zaznamená stav, přesměrování a SEO údaje."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Start address:"
+msgstr "Výchozí adresa:"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "At most {0} pages, click depth {1}, delay {2} ms."
+msgstr "Nejvýše {0} stránek, hloubka prokliku {1}, prodleva {2} ms."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Including the sitemap."
+msgstr "Včetně sitemapy."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Without the sitemap."
+msgstr "Bez sitemapy."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Runs automatically every {0} days."
+msgstr "Spouští se automaticky každých {0} dní."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Runs manually only."
+msgstr "Spouští se jen ručně."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "The start address is not set. Fill it in the settings, or set the base URL of the website."
+msgstr "Výchozí adresa není nastavená. Vyplňte ji v nastavení, nebo nastavte základní URL webu."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Run audit now"
+msgstr "Spustit audit"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Cancel audit"
+msgstr "Zastavit audit"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Settings"
+msgstr "Nastavení"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Processed: {0}, in queue: {1}"
+msgstr "Zpracováno: {0}, ve frontě: {1}"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "The audit is stopping…"
+msgstr "Audit se zastavuje…"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "The audit is running…"
+msgstr "Audit běží…"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Audit runs"
+msgstr "Běhy auditu"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "No audit has run yet."
+msgstr "Zatím neproběhl žádný audit."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Started"
+msgstr "Spuštěno"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Status"
+msgstr "Stav"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Pages"
+msgstr "Stránky"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Errors"
+msgstr "Chyby"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Blocked"
+msgstr "Blokováno"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Started by"
+msgstr "Spustil"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Running"
+msgstr "Běží"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Completed"
+msgstr "Dokončeno"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Cancelled"
+msgstr "Zastaveno"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Interrupted"
+msgstr "Přerušeno"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Failed"
+msgstr "Selhalo"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "The page limit was reached before all found addresses were visited."
+msgstr "Limit stránek byl vyčerpán dřív, než audit navštívil všechny nalezené adresy."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "limit"
+msgstr "limit"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "The start address is not set."
+msgstr "Výchozí adresa není nastavená."
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Schedule"
+msgstr "Plán"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Results"
+msgstr "Výsledky"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "SEO audit results"
+msgstr "Výsledky SEO auditu"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "All"
+msgstr "Vše"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "OK (2xx)"
+msgstr "V pořádku (2xx)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Redirects (3xx)"
+msgstr "Přesměrování (3xx)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Not found and other errors (4xx)"
+msgstr "Nenalezeno a další chyby (4xx)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Server errors (5xx)"
+msgstr "Chyby serveru (5xx)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Not loaded"
+msgstr "Nenačteno"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Blocked by robots.txt"
+msgstr "Blokováno v robots.txt"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Only in the sitemap"
+msgstr "Jen v sitemapě"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Pages: {0}, errors: {1}, blocked by robots.txt: {2}, addresses in the sitemap: {3}."
+msgstr "Stránky: {0}, chyby: {1}, blokováno v robots.txt: {2}, adres v sitemapě: {3}."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "robots.txt could not be loaded, all pages were allowed."
+msgstr "Soubor robots.txt se nepodařilo načíst, povoleny byly všechny stránky."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "The website has no robots.txt (status {0}), all pages were allowed."
+msgstr "Web nemá robots.txt (stav {0}), povoleny byly všechny stránky."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "The page limit was reached before all found addresses were visited."
+msgstr "Limit stránek byl vyčerpán dřív, než audit navštívil všechny nalezené adresy."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "The audit is still running, results are being added."
+msgstr "Audit ještě běží, výsledky přibývají."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Back to the SEO audit"
+msgstr "Zpět na SEO audit"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Show"
+msgstr "Zobrazit"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Address contains"
+msgstr "Adresa obsahuje"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Apply"
+msgstr "Použít"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "No addresses match the filter."
+msgstr "Filtru neodpovídá žádná adresa."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Address"
+msgstr "Adresa"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Status"
+msgstr "Stav"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Time (ms)"
+msgstr "Čas (ms)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Title"
+msgstr "Titulek"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Depth"
+msgstr "Hloubka"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Found on"
+msgstr "Nalezeno na"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "sitemap"
+msgstr "sitemapa"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "robots.txt"
+msgstr "robots.txt"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "error"
+msgstr "chyba"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "{0} redirects in a chain"
+msgstr "přesměrování v řetězci: {0}"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "(missing)"
+msgstr "(chybí)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "{0} addresses, page {1} of {2}"
+msgstr "Adres: {0}, stránka {1} z {2}"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Previous"
+msgstr "Předchozí"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Next"
+msgstr "Další"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "SEO audit of the website"
+msgstr "SEO audit webu"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Start address"
+msgstr "Výchozí adresa"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "The audit starts here (usually the home page) and only visits pages of the same website."
+msgstr "Audit začíná zde (obvykle na úvodní stránce) a navštěvuje jen stránky stejného webu."
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Leave empty to use the base URL of the website ({0})."
+msgstr "Nechte prázdné, pokud se má použít základní URL webu ({0})."
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "The base URL of the website is not set, so the start address is required."
+msgstr "Základní URL webu není nastavená, proto je výchozí adresa povinná."
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Use the sitemap"
+msgstr "Použít sitemapu"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Sitemap address"
+msgstr "Adresa sitemapy"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Leave empty to use the sitemaps listed in robots.txt, or /sitemap.xml."
+msgstr "Nechte prázdné, pokud se mají použít sitemapy uvedené v robots.txt, případně /sitemap.xml."
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Follow links on the pages"
+msgstr "Následovat odkazy na stránkách"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Without following links, the audit checks only the start address and the sitemap."
+msgstr "Bez následování odkazů audit zkontroluje jen výchozí adresu a sitemapu."
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Maximum pages"
+msgstr "Nejvýše stránek"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Maximum click depth"
+msgstr "Nejvyšší hloubka prokliku"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Delay between requests (ms)"
+msgstr "Prodleva mezi požadavky (ms)"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Keep audit runs"
+msgstr "Uchovávat běhů auditu"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "The delay protects the website from load; robots.txt Crawl-delay is respected if it is longer. Older runs are deleted with their results."
+msgstr "Prodleva chrání web před zátěží; je-li Crawl-delay v robots.txt delší, použije se ten. Starší běhy se mažou i s výsledky."
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Run automatically"
+msgstr "Spouštět automaticky"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Manually only"
+msgstr "Jen ručně"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Every day"
+msgstr "Každý den"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Every week"
+msgstr "Každý týden"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Every 2 weeks"
+msgstr "Každé 2 týdny"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Every 30 days"
+msgstr "Každých 30 dní"
+
+#: Views.SeoAuditSettings.Edit
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoAuditSettings.Edit"
+msgid "Open SEO audit"
+msgstr "Otevřít SEO audit"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Address detail"
+msgstr "Detail adresy"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "(missing)"
+msgstr "(chybí)"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Back to the results"
+msgstr "Zpět na výsledky"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Findings"
+msgstr "Nálezy"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Score {0}/100"
+msgstr "Skóre {0}/100"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "The results have not been evaluated yet."
+msgstr "Výsledky zatím nejsou vyhodnocené."
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "No problems were found."
+msgstr "Nebyly nalezeny žádné problémy."
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Response"
+msgstr "Odpověď"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Status"
+msgstr "Stav"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Blocked by robots.txt"
+msgstr "Blokováno v robots.txt"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Redirects"
+msgstr "Přesměrování"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Time (ms)"
+msgstr "Čas (ms)"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Content type"
+msgstr "Typ obsahu"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Size"
+msgstr "Velikost"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "{0} kB"
+msgstr "{0} kB"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Depth"
+msgstr "Hloubka"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "only in the sitemap"
+msgstr "jen v sitemapě"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Found on"
+msgstr "Nalezeno na"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "In the sitemap"
+msgstr "Ve sitemapě"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Yes"
+msgstr "Ano"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "No"
+msgstr "Ne"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Linked from"
+msgstr "Odkazuje sem"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "{0} crawled pages"
+msgstr "prošlých stránek: {0}"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Page data"
+msgstr "Údaje stránky"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Title"
+msgstr "Titulek"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "{0} characters"
+msgstr "znaků: {0}"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Meta description"
+msgstr "Meta popis"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Canonical"
+msgstr "Canonical"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Robots"
+msgstr "Robots"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Language"
+msgstr "Jazyk"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "H1 headings"
+msgstr "Nadpisy H1"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Heading outline"
+msgstr "Osnova nadpisů"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Images"
+msgstr "Obrázky"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "{0} images, {1} without alt"
+msgstr "obrázků: {0}, bez alt: {1}"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Words"
+msgstr "Slova"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Links"
+msgstr "Odkazy"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "{0} internal, {1} external"
+msgstr "interních: {0}, externích: {1}"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Structured data"
+msgstr "Strukturovaná data"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "{0} JSON-LD blocks"
+msgstr "bloků JSON-LD: {0}"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Language versions (hreflang)"
+msgstr "Jazykové verze (hreflang)"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Internal links ({0})"
+msgstr "Interní odkazy ({0})"
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Structured data (JSON-LD)"
+msgstr "Strukturovaná data (JSON-LD)"
+
+#: Views.Audit.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Index"
+msgid "Score"
+msgstr "Skóre"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Website score"
+msgstr "Skóre webu"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Evaluated {0}"
+msgstr "Vyhodnoceno {0}"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "The results have not been evaluated yet."
+msgstr "Výsledky zatím nejsou vyhodnocené."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Errors"
+msgstr "Chyby"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Warnings"
+msgstr "Varování"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Notices"
+msgstr "Upozornění"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Evaluate results"
+msgstr "Vyhodnotit výsledky"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Evaluate again"
+msgstr "Vyhodnotit znovu"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Applies the current rules to the stored pages without crawling the website again."
+msgstr "Použije aktuální pravidla na uložené stránky, web se znovu neprochází."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Findings"
+msgstr "Nálezy"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Addresses"
+msgstr "Adresy"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "No problems were found."
+msgstr "Nebyly nalezeny žádné problémy."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Severity"
+msgstr "Závažnost"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Finding"
+msgstr "Nález"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Pages"
+msgstr "Stránky"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Score"
+msgstr "Skóre"
+
+#: Controllers.AuditController
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AuditController"
+msgid "The audit is still running. The results will be evaluated when it finishes."
+msgstr "Audit ještě běží. Výsledky se vyhodnotí po jeho skončení."
+
+#: Controllers.AuditController
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.AuditController"
+msgid "The results were evaluated."
+msgstr "Výsledky byly vyhodnoceny."
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Back to the findings"
+msgstr "Zpět na nálezy"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Address contains"
+msgstr "Adresa obsahuje"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Apply"
+msgstr "Použít"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "No addresses match the filter."
+msgstr "Filtru neodpovídá žádná adresa."
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Address"
+msgstr "Adresa"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Detail"
+msgstr "Podrobnosti"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "{0} addresses, page {1} of {2}"
+msgstr "Adres: {0}, stránka {1} z {2}"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Previous"
+msgstr "Předchozí"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Next"
+msgstr "Další"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Page not found or client error (4xx)"
+msgstr "Stránka nenalezena nebo jiná chyba (4xx)"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Server error (5xx)"
+msgstr "Chyba serveru (5xx)"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Page could not be loaded"
+msgstr "Stránku se nepodařilo načíst"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Broken redirect"
+msgstr "Nefunkční přesměrování"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Redirect chain"
+msgstr "Řetězec přesměrování"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Temporary redirect"
+msgstr "Dočasné přesměrování"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Links to broken pages"
+msgstr "Odkazy na nefunkční stránky"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Links to redirected addresses"
+msgstr "Odkazy na přesměrované adresy"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Canonical address does not work"
+msgstr "Kanonická adresa nefunguje"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Canonical address points to another page"
+msgstr "Kanonická adresa vede na jinou stránku"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Page excluded from indexing (noindex)"
+msgstr "Stránka vyloučená z indexace (noindex)"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Page in the sitemap excluded from indexing"
+msgstr "Stránka ze sitemapy vyloučená z indexace"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Non-canonical page in the sitemap"
+msgstr "Nekanonická stránka ve sitemapě"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Sitemap address does not return a page"
+msgstr "Adresa ze sitemapy nevrací stránku"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Sitemap address blocked by robots.txt"
+msgstr "Adresa ze sitemapy blokovaná v robots.txt"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Mixed content"
+msgstr "Smíšený obsah"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Slow response"
+msgstr "Pomalá odpověď"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "hreflang without self-reference"
+msgstr "hreflang bez odkazu na sebe"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "hreflang without return link"
+msgstr "hreflang bez zpětného odkazu"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "hreflang to a non-working page"
+msgstr "hreflang na nefunkční stránku"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Missing title"
+msgstr "Chybí titulek"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Title too long"
+msgstr "Příliš dlouhý titulek"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Title too short"
+msgstr "Příliš krátký titulek"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Duplicate title"
+msgstr "Duplicitní titulek"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Missing meta description"
+msgstr "Chybí meta popis"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Meta description too long"
+msgstr "Příliš dlouhý meta popis"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Meta description too short"
+msgstr "Příliš krátký meta popis"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Duplicate meta description"
+msgstr "Duplicitní meta popis"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Missing H1 heading"
+msgstr "Chybí nadpis H1"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Multiple H1 headings"
+msgstr "Více nadpisů H1"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Skipped heading level"
+msgstr "Přeskočená úroveň nadpisu"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Images without alternative text"
+msgstr "Obrázky bez alternativního textu"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Little text"
+msgstr "Málo textu"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Missing page language"
+msgstr "Chybí jazyk stránky"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Invalid JSON-LD"
+msgstr "Neplatný JSON-LD"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Structured data missing required properties"
+msgstr "Strukturovaným datům chybí povinné vlastnosti"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Structured data missing recommended properties"
+msgstr "Strukturovaným datům chybí doporučené vlastnosti"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Orphan page"
+msgstr "Osiřelá stránka"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Page deep in the structure"
+msgstr "Stránka hluboko ve struktuře"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Page without internal links"
+msgstr "Stránka bez interních odkazů"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Fix or remove links to the address, or redirect it to a suitable page. The page where the link was found is shown with the address."
+msgstr "Opravte nebo odeberte odkazy na adresu, případně ji přesměrujte na vhodnou stránku. U adresy je uvedena stránka, na které byl odkaz nalezen."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page fails on the server. Check the website log and fix the error."
+msgstr "Stránka na serveru padá. Zkontrolujte log webu a chybu opravte."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page did not respond in time or the connection failed. Check that the page works and is not too slow."
+msgstr "Stránka neodpověděla včas nebo selhalo spojení. Zkontrolujte, že stránka funguje a není příliš pomalá."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The redirect leads to an error page, loops or has an invalid target. Point it to a working page."
+msgstr "Přesměrování vede na chybovou stránku, zacyklí se nebo má neplatný cíl. Nasměrujte ho na funkční stránku."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The address redirects several times in a row. Redirect it directly to the final address."
+msgstr "Adresa přesměrovává několikrát za sebou. Přesměrujte ji rovnou na cílovou adresu."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The address uses a temporary redirect (302, 303 or 307). If the move is permanent, use a 301 redirect so that search engines replace the address with the target."
+msgstr "Adresa používá dočasné přesměrování (302, 303 nebo 307). Pokud je přesun trvalý, použijte přesměrování 301, aby vyhledávače adresu nahradily cílem."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page links to addresses that return an error. Fix or remove the links."
+msgstr "Stránka odkazuje na adresy, které vracejí chybu. Odkazy opravte nebo odeberte."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page links to addresses that redirect. Link directly to the final address."
+msgstr "Stránka odkazuje na adresy, které přesměrovávají. Odkazujte rovnou na cílovou adresu."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The canonical link points to an address that returns an error, redirects or is blocked. Point it to a working page, usually the page itself."
+msgstr "Kanonický odkaz vede na adresu, která vrací chybu, přesměrovává nebo je blokovaná. Nasměrujte ho na funkční stránku, obvykle na stránku samotnou."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Search engines will index the other page instead of this one. That is correct for duplicates; otherwise change the canonical link to the page itself."
+msgstr "Vyhledávače budou místo této stránky indexovat tu druhou. U duplicit je to správně, jinak změňte kanonický odkaz na stránku samotnou."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page asks search engines not to index it. Check that this is intended."
+msgstr "Stránka žádá vyhledávače, aby ji neindexovaly. Ověřte, že je to záměr."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The sitemap should list only pages meant for search results. Remove the page from the sitemap, or remove noindex."
+msgstr "Sitemapa má obsahovat jen stránky určené do výsledků vyhledávání. Odeberte stránku ze sitemapy, nebo odeberte noindex."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The sitemap should list only canonical addresses. Replace the address with the canonical one."
+msgstr "Sitemapa má obsahovat jen kanonické adresy. Nahraďte adresu kanonickou."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The sitemap contains an address that redirects, returns an error or could not be loaded. List only final working addresses."
+msgstr "Sitemapa obsahuje adresu, která přesměrovává, vrací chybu nebo se nenačetla. Uvádějte jen cílové funkční adresy."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Search engines may not visit an address listed in the sitemap. Allow it in robots.txt, or remove it from the sitemap."
+msgstr "Vyhledávače nesmí navštívit adresu uvedenou ve sitemapě. Povolte ji v robots.txt, nebo ji ze sitemapy odeberte."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "An HTTPS page loads resources over HTTP. Browsers block them or mark the page as insecure. Change the addresses to https://."
+msgstr "Stránka na HTTPS načítá zdroje přes HTTP. Prohlížeče je blokují nebo stránku označí jako nezabezpečenou. Změňte adresy na https://."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page took more than 2 seconds to load. Slow pages are worse for visitors and for crawling."
+msgstr "Načtení stránky trvalo déle než 2 sekundy. Pomalé stránky jsou horší pro návštěvníky i pro procházení robotem."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Language versions should also list the page itself. Add an hreflang link to the page's own address."
+msgstr "Jazykové verze mají uvádět i stránku samotnou. Doplňte odkaz hreflang na vlastní adresu stránky."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The linked language version does not link back to this page, so search engines ignore the pair. Add return links."
+msgstr "Odkazovaná jazyková verze neodkazuje zpět na tuto stránku, vyhledávače proto dvojici ignorují. Doplňte zpětné odkazy."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "A language version returns an error, redirects or is blocked. Link to the working final address."
+msgstr "Jazyková verze vrací chybu, přesměrovává nebo je blokovaná. Odkazujte na funkční cílovou adresu."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Add a unique title that describes the page content. It is shown as the headline in search results."
+msgstr "Doplňte jedinečný titulek, který popisuje obsah stránky. Ve výsledcích vyhledávání se zobrazuje jako nadpis."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Titles longer than about 60 characters are cut off in search results. Shorten the title and put the important words first."
+msgstr "Titulky delší než asi 60 znaků se ve výsledcích vyhledávání zkracují. Titulek zkraťte a důležitá slova dejte na začátek."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "A short title does not describe the page well. Extend it to 30–60 characters."
+msgstr "Krátký titulek stránku dobře nepopisuje. Prodlužte ho na 30–60 znaků."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Several pages have the same title, so search engines and visitors cannot tell them apart. Give each page a unique title."
+msgstr "Několik stránek má stejný titulek, vyhledávače ani návštěvníci je proto nerozliší. Dejte každé stránce jedinečný titulek."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Without a description, search engines choose text from the page. Write a description of 70–160 characters that invites a click."
+msgstr "Bez popisu vyberou vyhledávače text ze stránky. Napište popis o délce 70–160 znaků, který láká ke kliknutí."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Descriptions longer than about 160 characters are cut off in search results."
+msgstr "Popisy delší než asi 160 znaků se ve výsledcích vyhledávání zkracují."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "A short description does not use the space in search results. Extend it to 70–160 characters."
+msgstr "Krátký popis nevyužije místo ve výsledcích vyhledávání. Prodlužte ho na 70–160 znaků."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Several pages have the same description. Write a unique description for each page."
+msgstr "Několik stránek má stejný popis. Napište pro každou stránku vlastní popis."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Each page should have one main H1 heading that describes its content."
+msgstr "Každá stránka má mít jeden hlavní nadpis H1, který popisuje její obsah."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page has more than one H1 heading. Usually one main heading is enough, use H2 for the others."
+msgstr "Stránka má víc než jeden nadpis H1. Obvykle stačí jeden hlavní nadpis, pro ostatní použijte H2."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Headings skip a level (for example H2 followed by H4). Keep the order H1, H2, H3… for accessibility and clarity."
+msgstr "Nadpisy přeskakují úroveň (například po H2 následuje H4). Kvůli přístupnosti a přehlednosti dodržujte pořadí H1, H2, H3…"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Add the alt attribute describing the image. Decorative images get an empty alt=\"\"."
+msgstr "Doplňte atribut alt, který obrázek popisuje. Dekorativní obrázky dostanou prázdný alt=\"\"."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page has less than 200 words. Pages with little content rarely rank well; extend the text or merge the page with a related one."
+msgstr "Stránka má méně než 200 slov. Stránky s malým obsahem se umisťují jen zřídka dobře; rozšiřte text nebo stránku slučte s příbuznou."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The html element has no lang attribute. Add the page language (for example lang=\"cs\")."
+msgstr "Prvek html nemá atribut lang. Doplňte jazyk stránky (například lang=\"cs\")."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "A structured data block is not valid JSON, so search engines ignore it. Fix the syntax and check the page in the Rich Results Test."
+msgstr "Blok strukturovaných dat není platný JSON, vyhledávače ho proto ignorují. Opravte syntaxi a stránku ověřte v Testu výsledků s rozšířenými informacemi."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Without the required properties, the type cannot be shown as a rich result. Add the listed properties."
+msgstr "Bez povinných vlastností nemůže Google typ zobrazit jako výsledek s rozšířenými informacemi. Doplňte uvedené vlastnosti."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Adding the recommended properties improves how the result can be shown."
+msgstr "Doplnění doporučených vlastností zlepší, jak se výsledek může zobrazit."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "No crawled page links to this page, it is only in the sitemap. Link to it from related pages or the menu."
+msgstr "Na stránku neodkazuje žádná prošlá stránka, je jen ve sitemapě. Odkažte na ni z příbuzných stránek nebo z menu."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page is more than 3 clicks away from the start page. Important pages should be reachable within 3 clicks."
+msgstr "Stránka je víc než 3 kliknutí od výchozí stránky. Důležité stránky mají být dostupné do 3 kliknutí."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page does not link to any other page of the website. Add links to related pages."
+msgstr "Stránka neodkazuje na žádnou jinou stránku webu. Doplňte odkazy na příbuzné stránky."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Technical"
+msgstr "Technické"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Title and description"
+msgstr "Titulek a popis"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Content structure"
+msgstr "Struktura obsahu"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Structured data"
+msgstr "Strukturovaná data"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Internal links"
+msgstr "Interní odkazy"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Error"
+msgstr "Chyba"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Warning"
+msgstr "Varování"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Notice"
+msgstr "Upozornění"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Found on"
+msgstr "Nalezeno na"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Target"
+msgstr "Cíl"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Canonical"
+msgstr "Canonical"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Also on"
+msgstr "Také na"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "For example"
+msgstr "Například"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Status {0}"
+msgstr "Stav {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The target is blocked by robots.txt."
+msgstr "Cíl je blokovaný v robots.txt."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The target returns status {0}."
+msgstr "Cíl vrací stav {0}."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} redirects in a row"
+msgstr "přesměrování za sebou: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} links"
+msgstr "odkazů: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} resources over HTTP"
+msgstr "zdrojů přes HTTP: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} ms"
+msgstr "{0} ms"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} language versions"
+msgstr "jazykových verzí: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} characters"
+msgstr "znaků: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Same text on {0} pages"
+msgstr "stejný text na stránkách: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} H1 headings"
+msgstr "nadpisů H1: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} words"
+msgstr "slov: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} clicks from the start page"
+msgstr "kliknutí od výchozí stránky: {0}"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "{0} of {1} images"
+msgstr "{0} z {1} obrázků"
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "The page did not respond in time."
+msgstr "Stránka neodpověděla včas."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Too many redirects."
+msgstr "Příliš mnoho přesměrování."
+
+#: Audit.Services.SeoAuditRuleTexts
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditRuleTexts"
+msgid "Invalid redirect target."
+msgstr "Neplatný cíl přesměrování."
+
+#: Views.Audit.Detail
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Edit content item"
+msgstr "Upravit položku obsahu"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Address"
+msgstr "Adresa"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Status"
+msgstr "Stav"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Severity"
+msgstr "Závažnost"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Area"
+msgstr "Oblast"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Finding"
+msgstr "Nález"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Detail"
+msgstr "Podrobnosti"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Related address"
+msgstr "Související adresa"
+
+#: Audit.Services.SeoAuditCsvExporter
+msgctxt "PV.GoogleSearchConsoleModule.Audit.Services.SeoAuditCsvExporter"
+msgid "Page score"
+msgstr "Skóre stránky"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "{0} since the previous run"
+msgstr "{0} od minulého běhu"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Export findings (CSV)"
+msgstr "Exportovat nálezy (CSV)"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Changes are compared with the run of {0}."
+msgstr "Změny jsou proti běhu z {0}."
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Change"
+msgstr "Změna"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "new"
+msgstr "nové"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "Resolved since the previous run"
+msgstr "Vyřešeno od minulého běhu"
+
+#: Views.Audit.Run
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Run"
+msgid "previously {0} pages"
+msgstr "dříve stránek: {0}"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Export (CSV)"
+msgstr "Exportovat (CSV)"
+
+#: Views.Audit.Issue
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Issue"
+msgid "Edit"
+msgstr "Upravit"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Score {0}/100"
+msgstr "Skóre {0}/100"
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "The audit found no problems on this page."
+msgstr "Audit na této stránce nenašel žádné problémy."
+
+#: Views.ContentPanel.Index
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Audit detail"
+msgstr "Detail v auditu"

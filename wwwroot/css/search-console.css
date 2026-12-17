@@ -56,3 +56,51 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* Panel v editoru obsahu: menší metriky v rámečku, tabulka dotazů se vejde i do úzkého sloupce. */
+.gsc-panel-metric {
+    padding: .5rem .75rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    height: 100%;
+}
+
+.gsc-panel-metric-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--bs-primary);
+    line-height: 1.2;
+}
+
+.gsc-panel-table {
+    table-layout: fixed;
+    font-size: .875rem;
+}
+
+.gsc-panel-table th:not(:first-child),
+.gsc-panel-table td:not(:first-child) {
+    width: 5.5rem;
+    white-space: nowrap;
+}
+
+.gsc-panel-table .gsc-truncate {
+    max-width: none;
+}
+
+/* SEO audit: skóre a počty nálezů, sloupec závažnosti, bloky JSON-LD. */
+.gsc-audit-score {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.gsc-audit-severity-col {
+    width: 7rem;
+}
+
+.gsc-audit-code {
+    max-height: 20rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}

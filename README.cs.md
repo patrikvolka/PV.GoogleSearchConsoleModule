@@ -6,9 +6,10 @@ Modul OrchardCore 3.0.1 (.NET 10), který v administraci zobrazuje data z Google
 CTR a průměrnou pozici ve vyhledávání Google, nejčastější dotazy, stránky, země a zařízení, pro web i obrázky, videa,
 zprávy a Discover, volitelně jen pro značkové nebo neznačkové dotazy a včetně čerstvých dat. Nad daty počítá SEO
 analýzy (příležitosti „na dosah“, nízké CTR vůči pozici, srovnání s předchozím obdobím a meziročně, kanibalizace)
-a ukazuje detail jednotlivé stránky nebo dotazu. Data čte přes Search
+a ukazuje detail jednotlivé stránky nebo dotazu, volitelně i v panelu editoru obsahu. Data čte přes Search
 Analytics API (`Google.Apis.SearchConsole.v1`, REST) pod servisním účtem. Nabízí dashboard v administraci, volitelné
-widgety pro Admin Dashboard a nastavení na standardní stránce Nastavení OrchardCore.
+widgety pro Admin Dashboard a nastavení na standardní stránce Nastavení OrchardCore. Volitelná feature SEO audit
+prochází web vlastním robotem, ukládá stav a SEO údaje stránek a vyhodnocuje je podle pravidel (nálezy a skóre).
 
 Uživatelský návod pro administrátora je v [NAVOD.md](NAVOD.md) (anglicky [GUIDE.md](GUIDE.md)).
 
@@ -29,7 +30,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 
 3. Sestavte a spusťte aplikaci.
 4. V administraci zapněte v **Konfigurace → Funkce** feature „Google Search Console Dashboard“, případně i
-   „Google Search Console – widgety dashboardu“.
+   „Google Search Console – widgety dashboardu“, „Google Search Console – panel v editoru obsahu“ a
+   „Google Search Console – SEO audit webu“.
 5. Volitelně: pro českou administraci zkopírujte `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` do složky
    `Localization/cs/` hostitelské aplikace.
 6. Nastavení v Googlu a v administraci popisuje [NAVOD.md](NAVOD.md).
@@ -42,8 +44,12 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 | Závislosti | `OrchardCore.Admin`, `OrchardCore.Settings`, `OrchardCore.Resources` |
 | Feature `PV.GoogleSearchConsoleModule.DashboardWidgets` | „Google Search Console – widgety dashboardu“. Widget pro Admin Dashboard. |
 | Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.AdminDashboard`, `OrchardCore.Contents` |
+| Feature `PV.GoogleSearchConsoleModule.ContentPanel` | „Google Search Console – panel v editoru obsahu“. Panel s daty stránky v editoru položek s Autoroute. |
+| Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents` |
+| Feature `PV.GoogleSearchConsoleModule.Audit` | „Google Search Console – SEO audit webu“. Procházení webu robotem, zaznamenání stavu a SEO údajů stránek, vyhodnocení pravidel a skóre. |
+| Závislosti | `PV.GoogleSearchConsoleModule` |
 | Licence | MIT, bez licenčního klíče |
-| NuGet | `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
+| NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
 
 Verze modulu odpovídá verzi OrchardCore, pro kterou je určený (`<Version>` v csproj, `Version` v `Manifest.cs`,
 `ModuleVersion` u resources).
@@ -53,13 +59,14 @@ z `[assembly: Module]` samostatnou feature nevytvoří. Typy bez atributu `[Feat
 driver nastavení) patří do feature s Id modulu. Bez výslovné deklarace se služby neregistrují a driver widgetu
 spadne na chybějící `IGoogleSearchConsoleService`.
 
-Widgety jsou samostatná feature, aby hlavní modul nevynucoval zapnutí OrchardCore.AdminDashboard.
+Widgety a panel v editoru obsahu jsou samostatné feature, aby hlavní modul nevynucoval zapnutí OrchardCore.AdminDashboard
+a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 
 ## 2. Struktura projektu
 
 | Cesta | Obsah |
 | --- | --- |
-| `Manifest.cs` | modul, hlavní feature a feature widgetů |
+| `Manifest.cs` | modul, hlavní feature a feature widgetů, panelu v editoru a SEO auditu |
 | `Startup.cs` | registrace služeb hlavní feature, site display driveru, resources, menu a oprávnění |
 | `Permissions.cs` | `ManageGoogleSearchConsole`, `ViewGoogleSearchConsole` (kap. 9) |
 | `AdminMenu.cs` | položky Nástroje → Analytika a Nastavení → Integrace |
@@ -103,6 +110,19 @@ Widgety jsou samostatná feature, aby hlavní modul nevynucoval zapnutí Orchard
 | `Views/Admin/Comparison.cshtml` | záložka Srovnání |
 | `Views/Admin/Cannibalization.cshtml` | záložka Kanibalizace |
 | `Views/Admin/Detail.cshtml` | detail stránky nebo dotazu |
+| `ContentPanel/` | feature panelu v editoru obsahu: startup a konstanty, `GoogleSearchConsoleContentDisplayDriver`, `ContentPageAddressResolver` |
+| `Controllers/ContentPanelController.cs` | HTML fragment panelu (feature ContentPanel) |
+| `Models/SearchConsolePageSummaryData.cs`, `SearchConsoleContentPanelData.cs` | souhrn stránky a stav panelu |
+| `Services/SearchConsolePageAddress.cs` | veřejná adresa stránky a regulární výraz jejích variant (čistá funkce) |
+| `Views/GoogleSearchConsoleContentPanel.cshtml` | zástupný panel v editoru |
+| `Views/ContentPanel/Index.cshtml` | obsah panelu |
+| `Audit/` | feature SEO auditu: `AuditStartup` (+ `AuditConstants`), `SeoAuditMigrations`, `SeoAuditBackgroundTask`, `SeoAuditSettingsDisplayDriver`, `SeoAuditAdminMenu` |
+| `Audit/Models/` | `SeoAuditSettings` (+ view model), `SeoAuditRun`, `SeoAuditPage`, `SeoAuditIssue` (+ `SeoAuditSeverity`, `SeoAuditCategory`) |
+| `Audit/Indexes/SeoAuditIndexes.cs` | `SeoAuditRunIndex`, `SeoAuditPageIndex`, `SeoAuditIssueIndex` a jejich providery |
+| `Audit/Services/` | crawler (`SeoAuditCrawler`, `RobotsTxtRules`, `SitemapParser`, `SeoAuditHtmlParser`, `SeoAuditUrl`), běh (`SeoAuditCoordinator`, `SeoAuditLauncher`, `SeoAuditRunner`), vyhodnocení (`SeoAuditRules`, `SeoAuditAnalyzer`, `SeoAuditStructuredData`, `SeoAuditAnalysisService`, `SeoAuditRuleTexts`), dotazy (`SeoAuditQueryService`), export (`SeoAuditCsvExporter`), položka obsahu podle adresy (`SeoAuditContentLocator`) |
+| `Controllers/AuditController.cs` | stránky SEO auditu, spuštění, zastavení, průběh, nálezy, detail adresy, nové vyhodnocení |
+| `Views/SeoAuditSettings.Edit.cshtml` | sekce SEO auditu na stránce nastavení |
+| `Views/Audit/Index.cshtml`, `Run.cshtml`, `Issue.cshtml`, `Detail.cshtml` | přehled běhů, výsledky běhu (nálezy a adresy), stránky s nálezem pravidla, detail adresy |
 | `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
 | `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
 | `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
@@ -110,7 +130,7 @@ Widgety jsou samostatná feature, aby hlavní modul nevynucoval zapnutí Orchard
 | `Views/GoogleSearchConsoleSettings.Edit.cshtml` | editor nastavení |
 | `Views/GoogleSearchConsoleWidget.cshtml`, `GoogleSearchConsoleWidgetPart.Edit.cshtml` | widget a jeho editor |
 | `Views/NavigationItemText-googleSearchConsoleSettings.Id.cshtml` | ikona položky menu nastavení |
-| `wwwroot/js/` | `dashboard.js` (graf), `settings.js` (test připojení), `region-names.js` (názvy zemí) |
+| `wwwroot/js/` | `dashboard.js` (graf), `settings.js` (test připojení), `region-names.js` (názvy zemí), `content-panel.js` (načtení panelu v editoru), `audit.js` (průběh auditu) |
 | `wwwroot/css/search-console.css` | styly dashboardu, editoru a widgetu |
 | `wwwroot/lib/chart.js/chart.umd.min.js` | lokální kopie Chart.js 4.4.7 (licence MIT) |
 | `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` | zdroj překladů (kap. 11) |
@@ -279,6 +299,12 @@ souhrn a vývoj.
 - řadí se podle `SplitImpressions` (zobrazení mimo nejsilnější stránku), vrací 50 dotazů; stránky pod prahem
   se jen spočítají (`OtherPages`).
 
+`GetPageSummaryAsync(options, pageRegex)` přidá filtr `page` s `includingRegex` a souběžně načte denní řádky
+aktuálního a předchozího období (`PreviousPeriod`, souhrny přes `SearchConsoleTotals.From`), až 20 variant adresy
+(řazené podle zobrazení, první je `MainPage`) a u typů s dotazy 10 nejčastějších dotazů. Navíc nastaví
+`IsStrikingDistance` a `IsLowCtr` podle stejných prahů jako `SearchConsoleOpportunityAnalyzer`, ale pro celou
+stránku (všechny varianty dohromady).
+
 ## 5. Cache
 
 `GoogleSearchConsoleCache` (singleton tenantu nad `IMemoryCache`):
@@ -371,6 +397,156 @@ Výsledek se zobrazí jako toast se stejným markupem, jaký TheAdmin používá
   `table-layout: fixed` a úzké číselné sloupce (`.gsc-widget-table`).
 - Role bez `ManageAdminDashboard` potřebují i oprávnění zobrazit obsah typu „Google Search Console“ (typ je `Securable`).
 
+### Panel v editoru obsahu (feature `ContentPanel`)
+
+- `GoogleSearchConsoleContentDisplayDriver` (`ContentDisplayDriver`, registrovaný jako `IContentDisplayDriver`)
+  přidá do editoru zástupný tvar `GoogleSearchConsoleContentPanel`. Jen pro hlavní položku (prázdný
+  `HtmlFieldPrefix`), s Id (ne při vytváření), s `ViewGoogleSearchConsole`, pro typy s `AutoroutePart` a jen
+  u nakonfigurovaného modulu.
+- Umístění: typ se `SeoMetaPart` → karta „Google Search Console“ v záložce SEO (`Parts#SEO;50%Google Search Console;90`),
+  jinak `Parts:after` s vlastním rámečkem (`InCard`).
+- `content-panel.js` načte obsah až ve chvíli, kdy je panel vidět (`IntersectionObserver`, např. po přepnutí na
+  záložku SEO), z `ContentPanelController.Index(contentItemId)` (admin route
+  `/Admin/PV.GoogleSearchConsoleModule/ContentPanel/Index`). Odpověď je HTML fragment, který skript vloží přes
+  `innerHTML`; texty v něm zakódoval Razor. Otevření editoru tak nečeká na Google ani nečerpá kvótu.
+- Controller ověří `ViewGoogleSearchConsole` a konfiguraci, načte **publikovanou** verzi (Google zná jen tu; bez ní
+  stav `NotPublished` bez volání API) a převede ji na adresu (`ContentPageAddressResolver`):
+  - cesta z `ContentItemMetadata.DisplayRouteValues` přes `Url.RouteUrl` (Autoroute ji převede na svou cestu
+    včetně prefixu tenantu); položka, jejíž cesta zobrazení je `ISite.HomeRoute`, má cestu `{PathBase}/`,
+  - host: u property typu URL prefix z property, u domény ze základní URL webu (`ISite.BaseUrl`), jinak z požadavku;
+    když host do domény nepatří (např. `localhost`), hledají se stránky domény i všech subdomén,
+  - `SearchConsolePageAddress.BuildPageRegex` sestaví výraz RE2 pro všechny varianty adresy: `http`/`https`,
+    s `www` i bez, s lomítkem na konci i bez, s dotazem nebo fragmentem. Metaznaky escapuje vlastní funkce, protože
+    `Regex.Escape` escapuje i mezery, což RE2 nepřijme.
+- Data: `GetPageSummaryAsync` s výchozími volbami (období z nastavení, web, finální data, bez filtru značky).
+- Se zapnutou feature SEO audit panel doplní nálezy adresy z posledního vyhodnoceného běhu
+  (`SearchConsoleContentPanelAudit`): služby auditu bere volitelně z `RequestServices` (bez feature nejsou
+  zaregistrované), stránku hledá jako cestu adresy na hostu výchozí adresy auditu, pak jako adresu samotnou. Chyba
+  při čtení nálezů se jen zaloguje, data Search Console se zobrazí dál.
+- Odkazy z panelu (detail stránky, detail dotazu, přehled) se otevírají v novém okně, aby se neztratily neuložené
+  změny v editoru.
+
+### SEO audit (feature `Audit`)
+
+Vlastní crawler, který projde web jako robot vyhledávače, uloží stav a SEO údaje každé stránky a vyhodnotí nad nimi
+pravidla (nálezy se závažností a skóre). Na Search Console API nezávisí (funguje i bez nakonfigurovaného modulu).
+
+**Nastavení** (`SeoAuditSettings` v site settings, editor `SeoAuditSettingsDisplayDriver` na stejné skupině
+`googlesearchconsole` jako připojení, tvar `SeoAuditSettings_Edit` v `Content:10`, oprávnění Manage):
+
+| Vlastnost | Výchozí | Rozsah / význam |
+| --- | --- | --- |
+| `StartUrl` | `null` | absolutní `http(s)` URL; prázdné = `ISite.BaseUrl` (`SeoAuditRunner.ResolveStartUri`) |
+| `UseSitemap`, `SitemapUrl` | `true`, `null` | sitemapa z nastavení, jinak z robots.txt, jinak `/sitemap.xml` |
+| `FollowLinks` | `true` | procházet odkazy z HTML |
+| `MaxPages` | 500 | 10–5 000 |
+| `MaxDepth` | 10 | 0–50 (hloubka prokliku od výchozí stránky) |
+| `DelayMs` | 500 | 100–10 000; použije se max(DelayMs, Crawl-delay z robots.txt omezený na 10 s) |
+| `ScheduleDays` | 0 | 0 = jen ručně, jinak 1–30 dní |
+| `KeepRuns` | 5 | 1–20 uchovávaných běhů |
+
+**Data** (YesSql dokumenty, migrace `SeoAuditMigrations`):
+
+- `SeoAuditRun` – jeden běh: `RunId`, `Status` (`Running`, `Completed`, `Cancelled`, `Failed`, `Interrupted`),
+  `Trigger` (`Manual`, `Scheduled`), kdo a kdy, výchozí URL, stav robots.txt, počet adres ze sitemapy, souhrnné počty,
+  `LimitReached`, `Error` a souhrn vyhodnocení (`AnalyzedUtc`, `Score`, `Errors`, `Warnings`, `Notices`,
+  `RuleCounts` = počet stránek podle pravidla). Index `SeoAuditRunIndex` (`RunId`, `Status`, `StartedUtc`).
+  Vlastnost `Id` (Id dokumentu) je nutná: YesSql po `SaveChangesAsync` objekty nesleduje a běh bez Id by se při
+  dalším `SaveAsync` vložil jako nový dokument. Kopie z verze bez Id maže `MarkInterruptedRunsAsync` (ponechá nejnovější).
+- `SeoAuditPage` – jedna adresa běhu: zdroj (`Start`, `Link`, `Sitemap`, `Redirect`), hloubka (-1 = jen ze sitemapy),
+  `FoundOn`, `InSitemap`, `BlockedByRobots`, stav, řetězec přesměrování (`SeoAuditRedirect`), finální URL a stav,
+  typ obsahu, čas odezvy, velikost, a u HTML: titulek, meta description, meta robots, `X-Robots-Tag`, canonical,
+  jazyk, H1, úrovně nadpisů, obrázky (bez `alt`), počet slov, hreflang, JSON-LD bloky, interní a externí odkazy,
+  nezabezpečené zdroje na HTTPS stránce. Index `SeoAuditPageIndex` (`RunId`, `Url` ≤ 2 048, `StatusCode`, `Depth`,
+  `BlockedByRobots`, `IsHtml`) s indexem `IDX_SeoAuditPage_RunId`. Vyhodnocení doplní `Inlinks` (počet prošlých
+  stránek, které na adresu odkazují), `Issues` (`SeoAuditIssue`: `RuleId`, nelokalizovaná `Detail`, `Related` adresa;
+  nejvýše jeden nález na pravidlo) a `Score`. `Id` je Id dokumentu (vyplňuje YesSql).
+- `SeoAuditIssueIndex` (`RunId`, `RuleId`, index `IDX_SeoAuditIssue_RunId`) mapuje každý nález stránky na řádek
+  (MapIndex s více řádky na dokument); slouží k výpisu stránek s nálezem pravidla. Přidává ho migrace 2
+  (`UpdateFrom1Async`).
+- Staré běhy (nad `KeepRuns`) maže `SeoAuditRunner.DeleteOldRunsAsync` i se stránkami (po dávkách 500).
+
+**Crawler** (`Audit/Services/`):
+
+- `SeoAuditCrawler` – BFS od výchozí adresy, pak fáze sitemapy (adresy, které procházení nenašlo). Jen stejný web
+  (`SeoAuditUrl.IsSameSite`: stejný host bez ohledu na `www` a schéma, stejný port), bez fragmentů, bez souborů podle
+  přípony (`IsAsset`). User-Agent `PVSeoAudit/3.0.1 (Orchard Core SEO audit)`, skupina v robots.txt `PVSeoAudit`.
+- Přesměrování ručně (`AllowAutoRedirect = false`, nejvýše 10), cíl na stejném webu se zařadí do fronty se zdrojem
+  `Redirect`. HTML se čte nejvýše 5 MB, kódování z hlavičky. Chyby se ukládají jako texty `Timeout`,
+  `Too many redirects`, `Invalid redirect location` (view je překládá).
+- `RobotsTxtRules` – RFC 9309: skupina podle User-Agent (jinak `*`), nejdelší shoda vyhrává, při shodě vyhrává
+  `Allow`, zástupné znaky `*` a `$`, `Crawl-delay`, `Sitemap`. Neúspěšná odpověď nebo chyba sítě = vše povoleno
+  (RFC 9309 při 5xx doporučuje zákaz; audit je diagnostika, proto prochází dál a stav ukáže ve výsledcích).
+- `SitemapParser` – `urlset` i `sitemapindex` (nejvýše 20 souborů, `MaxPages × 2` adres), `DtdProcessing.Prohibit`.
+- `SeoAuditHtmlParser` – AngleSharp 1.10.0 (stejná verze jako HtmlSanitizer v OrchardCore); limity: 500 interních
+  a 200 externích odkazů, 10 bloků JSON-LD po 50 000 znacích, 200 nadpisů, texty 1 000 znaků.
+- HttpClient `PV.GoogleSearchConsoleModule.Audit` (timeout 30 s, dekomprese, `PooledConnectionLifetime` 5 min).
+
+**Vyhodnocení pravidel** (`SeoAuditAnalysisService` + čistý `SeoAuditAnalyzer`):
+
+- Spouští ho `SeoAuditRunner` po dokončeném i zastaveném běhu a akce `Analyze` (nové vyhodnocení uložených stránek,
+  např. starších běhů nebo po aktualizaci pravidel). Selhání vyhodnocení běh nezmění, jen se zaloguje.
+- Dva průchody po 200 stránkách, aby se celé stránky nedržely v paměti: `Collect` zaznamená údaje napříč stránkami
+  (stav adres, počty odkazů, titulky a popisy indexovatelných stránek, hreflang) a Id dokumentů; `Analyze` pak
+  načítá stránky podle Id, zapíše nálezy a skóre a stránky uloží.
+- Katalog pravidel je `SeoAuditRules` (Id, oblast `SeoAuditCategory`, závažnost `SeoAuditSeverity`, prahy). Id se
+  ukládají do výsledků, neměnit je; závažnost a oblast lze měnit bez úpravy dat. Názvy, doporučení a čitelné
+  podrobnosti dává `SeoAuditRuleTexts` (lokalizace).
+- Oblasti a pravidla: **technické** (4xx, 5xx, nenačteno, nefunkční / řetězové / dočasné přesměrování, odkazy na
+  nefunkční a přesměrované adresy, canonical nefunkční nebo jinam, noindex, sitemapa vs. noindex / canonical / stav /
+  robots.txt, smíšený obsah, odezva nad 2 s, hreflang bez odkazu na sebe, bez zpětného odkazu a na nefunkční adresu),
+  **titulek a popis** (chybí, délka 30–60 a 70–160 znaků, duplicity), **struktura** (H1 chybí / více, přeskočená úroveň
+  nadpisu, obrázky bez `alt`, méně než 200 slov, chybí `lang`), **strukturovaná data** (neplatný JSON; povinné
+  a doporučené vlastnosti běžných typů Google podle `SeoAuditStructuredData`, včetně `@graph` a vnořených objektů;
+  bloky zkrácené parserem se přeskočí), **odkazy** (sirotek = stránka jen ze sitemapy bez odkazu z prošlých stránek,
+  hloubka nad 3, stránka bez interních odkazů).
+- Obsahová pravidla (titulek, popis, struktura, sirotci, hloubka) se vyhodnocují jen u indexovatelných stránek
+  (HTML 200 bez `noindex` a s canonical na sebe). Cíle odkazů, canonical a hreflang se posuzují jen u prošlých adres.
+- Skóre stránky = 100 − 25 za chybu − 8 za varování − 2 za upozornění (nejméně 0); stránky blokované v robots.txt
+  se nehodnotí. Skóre webu je průměr skóre hodnocených stránek.
+
+**Běh na pozadí:**
+
+- `SeoAuditCoordinator` (singleton tenantu) hlídá, že běží jen jeden audit, a drží živý stav (zpracováno, ve frontě,
+  aktuální URL, požadavek na zastavení) pro endpoint `Progress`.
+- `SeoAuditLauncher.TryStart` spustí `SeoAuditRunner.RunAsync` v `Task.Run` pod `ExecutionContext.SuppressFlow()`
+  ve **vlastním scope tenantu** (`IShellHost.GetScopeAsync` + `UsingAsync`). Background tasky OrchardCore běží
+  v tenantu postupně, dlouhý crawl by je jinak blokoval.
+- `SeoAuditRunner` průběžně ukládá stránky (každých 25 `SaveChangesAsync` a `Detach`), na konci zapíše souhrn
+  a stav; zastavení uživatelem = `Cancelled`, ukončení aplikace = `Interrupted`, výjimka = `Failed`.
+- `SeoAuditBackgroundTask` (každých 15 min) označí běhy ve stavu `Running`, které v procesu neběží (restart), jako
+  `Interrupted` a při `ScheduleDays > 0` spustí plánovaný audit, je-li poslední starší.
+
+**Administrace** – `AuditController` (`[Admin]`, feature `Audit`), menu **Nástroje → Analytika → Google Search
+Console → SEO audit** (`SeoAuditAdminMenu` používá `IStringLocalizer<AdminMenu>`, aby se položky sloučily):
+
+| Akce | Popis |
+| --- | --- |
+| `Index` | souhrn nastavení, živý průběh, seznam běhů (View) |
+| `Run(runId, tab, filter, q, p)` | výsledky běhu: skóre a počty nálezů; `tab=issues` souhrn pravidel podle oblastí (výchozí u vyhodnoceného běhu), `tab=pages` adresy s filtrem `SeoAuditPageFilter`, hledáním v URL a stránkováním po 50 (`p`, ne `page` – koliduje s Razor `@page`) |
+| `Issue(runId, rule, q, p)` | stránky s nálezem pravidla (přes `SeoAuditIssueIndex`), podrobnost a související adresa, hledání, stránkování |
+| `Detail(runId, url)` | detail adresy: nálezy s doporučením, odpověď a přesměrování, údaje stránky, hreflang, odkazy, JSON-LD |
+| `Analyze(runId)` | POST s antiforgery, Manage; znovu vyhodnotí uložené stránky (ne u běžícího auditu), synchronně v requestu |
+| `Export(runId, rule)` | CSV nálezů (jeden řádek na nález; s `rule` jen nálezy pravidla), View |
+| `Start` | POST s antiforgery, Manage; spustí ruční audit |
+| `Cancel` | POST s antiforgery, Manage; požádá o zastavení |
+| `Progress` | JSON `{ running, processed, queued, currentUrl, … }` pro `audit.js` |
+
+`audit.js` se každé 3 s ptá na `Progress`, text skládá z `data-template` a po skončení auditu stránku znovu načte.
+
+- **Srovnání s předchozím během:** `Run` načte `GetPreviousAnalyzedRunAsync` (poslední vyhodnocený běh s dřívějším
+  začátkem, bez ohledu na výchozí adresu) a ukáže změnu skóre a počtů, sloupec změny u pravidel (`nové` = předtím 0)
+  a pravidla vyřešená od minulého běhu. Srovnává se jen na úrovni počtů (`RuleCounts`), ne po stránkách.
+- **CSV** (`SeoAuditCsvExporter`): oddělovač středník, UTF-8 s BOM (Excel v české lokalizaci), CRLF. Hodnoty
+  začínající `=`, `+`, `-`, `@`, tabulátorem nebo CR dostanou apostrof (ochrana proti vložení vzorce). Stránky se
+  čtou po dávkách 200 (`SeoAuditQueryService.ForEachPageBatchAsync`), soubor se skládá v paměti.
+- **Odkaz do editoru** (`SeoAuditContentLocator`, scoped, cache na request): adresa musí patřit tomuto webu (host
+  požadavku nebo `ISite.BaseUrl`, s `www` i bez), odebere se prefix tenantu (`PathBase`), kořen se mapuje přes
+  `ISite.HomeRoute["contentItemId"]`, ostatní cesty přes `IAutorouteEntries.TryGetEntryByPathAsync` (z
+  `OrchardCore.ContentManagement.Abstractions`; služba je jen se zapnutým OrchardCore.Autoroute, proto se bere
+  volitelně z `RequestServices`). Tlačítko vede na `OrchardCore.Contents/Admin/Edit` v novém okně; oprávnění
+  k úpravě kontroluje editor.
+
 ### Názvy zemí a zařízení
 
 Search Console vrací zařízení jako `DESKTOP`/`MOBILE`/`TABLET` a země jako ISO 3166-1 alpha-3 malými písmeny (`cze`).
@@ -392,24 +568,27 @@ vypíše `<span data-gsc-region="CZ">Czechia</span>` a `region-names.js` text na
 | `PV.GoogleSearchConsoleModule.Dashboard` | `js/dashboard.js` | ChartJs |
 | `PV.GoogleSearchConsoleModule.Settings` | `js/settings.js` | – |
 | `PV.GoogleSearchConsoleModule.RegionNames` | `js/region-names.js` | – |
+| `PV.GoogleSearchConsoleModule.ContentPanel` | `js/content-panel.js` | – |
+| `PV.GoogleSearchConsoleModule.Audit` | `js/audit.js` | – |
 | `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
 
 Šablony je vkládají přes `<script asp-name="…" at="Foot">` a `<style asp-name="…">`. Názvy jsou konstanty
 v `ResourceManagementOptionsConfiguration`. Modul nemá inline skripty ani styly; konfigurace a texty pro JavaScript
-jdou přes `data-*` atributy a vkládají se přes `textContent`. Skripty nejsou v `bundleconfig.json`, nic se
+jdou přes `data-*` atributy a vkládají se přes `textContent`. Výjimkou je panel v editoru obsahu, který vkládá
+hotový HTML fragment ze serveru (kap. 7). Skripty nejsou v `bundleconfig.json`, nic se
 neminifikuje. Při přechodu na jinou verzi Chart.js vyměnit lokální soubor, URL CDN i SRI hash.
 
 ## 9. Oprávnění a menu
 
 | Oprávnění | Název v UI | Chrání |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení, test připojení, odkaz do nastavení ve widgetu |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget; implikuje ho Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu; implikuje ho Manage |
 
 Obě má stereotyp Administrator. `View` je implikované oprávněním `Manage` (`ImpliedBy`): kdo smí nastavení spravovat, smí vidět i data. Stránku Nastavení
 navíc hlídá OrchardCore vlastním oprávněním skupin nastavení, samotné `ManageGoogleSearchConsole` na ni nestačí.
 
-Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace** a **Nastavení → Integrace → Google Search Console**
+Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit** (poslední jen s feature Audit) a **Nastavení → Integrace → Google Search Console**
 (ikona z `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Známá omezení a rozhodnutí
@@ -426,8 +605,23 @@ Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příle
 - Srovnání páruje jen nejlepších 5 000 dotazů a stránek každého období (viz `IsTruncated`). Meziroční srovnání delších
   období narazí na 16měsíční historii Search Console.
 - Režim srovnání a čerstvá data se při přechodu mezi Srovnáním a ostatními záložkami nepřenáší.
+- Panel v editoru ukazuje data publikované adresy. Po změně adresy (Autoroute) vidí Google novou adresu až po
+  opětovném procházení, starou adresu panel nenajde. Stránky bez Autoroute (`/Contents/ContentItems/…`) panel nemá.
 - Kanibalizace vychází jen ze 50 000 kombinací dotaz × stránka s nejvíce kliknutími a nezná záměr stránek: dvě stránky
   na různé záměry (např. produkt a návod) se mohou objevit, i když jde o správný stav.
+- SEO audit: živý stav a zámek „běží jen jeden audit“ jsou v paměti procesu (`SeoAuditCoordinator`). Na více
+  serverech může každý server spustit vlastní audit a průběh vidí jen server, který audit spustil. Po restartu se
+  rozběhnutý audit nedokončí, background task ho do 15 minut označí jako `Interrupted`.
+- SEO audit nespouští JavaScript: obsah vykreslený až v prohlížeči nevidí. Prochází jen stejný host (s `www` i bez)
+  a jen odkazy `<a href>`; formuláře ani odkazy z JavaScriptu nesleduje.
+- Pravidla auditu jsou heuristiky: délky titulků a popisů se počítají ve znacích (Google řeže podle šířky v pixelech),
+  kontrola strukturovaných dat zná jen vybrané typy a vlastnosti a nekontroluje hodnoty. Hreflang a cíle odkazů
+  se posuzují jen v rámci prošlých adres (při dosaženém limitu stránek nejsou úplné).
+- Nové vyhodnocení (`Analyze`) běží synchronně v requestu; u velkých běhů (tisíce stránek) trvá řádově sekundy.
+- Odkaz do editoru najde jen položky s Autoroute a domovskou stránku; položky s vlastní trasou jiného modulu ne.
+  Hledá podle aktuálních tras, po změně adresy už starou adresu z běhu nenajde.
+- Panel editoru ukazuje nálezy jen z posledního vyhodnoceného běhu; položka, kterou audit neprošel (limit, mimo
+  odkazy a sitemapu), nálezy nemá.
 - Zprávy v logu jsou česky.
 
 ## 11. Lokalizace
@@ -445,7 +639,12 @@ například:
 - `PV.GoogleSearchConsoleModule.Views.Admin.Opportunities` – záložka Příležitosti,
 - `PV.GoogleSearchConsoleModule.Views.Admin.Comparison`, `…Views.Admin._ComparisonTable` – záložka Srovnání,
 - `PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice` – upozornění na filtry,
-- `…Views.Admin.Detail`, `…Views.Admin.Cannibalization`, `…Views.Admin._OverviewChart` – detail, kanibalizace, graf.
+- `…Views.Admin.Detail`, `…Views.Admin.Cannibalization`, `…Views.Admin._OverviewChart` – detail, kanibalizace, graf,
+- `…Views.GoogleSearchConsoleContentPanel`, `…Views.ContentPanel.Index`, `…Controllers.ContentPanelController` – panel v editoru obsahu,
+- `…Audit.SeoAuditSettingsDisplayDriver`, `…Controllers.AuditController`, `…Views.SeoAuditSettings.Edit`,
+  `…Views.Audit.Index`, `…Views.Audit.Run`, `…Views.Audit.Issue`, `…Views.Audit.Detail`, `…Audit.Services.SeoAuditRuleTexts`
+  (názvy a doporučení pravidel), `…Audit.Services.SeoAuditCsvExporter` (záhlaví CSV) – SEO audit; položka menu je
+  v kontextu `…AdminMenu`; nálezy v panelu editoru jsou v `…Views.ContentPanel.Index`.
 
 Stejný text použitý ve dvou typech nebo views potřebuje v `.po` dvě položky (jednu pro každý kontext).
 
@@ -470,4 +669,20 @@ Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou,
    u období staršího než 16 měsíců. **Detail**: proklik z dotazu nebo stránky v tabulkách, souhrn, graf, související
    tabulka s prokliky na opačný detail, změna filtru zůstane na detailu. **Kanibalizace**: dotazy s více stránkami,
    podíly zobrazení, u Discover informační hláška.
-7. Na Admin Dashboard přidat widget „Google Search Console“ pro každý druh dat a ověřit, že nemá vodorovný posuvník.
+7. Zapnout feature „Google Search Console – panel v editoru obsahu“ a otevřít publikovanou stránku s Autoroute:
+   u typu se SEO karta v záložce SEO, jinak panel dole; data se načtou až po zobrazení panelu, metriky se změnou proti
+   předchozímu období, dotazy, tipy, odkazy v novém okně. Nepublikovaná položka: hláška bez volání API. Domovská stránka:
+   adresa `/`.
+8. Na Admin Dashboard přidat widget „Google Search Console“ pro každý druh dat a ověřit, že nemá vodorovný posuvník.
+9. Zapnout feature „Google Search Console – SEO audit webu“. V nastavení (sekce SEO audit webu) zkontrolovat výchozí
+   adresu a limity, v **Nástroje → Analytika → Google Search Console → SEO audit** spustit audit: průběh se obnovuje,
+   po skončení je běh v seznamu. Ve výsledcích filtry podle stavu, hledání v adrese, stránkování, přesměrování
+   s řetězcem, stránky blokované v robots.txt a stránky jen ze sitemapy. Zastavení běžícího auditu: stav Zastaveno.
+   Restart aplikace během auditu: běh se do 15 minut označí jako Přerušeno.
+10. Po auditu výsledky: skóre a počty, záložka **Nálezy** (pravidla podle oblastí), proklik na stránky s nálezem
+    (podrobnost, související adresa, text titulku/popisu), **Detail** adresy. U staršího běhu tlačítko **Vyhodnotit
+    výsledky**. Kontrolní stránky: chybějící titulek, duplicitní popis, H1, obrázek bez `alt`, neplatný JSON-LD, odkaz
+    na 404, canonical jinam, `noindex` ve sitemapě.
+11. Druhý audit: změny skóre a počtů, sloupec Změna, „Vyřešeno od minulého běhu“. Export CSV (všechny nálezy
+    i jedno pravidlo) otevřít v Excelu: sloupce, diakritika. Tlačítko **Upravit** u stránky s Autoroute a u domovské
+    stránky otevře editor. Panel v editoru obsahu: sekce SEO audit s nálezy a skóre stránky.

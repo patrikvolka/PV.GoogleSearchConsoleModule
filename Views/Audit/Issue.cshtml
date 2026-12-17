@@ -1,0 +1,124 @@
+@model PV.GoogleSearchConsoleModule.Controllers.SeoAuditIssueViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Audit.Models
+@using PV.GoogleSearchConsoleModule.Audit.Services
+@using PV.GoogleSearchConsoleModule.Controllers
+@inject SeoAuditRuleTexts RuleTexts
+@inject SeoAuditContentLocator ContentLocator
+@*
+    Stránky běhu SEO auditu s nálezem jednoho pravidla (AuditController.Issue): doporučení, hledání v adrese,
+    podrobnost nálezu a související adresa, stránkování.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var run = Model.Run;
+    var rule = Model.Rule;
+    var ruleName = RuleTexts.GetName(rule.Id);
+    ViewData["Title"] = ruleName;
+
+    // U pravidel titulku, popisu a H1 se vypíše i samotný text, aby šel posoudit bez otevírání stránky.
+    string? TextOf(SeoAuditPage pageRow) => rule.Id switch
+    {
+        SeoAuditRules.TitleTooLong or SeoAuditRules.TitleTooShort or SeoAuditRules.TitleDuplicate => pageRow.Title,
+        SeoAuditRules.DescriptionTooLong or SeoAuditRules.DescriptionTooShort or SeoAuditRules.DescriptionDuplicate => pageRow.MetaDescription,
+        SeoAuditRules.H1Multiple => string.Join(" | ", pageRow.H1),
+        _ => null,
+    };
+
+    object PageRoute(int number) => new { area = Area, runId = run.RunId, rule = rule.Id, q = Model.Search, p = number };
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>
+        <span class="badge @SeoAuditRuleTexts.GetSeverityCss(rule.Severity) align-middle fs-6">@RuleTexts.GetSeverityName(rule.Severity)</span>
+        @ruleName
+    </h1>
+    <p class="text-body-secondary mb-1">@RuleTexts.GetCategoryName(rule.Category) · @run.StartedUtc.ToLocalTime().ToString("g") – @run.StartUrl</p>
+    <p class="lead">@RuleTexts.GetAdvice(rule.Id)</p>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <a href="@Url.Action("Run", "Audit", new { area = Area, runId = run.RunId, tab = SeoAuditRunViewModel.IssuesTab })">@T["Back to the findings"]</a>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Export", "Audit", new { area = Area, runId = run.RunId, rule = rule.Id })">@T["Export (CSV)"]</a>
+    </div>
+
+    <form method="get" asp-action="Issue" asp-controller="Audit" asp-route-area="@Area" class="row g-2 align-items-end mb-3">
+        <input type="hidden" name="runId" value="@run.RunId" />
+        <input type="hidden" name="rule" value="@rule.Id" />
+        <div class="col-auto">
+            <label for="gsc-audit-q" class="form-label">@T["Address contains"]</label>
+            <input id="gsc-audit-q" name="q" value="@Model.Search" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">@T["Apply"]</button>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model.Pages.Count == 0)
+            {
+                <p class="mb-0">@T["No addresses match the filter."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Address"]</th>
+                                <th>@T["Detail"]</th>
+                                <th>@RuleTexts.GetRelatedLabel(rule.Id)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pageRow in Model.Pages)
+                            {
+                                var issue = pageRow.Issues.FirstOrDefault(i => i.RuleId == rule.Id);
+                                var text = TextOf(pageRow);
+                                var contentItemId = await ContentLocator.FindContentItemIdAsync(pageRow.Url);
+                                <tr>
+                                    <td class="gsc-truncate" title="@pageRow.Url">
+                                        <a href="@Url.Action("Detail", "Audit", new { area = Area, runId = run.RunId, url = pageRow.Url })">@pageRow.Url</a>
+                                    </td>
+                                    <td class="text-break">
+                                        @(issue != null ? RuleTexts.DescribeDetail(issue) : string.Empty)
+                                        @if (!string.IsNullOrEmpty(text))
+                                        {
+                                            <div class="small text-body-secondary">„@text“</div>
+                                        }
+                                    </td>
+                                    <td class="gsc-truncate" title="@issue?.Related">
+                                        @if (!string.IsNullOrEmpty(issue?.Related))
+                                        {
+                                            <a href="@issue.Related" target="_blank" rel="noopener noreferrer">@issue.Related</a>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        @if (contentItemId != null)
+                                        {
+                                            <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Edit", "Admin", new { area = "OrchardCore.Contents", contentItemId })" target="_blank" rel="noopener">@T["Edit"]</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <span class="small text-body-secondary">@T["{0} addresses, page {1} of {2}", Model.Total, Model.PageNumber, Model.PageCount]</span>
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Issue", "Audit", PageRoute(Model.PageNumber - 1))">@T["Previous"]</a>
+                    }
+                    @if (Model.PageNumber < Model.PageCount)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Issue", "Audit", PageRoute(Model.PageNumber + 1))">@T["Next"]</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

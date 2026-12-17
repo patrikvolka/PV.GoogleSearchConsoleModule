@@ -1,0 +1,143 @@
+@model PV.GoogleSearchConsoleModule.Controllers.SeoAuditIndexViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Audit.Models
+@*
+    Přehled SEO auditu (AuditController.Index): stav, spuštění a zrušení, průběh běžícího auditu (audit.js se
+    dotazuje na AuditController.Progress a po skončení stránku obnoví) a poslední běhy.
+*@
+@{
+    ViewData["Title"] = T["SEO audit"].Value;
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var settingsUrl = Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId });
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+<script asp-name="@ResourceManagementOptionsConfiguration.AuditResourceName" at="Foot"></script>
+
+<div class="search-console-dashboard">
+    <h1>@T["SEO audit"]</h1>
+    <p class="text-body-secondary">
+        @T["The audit visits the pages of the website like a search engine robot: it respects robots.txt, reads the sitemap and follows links. It records the status, redirects and SEO data of every page."]
+    </p>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg">
+                    @if (Model.StartUri != null)
+                    {
+                        <div>@T["Start address:"] <a href="@Model.StartUri.AbsoluteUri" target="_blank" rel="noopener noreferrer">@Model.StartUri.AbsoluteUri</a></div>
+                        <div class="small text-body-secondary">
+                            @T["At most {0} pages, click depth {1}, delay {2} ms.", Model.Settings.MaxPages, Model.Settings.MaxDepth, Model.Settings.DelayMs]
+                            @(Model.Settings.UseSitemap ? T["Including the sitemap."] : T["Without the sitemap."])
+                            @(Model.Settings.ScheduleDays > 0 ? T["Runs automatically every {0} days.", Model.Settings.ScheduleDays] : T["Runs manually only."])
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-danger">@T["The start address is not set. Fill it in the settings, or set the base URL of the website."]</div>
+                    }
+                </div>
+                @if (Model.CanManage)
+                {
+                    <div class="col-lg-auto d-flex flex-wrap gap-2">
+                        @if (Model.Live == null)
+                        {
+                            <form method="post" asp-action="Start" asp-controller="Audit" asp-route-area="@Area">
+                                <button type="submit" class="btn btn-primary" disabled="@(Model.StartUri == null)">@T["Run audit now"]</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-action="Cancel" asp-controller="Audit" asp-route-area="@Area">
+                                <button type="submit" class="btn btn-outline-danger" disabled="@Model.Live.CancelRequested">@T["Cancel audit"]</button>
+                            </form>
+                        }
+                        <a href="@settingsUrl" class="btn btn-outline-secondary">@T["Settings"]</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Live != null)
+    {
+        <div class="alert alert-info" data-gsc-audit-progress
+             data-url="@Url.Action("Progress", "Audit", new { area = Area })"
+             data-template="@T["Processed: {0}, in queue: {1}", "{processed}", "{queued}"]">
+            <div class="d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                <strong>@(Model.Live.CancelRequested ? T["The audit is stopping…"] : T["The audit is running…"])</strong>
+                <span data-gsc-audit-counts>@T["Processed: {0}, in queue: {1}", Model.Live.Processed, Model.Live.Queued]</span>
+            </div>
+            <div class="small text-break mt-1" data-gsc-audit-current>@Model.Live.CurrentUrl</div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <h3 class="h6 card-title">@T["Audit runs"]</h3>
+            @if (Model.Runs.Count == 0)
+            {
+                <p class="mb-0">@T["No audit has run yet."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Started"]</th>
+                                <th>@T["Status"]</th>
+                                <th class="text-end">@T["Pages"]</th>
+                                <th class="text-end">@T["Errors"]</th>
+                                <th class="text-end">@T["Blocked"]</th>
+                                <th class="text-end">@T["Score"]</th>
+                                <th>@T["Started by"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var run in Model.Runs)
+                            {
+                                var (statusText, statusCss) = run.Status switch
+                                {
+                                    SeoAuditRunStatus.Running => (T["Running"].Value, "text-bg-info"),
+                                    SeoAuditRunStatus.Completed => (T["Completed"].Value, "text-bg-success"),
+                                    SeoAuditRunStatus.Cancelled => (T["Cancelled"].Value, "text-bg-secondary"),
+                                    SeoAuditRunStatus.Interrupted => (T["Interrupted"].Value, "text-bg-warning"),
+                                    _ => (T["Failed"].Value, "text-bg-danger"),
+                                };
+                                <tr>
+                                    <td>@run.StartedUtc.ToLocalTime().ToString("g")</td>
+                                    <td>
+                                        <span class="badge @statusCss">@statusText</span>
+                                        @if (run.LimitReached)
+                                        {
+                                            <span class="badge text-bg-light" title="@T["The page limit was reached before all found addresses were visited."]">@T["limit"]</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(run.Error))
+                                        {
+                                            <div class="small text-danger">@(run.Error == "Start URL is not set" ? T["The start address is not set."].Value : run.Error)</div>
+                                        }
+                                    </td>
+                                    <td class="text-end">@run.PagesCrawled.ToString("N0")</td>
+                                    <td class="text-end">@run.PagesWithErrors.ToString("N0")</td>
+                                    <td class="text-end">@run.PagesBlocked.ToString("N0")</td>
+                                    <td class="text-end">@(run.Score?.ToString() ?? "—")</td>
+                                    <td>@(run.Trigger == SeoAuditTrigger.Scheduled ? T["Schedule"].Value : run.StartedBy)</td>
+                                    <td class="text-end">
+                                        @if (run.PagesCrawled > 0)
+                                        {
+                                            <a href="@Url.Action("Run", "Audit", new { area = Area, runId = run.RunId })">@T["Results"]</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

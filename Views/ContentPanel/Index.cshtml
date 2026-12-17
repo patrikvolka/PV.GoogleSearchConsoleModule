@@ -1,0 +1,187 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleContentPanelData
+@using Microsoft.AspNetCore.Routing
+@using PV.GoogleSearchConsoleModule.Models
+@*
+    Obsah panelu Google Search Console v editoru obsahu (HTML fragment pro content-panel.js). Souhrn publikované adresy
+    položky za období z nastavení proti předchozímu období, tipy, nejčastější dotazy a odkazy do přehledu. Odkazy
+    se otevírají v novém okně, aby se neztratily neuložené změny v editoru.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+
+    // Změna proti předchozímu období: text a barva (zelená = zlepšení). Bez dat předchozího období nic.
+    (string Text, string Css)? Change(double current, double previous, bool lowerIsBetter, string format, bool percent, string suffix = "")
+    {
+        if (previous <= 0 || (lowerIsBetter && current <= 0))
+        {
+            return null;
+        }
+
+        var delta = percent ? (current - previous) / previous : current - previous;
+        if (Math.Abs(delta) < (percent ? 0.005 : 0.05))
+        {
+            return ("±0", "text-body-secondary");
+        }
+
+        var better = lowerIsBetter ? delta < 0 : delta > 0;
+        var text = (delta > 0 ? "+" : "−") + Math.Abs(delta).ToString(format) + suffix;
+        return (text, better ? "text-success" : "text-danger");
+    }
+}
+
+@switch (Model.State)
+{
+    case SearchConsoleContentPanelState.NotConfigured:
+        <p class="mb-0 text-body-secondary">@T["Google Search Console is not configured."]</p>
+        break;
+
+    case SearchConsoleContentPanelState.NotPublished:
+        <p class="mb-0 text-body-secondary">@T["The item is not published yet. Data will appear once Google finds the page in search results."]</p>
+        break;
+
+    case SearchConsoleContentPanelState.NoAddress:
+        <p class="mb-0 text-body-secondary">@T["The public address of the item cannot be matched with the Search Console property in the settings."]</p>
+        break;
+
+    case SearchConsoleContentPanelState.Error:
+        <div class="alert alert-danger mb-0">@Model.Error</div>
+        break;
+
+    default:
+        var summary = Model.Summary!;
+        var current = summary.Current;
+        var previous = summary.Previous;
+        var dashboardUrl = Url.Action("Index", "Admin", new { area = Area });
+
+        <p class="small text-body-secondary mb-2">
+            <a href="@Model.PageUrl" target="_blank" rel="noopener noreferrer" class="text-break">@Model.PageUrl</a><br />
+            @T["Last {0} days ({1} – {2}) compared with the previous period.", summary.Days, summary.StartDate.ToString("d"), summary.EndDate.ToString("d")]
+        </p>
+
+        if (current.Impressions == 0)
+        {
+            <p class="mb-2">@T["Google has no data for this page in the selected period. A new page usually appears in search results within days to weeks."]</p>
+        }
+        else
+        {
+            var metrics = new[]
+            {
+                (Name: T["Clicks"].Value, Value: current.Clicks.ToString("N0"), Change: Change(current.Clicks, previous.Clicks, false, "P0", true)),
+                (Name: T["Impressions"].Value, Value: current.Impressions.ToString("N0"), Change: Change(current.Impressions, previous.Impressions, false, "P0", true)),
+                (Name: T["CTR"].Value, Value: current.Ctr.ToString("P1"), Change: Change(current.Ctr * 100, previous.Impressions > 0 ? previous.Ctr * 100 : 0, false, "F1", false, " " + T["pp"].Value)),
+                (Name: T["Position"].Value, Value: current.Position.ToString("F1"), Change: Change(current.Position, previous.Position, true, "F1", false)),
+            };
+
+            <div class="row g-2 mb-2">
+                @foreach (var metric in metrics)
+                {
+                    <div class="col-6 col-xl-3">
+                        <div class="gsc-panel-metric">
+                            <div class="small text-body-secondary">@metric.Name</div>
+                            <div class="gsc-panel-metric-value">@metric.Value</div>
+                            @if (metric.Change is { } change)
+                            {
+                                <div class="small @change.Css">@change.Text</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (summary.IsStrikingDistance)
+            {
+                <div class="alert alert-info small py-2 mb-2">@T["The page is within reach of the first page of results (average position {0}). Expanding the content for its main queries can move it up.", current.Position.ToString("F1")]</div>
+            }
+            @if (summary.IsLowCtr)
+            {
+                <div class="alert alert-warning small py-2 mb-2">@T["The CTR is low for the position (usually about {0}). Try a more attractive title and meta description.", summary.ExpectedCtr.ToString("P0")]</div>
+            }
+
+            @if (summary.TopQueries.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-2 gsc-panel-table">
+                        <thead>
+                            <tr>
+                                <th>@T["Top queries"]</th>
+                                <th class="text-end">@T["Clicks"]</th>
+                                <th class="text-end">@T["Impressions"]</th>
+                                <th class="text-end">@T["Position"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in summary.TopQueries)
+                            {
+                                var query = row.Keys[0];
+                                <tr>
+                                    <td class="gsc-truncate" title="@query">
+                                        <a href="@Url.Action("Detail", "Admin", new RouteValueDictionary { ["area"] = Area, ["query"] = query })" target="_blank" rel="noopener">@query</a>
+                                    </td>
+                                    <td class="text-end">@row.Clicks.ToString("N0")</td>
+                                    <td class="text-end">@row.Impressions.ToString("N0")</td>
+                                    <td class="text-end">@row.Position.ToString("F1")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            @if (summary.Pages.Count > 1)
+            {
+                <details class="small text-body-secondary mb-2">
+                    <summary>@T["The data includes {0} variants of the address.", summary.Pages.Count]</summary>
+                    <ul class="mb-0">
+                        @foreach (var variant in summary.Pages)
+                        {
+                            <li class="text-break">@variant.Keys[0] (@T["{0} impressions", variant.Impressions.ToString("N0")])</li>
+                        }
+                    </ul>
+                </details>
+            }
+        }
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (summary.MainPage is { } mainPage)
+            {
+                <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Detail", "Admin", new RouteValueDictionary { ["area"] = Area, ["page"] = mainPage })" target="_blank" rel="noopener">@T["Page detail"]</a>
+            }
+            <a class="btn btn-sm btn-outline-secondary" href="@dashboardUrl" target="_blank" rel="noopener">@T["Google Search Console dashboard"]</a>
+        </div>
+        break;
+}
+
+@if (Model.Audit is { } audit)
+{
+    @* Nálezy posledního vyhodnoceného SEO auditu (feature SEO audit); odkaz na detail adresy v novém okně. *@
+    <hr class="my-3" />
+    <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+        <strong>@T["SEO audit"]</strong>
+        <span class="small text-body-secondary">@audit.StartedUtc.ToLocalTime().ToString("g")</span>
+        @if (audit.Score is { } auditScore)
+        {
+            <span class="badge text-bg-light">@T["Score {0}/100", auditScore]</span>
+        }
+    </div>
+    @if (audit.Issues.Count == 0)
+    {
+        <p class="small mb-2">@T["The audit found no problems on this page."]</p>
+    }
+    else
+    {
+        <ul class="list-unstyled small mb-2">
+            @foreach (var issue in audit.Issues)
+            {
+                <li class="mb-1">
+                    <span class="badge @issue.SeverityCss">@issue.Severity</span>
+                    @issue.Name
+                    @if (!string.IsNullOrEmpty(issue.Detail))
+                    {
+                        <span class="text-body-secondary text-break">– @issue.Detail</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Detail", "Audit", new RouteValueDictionary { ["area"] = "PV.GoogleSearchConsoleModule", ["runId"] = audit.RunId, ["url"] = audit.PageUrl })" target="_blank" rel="noopener">@T["Audit detail"]</a>
+}

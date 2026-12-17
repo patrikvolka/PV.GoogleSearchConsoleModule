@@ -7,8 +7,10 @@ clicks, impressions, CTR and average position in Google Search, plus top queries
 web as well as image, video, news and Discover search, optionally only for brand or non-brand queries and including
 fresh data. On top of the data it runs SEO analyses (striking-distance opportunities, low CTR for the position,
 comparison with the previous period and year over year, cannibalization) and shows the detail of a single page or
-query. It reads the data through the Search Analytics API (`Google.Apis.SearchConsole.v1`, REST) using a service account. It
+query, optionally also in a panel of the content editor. It reads the data through the Search Analytics API (`Google.Apis.SearchConsole.v1`, REST) using a service account. It
 offers an admin dashboard, optional Admin Dashboard widgets and settings on the standard Orchard Core Settings page.
+The optional SEO audit feature crawls the website with its own crawler, stores the status and SEO data of the pages
+and evaluates them against rules (findings and a score).
 
 The module only reads data. It never changes anything in Search Console and never submits pages to Google.
 
@@ -31,7 +33,8 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 
 3. Build and run the application.
 4. In the admin, enable the feature "Google Search Console Dashboard" in **Configuration → Features**, and optionally
-   "Google Search Console – widgety dashboardu" (dashboard widgets).
+   "Google Search Console – widgety dashboardu" (dashboard widgets), "Google Search Console – panel v editoru obsahu"
+   (content editor panel) and "Google Search Console – SEO audit webu" (website SEO audit).
 5. Optional: for the Czech admin UI, copy `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` to the
    `Localization/cs/` folder of your host application.
 6. The Google-side setup and the admin settings are described in [GUIDE.md](GUIDE.md).
@@ -44,8 +47,12 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 | Dependencies | `OrchardCore.Admin`, `OrchardCore.Settings`, `OrchardCore.Resources` |
 | Feature `PV.GoogleSearchConsoleModule.DashboardWidgets` | "Google Search Console – widgety dashboardu". Admin Dashboard widget. |
 | Dependencies | `PV.GoogleSearchConsoleModule`, `OrchardCore.AdminDashboard`, `OrchardCore.Contents` |
+| Feature `PV.GoogleSearchConsoleModule.ContentPanel` | "Google Search Console – panel v editoru obsahu". Panel with page data in the editor of items with Autoroute. |
+| Dependencies | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents` |
+| Feature `PV.GoogleSearchConsoleModule.Audit` | "Google Search Console – SEO audit webu". Crawls the website, records the status and SEO data of the pages, evaluates rules and a score. |
+| Dependencies | `PV.GoogleSearchConsoleModule` |
 | License | MIT, no license key |
-| NuGet | `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
+| NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
 
 The module version matches the Orchard Core version it targets (`<Version>` in the csproj, `Version` in
 `Manifest.cs`, `ModuleVersion` of the resources).
@@ -55,13 +62,14 @@ Core does not create a feature from `[assembly: Module]`. Types without a `[Feat
 menu, settings driver) belong to the feature whose Id equals the module Id. Without the explicit declaration the
 services would not be registered and the widget driver would fail on a missing `IGoogleSearchConsoleService`.
 
-The widgets are a separate feature so that the main module does not force OrchardCore.AdminDashboard to be enabled.
+The widgets and the content editor panel are separate features so that the main module does not force
+OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone enables only what they want.
 
 ## 2. Project structure
 
 | Path | Contents |
 | --- | --- |
-| `Manifest.cs` | module, main feature and widget feature |
+| `Manifest.cs` | module, main feature and the widget, content editor panel and SEO audit features |
 | `Startup.cs` | registration of the main feature services, site display driver, resources, menu and permissions |
 | `Permissions.cs` | `ManageGoogleSearchConsole`, `ViewGoogleSearchConsole` (section 9) |
 | `AdminMenu.cs` | menu items Tools → Analytics and Settings → Integrations |
@@ -105,6 +113,19 @@ The widgets are a separate feature so that the main module does not force Orchar
 | `Views/Admin/Comparison.cshtml` | Comparison tab |
 | `Views/Admin/Cannibalization.cshtml` | Cannibalization tab |
 | `Views/Admin/Detail.cshtml` | page or query detail |
+| `ContentPanel/` | content editor panel feature: startup and constants, `GoogleSearchConsoleContentDisplayDriver`, `ContentPageAddressResolver` |
+| `Controllers/ContentPanelController.cs` | HTML fragment of the panel (ContentPanel feature) |
+| `Models/SearchConsolePageSummaryData.cs`, `SearchConsoleContentPanelData.cs` | page summary and panel state |
+| `Services/SearchConsolePageAddress.cs` | public address of a page and the regular expression of its variants (pure function) |
+| `Views/GoogleSearchConsoleContentPanel.cshtml` | placeholder panel in the editor |
+| `Views/ContentPanel/Index.cshtml` | panel content |
+| `Audit/` | SEO audit feature: `AuditStartup` (+ `AuditConstants`), `SeoAuditMigrations`, `SeoAuditBackgroundTask`, `SeoAuditSettingsDisplayDriver`, `SeoAuditAdminMenu` |
+| `Audit/Models/` | `SeoAuditSettings` (+ view model), `SeoAuditRun`, `SeoAuditPage`, `SeoAuditIssue` (+ `SeoAuditSeverity`, `SeoAuditCategory`) |
+| `Audit/Indexes/SeoAuditIndexes.cs` | `SeoAuditRunIndex`, `SeoAuditPageIndex`, `SeoAuditIssueIndex` and their providers |
+| `Audit/Services/` | crawler (`SeoAuditCrawler`, `RobotsTxtRules`, `SitemapParser`, `SeoAuditHtmlParser`, `SeoAuditUrl`), run (`SeoAuditCoordinator`, `SeoAuditLauncher`, `SeoAuditRunner`), evaluation (`SeoAuditRules`, `SeoAuditAnalyzer`, `SeoAuditStructuredData`, `SeoAuditAnalysisService`, `SeoAuditRuleTexts`), queries (`SeoAuditQueryService`), export (`SeoAuditCsvExporter`), content item by address (`SeoAuditContentLocator`) |
+| `Controllers/AuditController.cs` | SEO audit pages, start, stop, progress, findings, address detail, re-evaluation |
+| `Views/SeoAuditSettings.Edit.cshtml` | SEO audit section on the settings page |
+| `Views/Audit/Index.cshtml`, `Run.cshtml`, `Issue.cshtml`, `Detail.cshtml` | list of runs, run results (findings and addresses), pages with a rule finding, address detail |
 | `Views/Admin/_OverviewChart.cshtml` | trend chart (dashboard and detail) |
 | `Views/Admin/_Toolbar.cshtml` | tabs and filter (period, search type, brand, fresh data, comparison mode) |
 | `Views/Admin/_FilterNotice.cshtml` | notices about the brand filter and fresh data |
@@ -112,7 +133,7 @@ The widgets are a separate feature so that the main module does not force Orchar
 | `Views/GoogleSearchConsoleSettings.Edit.cshtml` | settings editor |
 | `Views/GoogleSearchConsoleWidget.cshtml`, `GoogleSearchConsoleWidgetPart.Edit.cshtml` | widget and its editor |
 | `Views/NavigationItemText-googleSearchConsoleSettings.Id.cshtml` | icon of the settings menu item |
-| `wwwroot/js/` | `dashboard.js` (chart), `settings.js` (connection test), `region-names.js` (country names) |
+| `wwwroot/js/` | `dashboard.js` (chart), `settings.js` (connection test), `region-names.js` (country names), `content-panel.js` (loading the editor panel), `audit.js` (audit progress) |
 | `wwwroot/css/search-console.css` | styles of the dashboard, editor and widget |
 | `wwwroot/lib/chart.js/chart.umd.min.js` | local copy of Chart.js 4.4.7 (MIT license) |
 | `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` | Czech translation (section 11) |
@@ -290,6 +311,12 @@ filters and concurrently loads the daily rows (totals, chart, `FirstIncompleteDa
 - results are sorted by `SplitImpressions` (impressions outside the strongest page), 50 queries are returned; pages
   below the threshold are only counted (`OtherPages`).
 
+`GetPageSummaryAsync(options, pageRegex)` adds a `page` filter with `includingRegex` and concurrently loads the daily
+rows of the current and the previous period (`PreviousPeriod`, totals via `SearchConsoleTotals.From`), up to 20
+address variants (sorted by impressions, the first is `MainPage`) and, for types with queries, the 10 top queries.
+It also sets `IsStrikingDistance` and `IsLowCtr` using the same thresholds as `SearchConsoleOpportunityAnalyzer`,
+but for the whole page (all variants together).
+
 ## 5. Cache
 
 `GoogleSearchConsoleCache` (tenant singleton over `IMemoryCache`):
@@ -387,6 +414,167 @@ without a prefix. The result is shown as a toast with the same markup TheAdmin u
 - Roles without `ManageAdminDashboard` also need permission to view content of the "Google Search Console" type (the
   type is `Securable`).
 
+### Content editor panel (`ContentPanel` feature)
+
+- `GoogleSearchConsoleContentDisplayDriver` (`ContentDisplayDriver`, registered as `IContentDisplayDriver`) adds the
+  placeholder shape `GoogleSearchConsoleContentPanel` to the editor. Only for the main item (empty
+  `HtmlFieldPrefix`), with an Id (not while creating), with `ViewGoogleSearchConsole`, for types with `AutoroutePart`
+  and only when the module is configured.
+- Placement: a type with `SeoMetaPart` → the "Google Search Console" card in the SEO tab
+  (`Parts#SEO;50%Google Search Console;90`), otherwise `Parts:after` with its own frame (`InCard`).
+- `content-panel.js` loads the content only when the panel becomes visible (`IntersectionObserver`, e.g. after
+  switching to the SEO tab) from `ContentPanelController.Index(contentItemId)` (admin route
+  `/Admin/PV.GoogleSearchConsoleModule/ContentPanel/Index`). The response is an HTML fragment the script inserts via
+  `innerHTML`; Razor has encoded the texts in it. Opening the editor therefore neither waits for Google nor uses quota.
+- The controller checks `ViewGoogleSearchConsole` and the configuration, loads the **published** version (Google knows
+  only that one; without it the state is `NotPublished` without an API call) and turns it into an address
+  (`ContentPageAddressResolver`):
+  - the path from `ContentItemMetadata.DisplayRouteValues` via `Url.RouteUrl` (Autoroute turns it into its path,
+    including the tenant prefix); an item whose display route is `ISite.HomeRoute` has the path `{PathBase}/`,
+  - the host: for a URL-prefix property from the property, for a domain property from the site base URL
+    (`ISite.BaseUrl`), otherwise from the request; when the host does not belong to the domain (e.g. `localhost`),
+    pages of the domain and all its subdomains are matched,
+  - `SearchConsolePageAddress.BuildPageRegex` builds an RE2 expression for all address variants: `http`/`https`,
+    with and without `www`, with and without a trailing slash, with a query or a fragment. Metacharacters are escaped
+    by a custom function, because `Regex.Escape` also escapes spaces, which RE2 rejects.
+- Data: `GetPageSummaryAsync` with default options (period from the settings, web, final data, no brand filter).
+- With the SEO audit feature enabled, the panel adds the findings of the address from the latest evaluated run
+  (`SearchConsoleContentPanelAudit`): it takes the audit services optionally from `RequestServices` (without the
+  feature they are not registered) and looks the page up as the address path on the host of the audit start address,
+  then as the address itself. An error while reading the findings is only logged; the Search Console data is still
+  shown.
+- Links from the panel (page detail, query detail, dashboard) open in a new window so that unsaved changes in the
+  editor are not lost.
+
+### SEO audit (`Audit` feature)
+
+A custom crawler that walks through the website like a search engine crawler, stores the status and SEO data of
+every page and evaluates rules over them (findings with a severity and a score). It does not depend on the Search
+Console API (it works even without a configured module).
+
+**Settings** (`SeoAuditSettings` in site settings, editor `SeoAuditSettingsDisplayDriver` in the same
+`googlesearchconsole` group as the connection, shape `SeoAuditSettings_Edit` in `Content:10`, Manage permission):
+
+| Property | Default | Range / meaning |
+| --- | --- | --- |
+| `StartUrl` | `null` | absolute `http(s)` URL; empty = `ISite.BaseUrl` (`SeoAuditRunner.ResolveStartUri`) |
+| `UseSitemap`, `SitemapUrl` | `true`, `null` | sitemap from the settings, otherwise from robots.txt, otherwise `/sitemap.xml` |
+| `FollowLinks` | `true` | follow links from the HTML |
+| `MaxPages` | 500 | 10–5,000 |
+| `MaxDepth` | 10 | 0–50 (click depth from the start page) |
+| `DelayMs` | 500 | 100–10,000; max(DelayMs, Crawl-delay from robots.txt capped at 10 s) is used |
+| `ScheduleDays` | 0 | 0 = manually only, otherwise 1–30 days |
+| `KeepRuns` | 5 | 1–20 kept runs |
+
+**Data** (YesSql documents, migration `SeoAuditMigrations`):
+
+- `SeoAuditRun` – one run: `RunId`, `Status` (`Running`, `Completed`, `Cancelled`, `Failed`, `Interrupted`),
+  `Trigger` (`Manual`, `Scheduled`), who and when, start URL, robots.txt status, number of sitemap addresses, summary
+  counts, `LimitReached`, `Error` and the evaluation summary (`AnalyzedUtc`, `Score`, `Errors`, `Warnings`, `Notices`,
+  `RuleCounts` = number of pages per rule). Index `SeoAuditRunIndex` (`RunId`, `Status`, `StartedUtc`).
+  The `Id` property (document Id) is required: YesSql does not track objects after `SaveChangesAsync`, and a run
+  without an Id would be inserted as a new document on the next `SaveAsync`. Copies left by a version without the Id
+  are deleted by `MarkInterruptedRunsAsync` (the newest one is kept).
+- `SeoAuditPage` – one address of a run: source (`Start`, `Link`, `Sitemap`, `Redirect`), depth (-1 = only from the
+  sitemap), `FoundOn`, `InSitemap`, `BlockedByRobots`, status, redirect chain (`SeoAuditRedirect`), final URL and
+  status, content type, response time, size, and for HTML: title, meta description, meta robots, `X-Robots-Tag`,
+  canonical, language, H1, heading levels, images (without `alt`), word count, hreflang, JSON-LD blocks, internal and
+  external links, insecure resources on an HTTPS page. Index `SeoAuditPageIndex` (`RunId`, `Url` ≤ 2,048,
+  `StatusCode`, `Depth`, `BlockedByRobots`, `IsHtml`) with the index `IDX_SeoAuditPage_RunId`. The evaluation adds
+  `Inlinks` (number of crawled pages linking to the address), `Issues` (`SeoAuditIssue`: `RuleId`, non-localized
+  `Detail`, `Related` address; at most one finding per rule) and `Score`. `Id` is the document Id (filled by YesSql).
+- `SeoAuditIssueIndex` (`RunId`, `RuleId`, index `IDX_SeoAuditIssue_RunId`) maps every finding of a page to a row
+  (a MapIndex with several rows per document); it serves the list of pages with a rule finding. It is added by
+  migration 2 (`UpdateFrom1Async`).
+- Old runs (above `KeepRuns`) are deleted by `SeoAuditRunner.DeleteOldRunsAsync` together with their pages (in batches
+  of 500).
+
+**Crawler** (`Audit/Services/`):
+
+- `SeoAuditCrawler` – BFS from the start address, then the sitemap phase (addresses the crawl did not find). Only the
+  same site (`SeoAuditUrl.IsSameSite`: the same host regardless of `www` and scheme, the same port), without
+  fragments, without files by extension (`IsAsset`). User-Agent `PVSeoAudit/3.0.1 (Orchard Core SEO audit)`, robots.txt
+  group `PVSeoAudit`.
+- Redirects are followed manually (`AllowAutoRedirect = false`, at most 10); a target on the same site is queued with
+  the `Redirect` source. HTML is read up to 5 MB, encoding from the header. Errors are stored as the texts `Timeout`,
+  `Too many redirects`, `Invalid redirect location` (the view translates them).
+- `RobotsTxtRules` – RFC 9309: group by User-Agent (otherwise `*`), the longest match wins, `Allow` wins a tie,
+  wildcards `*` and `$`, `Crawl-delay`, `Sitemap`. An unsuccessful response or a network error = everything allowed
+  (RFC 9309 recommends disallowing on 5xx; the audit is a diagnostic tool, so it crawls on and reports the state in
+  the results).
+- `SitemapParser` – `urlset` and `sitemapindex` (at most 20 files, `MaxPages × 2` addresses), `DtdProcessing.Prohibit`.
+- `SeoAuditHtmlParser` – AngleSharp 1.10.0 (the same version as HtmlSanitizer in Orchard Core); limits: 500 internal
+  and 200 external links, 10 JSON-LD blocks of 50,000 characters, 200 headings, texts of 1,000 characters.
+- HttpClient `PV.GoogleSearchConsoleModule.Audit` (timeout 30 s, decompression, `PooledConnectionLifetime` 5 min).
+
+**Rule evaluation** (`SeoAuditAnalysisService` + the pure `SeoAuditAnalyzer`):
+
+- Started by `SeoAuditRunner` after a completed or cancelled run, and by the `Analyze` action (re-evaluating stored
+  pages, e.g. of older runs or after a rule update). A failed evaluation does not change the run; it is only logged.
+- Two passes of 200 pages so that whole pages are not held in memory: `Collect` records data across pages (address
+  status, link counts, titles and descriptions of indexable pages, hreflang) and the document Ids; `Analyze` then loads
+  the pages by Id, writes the findings and the score and saves the pages.
+- The rule catalog is `SeoAuditRules` (Id, area `SeoAuditCategory`, severity `SeoAuditSeverity`, thresholds). The Ids
+  are stored in the results, do not change them; the severity and the area can change without touching the data.
+  Names, recommendations and readable details come from `SeoAuditRuleTexts` (localization).
+- Areas and rules: **technical** (4xx, 5xx, not loaded, broken / chained / temporary redirect, links to broken and
+  redirected addresses, canonical broken or elsewhere, noindex, sitemap vs. noindex / canonical / status / robots.txt,
+  mixed content, response over 2 s, hreflang without a self-reference, without a return link and to a broken
+  address), **title and description** (missing, length 30–60 and 70–160 characters, duplicates), **structure** (H1
+  missing / multiple, skipped heading level, images without `alt`, fewer than 200 words, missing `lang`),
+  **structured data** (invalid JSON; required and recommended properties of common Google types per
+  `SeoAuditStructuredData`, including `@graph` and nested objects; blocks truncated by the parser are skipped),
+  **links** (orphan = a page only from the sitemap without a link from crawled pages, depth over 3, a page without
+  internal links).
+- Content rules (title, description, structure, orphans, depth) are evaluated only for indexable pages (HTML 200
+  without `noindex` and with a self-referencing canonical). Link, canonical and hreflang targets are judged only
+  among crawled addresses.
+- Page score = 100 − 25 per error − 8 per warning − 2 per notice (at least 0); pages blocked in robots.txt are not
+  scored. The site score is the average score of the scored pages.
+
+**Background run:**
+
+- `SeoAuditCoordinator` (tenant singleton) makes sure only one audit runs and holds the live state (processed,
+  queued, current URL, cancellation request) for the `Progress` endpoint.
+- `SeoAuditLauncher.TryStart` starts `SeoAuditRunner.RunAsync` in `Task.Run` under `ExecutionContext.SuppressFlow()`
+  in its **own tenant scope** (`IShellHost.GetScopeAsync` + `UsingAsync`). Orchard Core background tasks run
+  sequentially within a tenant; a long crawl would block them otherwise.
+- `SeoAuditRunner` saves pages continuously (`SaveChangesAsync` and `Detach` every 25), writes the summary and the
+  status at the end; cancelled by the user = `Cancelled`, application shutdown = `Interrupted`, exception = `Failed`.
+- `SeoAuditBackgroundTask` (every 15 min) marks runs in the `Running` state that are not running in the process
+  (restart) as `Interrupted` and, with `ScheduleDays > 0`, starts a scheduled audit when the last one is older.
+
+**Administration** – `AuditController` (`[Admin]`, `Audit` feature), menu **Tools → Analytics → Google Search
+Console → SEO audit** (`SeoAuditAdminMenu` uses `IStringLocalizer<AdminMenu>` so that the items merge):
+
+| Action | Description |
+| --- | --- |
+| `Index` | settings summary, live progress, list of runs (View) |
+| `Run(runId, tab, filter, q, p)` | run results: score and finding counts; `tab=issues` rule summary by area (default for an evaluated run), `tab=pages` addresses with the `SeoAuditPageFilter` filter, URL search and paging by 50 (`p`, not `page` – it collides with Razor `@page`) |
+| `Issue(runId, rule, q, p)` | pages with a rule finding (via `SeoAuditIssueIndex`), detail and related address, search, paging |
+| `Detail(runId, url)` | address detail: findings with recommendations, response and redirects, page data, hreflang, links, JSON-LD |
+| `Analyze(runId)` | POST with antiforgery, Manage; re-evaluates the stored pages (not for a running audit), synchronously in the request |
+| `Export(runId, rule)` | CSV of findings (one row per finding; with `rule` only the findings of that rule), View |
+| `Start` | POST with antiforgery, Manage; starts a manual audit |
+| `Cancel` | POST with antiforgery, Manage; requests a stop |
+| `Progress` | JSON `{ running, processed, queued, currentUrl, … }` for `audit.js` |
+
+`audit.js` polls `Progress` every 3 s, builds the text from `data-template` and reloads the page when the audit ends.
+
+- **Comparison with the previous run:** `Run` loads `GetPreviousAnalyzedRunAsync` (the latest evaluated run with an
+  earlier start, regardless of the start address) and shows the change of the score and counts, a change column for
+  the rules (`new` = previously 0) and the rules resolved since the previous run. Only counts are compared
+  (`RuleCounts`), not individual pages.
+- **CSV** (`SeoAuditCsvExporter`): semicolon separator, UTF-8 with BOM (Excel with a Czech locale), CRLF. Values
+  starting with `=`, `+`, `-`, `@`, a tab or CR get an apostrophe (protection against formula injection). Pages are
+  read in batches of 200 (`SeoAuditQueryService.ForEachPageBatchAsync`), the file is built in memory.
+- **Link to the editor** (`SeoAuditContentLocator`, scoped, per-request cache): the address must belong to this site
+  (the request host or `ISite.BaseUrl`, with or without `www`), the tenant prefix (`PathBase`) is removed, the root
+  maps via `ISite.HomeRoute["contentItemId"]`, other paths via `IAutorouteEntries.TryGetEntryByPathAsync` (from
+  `OrchardCore.ContentManagement.Abstractions`; the service exists only with OrchardCore.Autoroute enabled, so it is
+  taken optionally from `RequestServices`). The button leads to `OrchardCore.Contents/Admin/Edit` in a new window; the
+  editor checks the edit permission.
+
 ### Country and device names
 
 Search Console returns devices as `DESKTOP`/`MOBILE`/`TABLET` and countries as lowercase ISO 3166-1 alpha-3 codes
@@ -408,25 +596,28 @@ The template therefore renders `<span data-gsc-region="CZ">Czechia</span>` and `
 | `PV.GoogleSearchConsoleModule.Dashboard` | `js/dashboard.js` | ChartJs |
 | `PV.GoogleSearchConsoleModule.Settings` | `js/settings.js` | – |
 | `PV.GoogleSearchConsoleModule.RegionNames` | `js/region-names.js` | – |
+| `PV.GoogleSearchConsoleModule.ContentPanel` | `js/content-panel.js` | – |
+| `PV.GoogleSearchConsoleModule.Audit` | `js/audit.js` | – |
 | `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
 
 Templates include them through `<script asp-name="…" at="Foot">` and `<style asp-name="…">`. The names are constants in
 `ResourceManagementOptionsConfiguration`. The module has no inline scripts or styles; configuration and texts for
-JavaScript go through `data-*` attributes and are inserted via `textContent`. Nothing is bundled or minified. When
+JavaScript go through `data-*` attributes and are inserted via `textContent`. The exception is the content editor
+panel, which inserts a ready HTML fragment from the server (section 7). Nothing is bundled or minified. When
 moving to another Chart.js version, replace the local file, the CDN URL and the SRI hash.
 
 ## 9. Permissions and menu
 
 | Permission | UI name | Protects |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor, connection test, settings link in the widget |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget; implied by Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results; implied by Manage |
 
 Both are granted to the Administrator stereotype. `View` is implied by `Manage` (`ImpliedBy`): whoever may manage the
 settings may also see the data. The Settings page is additionally guarded by Orchard Core's own settings-group
 permission; `ManageGoogleSearchConsole` alone is not enough to open it.
 
-Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization** and **Settings → Integrations → Google Search Console**
+Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit** (the last one only with the Audit feature) and **Settings → Integrations → Google Search Console**
 (icon from `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Known limitations and decisions
@@ -444,9 +635,26 @@ Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunit
 - The comparison pairs only the top 5,000 queries and pages of each period (see `IsTruncated`). A year-over-year
   comparison of longer periods runs into the 16-month history of Search Console.
 - The comparison mode and fresh data are not carried over between Comparison and the other tabs.
+- The content editor panel shows the data of the published address. After an address change (Autoroute), Google
+  sees the new address only after it recrawls the page, and the panel does not find the old one. Items without
+  Autoroute (`/Contents/ContentItems/…`) have no panel.
 - Cannibalization is based only on the 50,000 query × page combinations with the most clicks and does not know the
   intent of the pages: two pages for different intents (e.g. a product and a how-to) may show up even though that is
   fine.
+- SEO audit: the live state and the "only one audit at a time" lock live in process memory (`SeoAuditCoordinator`).
+  On multiple servers each server may start its own audit, and only the server that started the audit sees its
+  progress. After a restart a running audit does not finish; the background task marks it `Interrupted` within
+  15 minutes.
+- The SEO audit does not run JavaScript: it does not see content rendered only in the browser. It crawls only the
+  same host (with or without `www`) and only `<a href>` links; it does not follow forms or links from JavaScript.
+- The audit rules are heuristics: title and description lengths are counted in characters (Google truncates by
+  pixel width), the structured data check knows only selected types and properties and does not validate values.
+  Hreflang and link targets are judged only among crawled addresses (incomplete when the page limit is reached).
+- Re-evaluation (`Analyze`) runs synchronously in the request; for large runs (thousands of pages) it takes seconds.
+- The editor link finds only items with Autoroute and the home page, not items with a custom route of another
+  module. It looks up current routes, so after an address change it no longer finds the old address from the run.
+- The editor panel shows findings only from the latest evaluated run; an item the audit did not visit (limit,
+  outside links and the sitemap) has no findings.
 - UI texts are English `msgid`s with a Czech translation, but feature names and descriptions, permission descriptions
   and log messages are in Czech.
 
@@ -465,7 +673,12 @@ Czech translation: `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. To use 
 - `PV.GoogleSearchConsoleModule.Views.Admin.Opportunities` – Opportunities tab,
 - `PV.GoogleSearchConsoleModule.Views.Admin.Comparison`, `…Views.Admin._ComparisonTable` – Comparison tab,
 - `PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice` – filter notices,
-- `…Views.Admin.Detail`, `…Views.Admin.Cannibalization`, `…Views.Admin._OverviewChart` – detail, cannibalization, chart.
+- `…Views.Admin.Detail`, `…Views.Admin.Cannibalization`, `…Views.Admin._OverviewChart` – detail, cannibalization, chart,
+- `…Views.GoogleSearchConsoleContentPanel`, `…Views.ContentPanel.Index`, `…Controllers.ContentPanelController` – content editor panel,
+- `…Audit.SeoAuditSettingsDisplayDriver`, `…Controllers.AuditController`, `…Views.SeoAuditSettings.Edit`,
+  `…Views.Audit.Index`, `…Views.Audit.Run`, `…Views.Audit.Issue`, `…Views.Audit.Detail`, `…Audit.Services.SeoAuditRuleTexts`
+  (rule names and recommendations), `…Audit.Services.SeoAuditCsvExporter` (CSV header) – SEO audit; the menu item is
+  in the `…AdminMenu` context; findings in the editor panel are in `…Views.ContentPanel.Index`.
 
 The same text used in two types or views needs two entries in the `.po` file (one per context).
 
@@ -490,4 +703,21 @@ The module runs inside a host application (section 0). There are no test project
    with changes, tables, a warning for a period older than 16 months. **Detail**: click through from a query or page in
    the tables, totals, chart, related table with links to the opposite detail; changing the filter stays on the detail.
    **Cannibalization**: queries with several pages, impression shares, an info message for Discover.
-7. Add a "Google Search Console" widget to the Admin Dashboard for each data kind and check there is no horizontal scrollbar.
+7. Enable the "Google Search Console – panel v editoru obsahu" feature and open a published page with Autoroute:
+   for a type with SEO a card in the SEO tab, otherwise the panel at the bottom; data loads only once the panel is
+   visible, metrics with the change against the previous period, queries, tips, links in a new window. Unpublished
+   item: a message without an API call. Home page: address `/`.
+8. Add a "Google Search Console" widget to the Admin Dashboard for each data kind and check there is no horizontal scrollbar.
+9. Enable the "Google Search Console – SEO audit webu" feature. In the settings (SEO audit section) check the start
+   address and limits, in **Tools → Analytics → Google Search Console → SEO audit** start an audit: the progress
+   refreshes, after it finishes the run is in the list. In the results: status filters, address search, paging,
+   redirects with a chain, pages blocked in robots.txt and pages only from the sitemap. Stopping a running audit:
+   status Cancelled. Restarting the application during an audit: the run is marked Interrupted within 15 minutes.
+10. After the audit, the results: score and counts, the **Findings** tab (rules by area), click-through to pages with
+    a finding (detail, related address, title/description text), address **Detail**. For an older run the
+    **Evaluate results** button. Test pages: missing title, duplicate description, H1, image without `alt`,
+    invalid JSON-LD, link to a 404, canonical elsewhere, `noindex` in the sitemap.
+11. A second audit: changes of the score and counts, the Change column, "Resolved since the previous run". Open the
+    CSV export (all findings and a single rule) in Excel: columns, diacritics. The **Edit** button for a page with
+    Autoroute and for the home page opens the editor. Content editor panel: SEO audit section with findings and
+    the page score.

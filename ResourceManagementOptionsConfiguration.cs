@@ -26,6 +26,12 @@ namespace PV.GoogleSearchConsoleModule
         /// <summary>Název prostředku skriptu, který překládá názvy zemí do jazyka administrace.</summary>
         public const string RegionNamesResourceName = "PV.GoogleSearchConsoleModule.RegionNames";
 
+        /// <summary>Název prostředku skriptu panelu v editoru obsahu (načtení dat, až je panel vidět).</summary>
+        public const string ContentPanelResourceName = "PV.GoogleSearchConsoleModule.ContentPanel";
+
+        /// <summary>Název prostředku skriptu přehledu SEO auditu (průběh běžícího auditu).</summary>
+        public const string AuditResourceName = "PV.GoogleSearchConsoleModule.Audit";
+
         /// <summary>Název prostředku stylů modulu.</summary>
         public const string StylesResourceName = "PV.GoogleSearchConsoleModule.Styles";
 
@@ -65,6 +71,16 @@ namespace PV.GoogleSearchConsoleModule
             _manifest
                 .DefineScript(RegionNamesResourceName)
                 .SetUrl("~/PV.GoogleSearchConsoleModule/js/region-names.js")
+                .SetVersion(ModuleVersion);
+
+            _manifest
+                .DefineScript(ContentPanelResourceName)
+                .SetUrl("~/PV.GoogleSearchConsoleModule/js/content-panel.js")
+                .SetVersion(ModuleVersion);
+
+            _manifest
+                .DefineScript(AuditResourceName)
+                .SetUrl("~/PV.GoogleSearchConsoleModule/js/audit.js")
                 .SetVersion(ModuleVersion);
 
             _manifest
