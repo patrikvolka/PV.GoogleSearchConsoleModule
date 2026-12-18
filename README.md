@@ -57,6 +57,8 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 | Dependencies | `PV.GoogleSearchConsoleModule` |
 | Feature `PV.GoogleSearchConsoleModule.Indexing` | "Google Search Console – indexace". Checks the published pages with the URL Inspection API (daily quota, priority queue) and compares the sitemaps of the website with Search Console. |
 | Dependencies | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents`, `OrchardCore.Autoroute` |
+| Feature `PV.GoogleSearchConsoleModule.PageSpeed` | "Google Search Console – rychlost stránek". Measures selected pages with the PageSpeed Insights API v5 (Core Web Vitals from CrUX and Lighthouse), the 25-week trend from the CrUX History API, page comparison, history, background schedule. |
+| Dependencies | `PV.GoogleSearchConsoleModule` |
 | License | MIT, no license key |
 | NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
 
@@ -140,6 +142,13 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 | `Views/IndexingSettings.Edit.cshtml`, `Views/Indexing/Index.cshtml`, `Views/Indexing/Detail.cshtml` | indexing section on the settings page, indexing overview, detail of a tracked page |
 | `Views/Indexing/Sitemaps.cshtml`, `Views/Indexing/_Tabs.cshtml` | Sitemaps tab, indexing tabs |
 | `Views/Shared/_IndexingStatus.cshtml` | indexing status of one page (editor panel, audit address detail) |
+| `PageSpeed/` | page speed feature: `PageSpeedStartup` (+ `PageSpeedConstants`), `PageSpeedMigrations`, `PageSpeedBackgroundTask`, `PageSpeedSettingsDisplayDriver`, `PageSpeedAdminMenu` |
+| `PageSpeed/Models/` | `PageSpeedSettings` (+ view model), `PageSpeedMeasurement` (+ `PageSpeedStrategy`, `PageSpeedFieldData`, `PageSpeedFieldMetric`, `PageSpeedOpportunity`), `PageSpeedState`, `PageSpeedCruxHistoryStore` (+ `PageSpeedCruxHistory`) |
+| `PageSpeed/Indexes/PageSpeedMeasurementIndex.cs` | `PageSpeedMeasurementIndex` and its provider |
+| `PageSpeed/Services/` | API clients (`PageSpeedClient`, `PageSpeedException`, `PageSpeedCruxClient`), key encryption (`PageSpeedApiKeyProtector`), page list (`PageSpeedPages`), run (`PageSpeedCoordinator`, `PageSpeedLauncher`, `PageSpeedRunner`), queries (`PageSpeedQueryService`), thresholds, formatting and texts (`PageSpeedTexts`) |
+| `Controllers/PageSpeedController.cs` | page speed overview, comparison and detail, start, stop, progress |
+| `Views/PageSpeedSettings.Edit.cshtml`, `Views/PageSpeed/Index.cshtml`, `Views/PageSpeed/Compare.cshtml`, `Views/PageSpeed/Detail.cshtml`, `Views/PageSpeed/_Tabs.cshtml` | page speed section on the settings page, overview, page comparison, page detail, Overview / Page comparison tabs |
+| `Views/Shared/_PageSpeedStatus.cshtml` | speed of one measured page (editor panel) |
 | `Views/Admin/_OverviewChart.cshtml` | trend chart (dashboard and detail) |
 | `Views/Admin/_Toolbar.cshtml` | tabs and filter (period, search type, brand, fresh data, comparison mode) |
 | `Views/Admin/_FilterNotice.cshtml` | notices about the brand filter and fresh data |
@@ -147,7 +156,7 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 | `Views/GoogleSearchConsoleSettings.Edit.cshtml` | settings editor |
 | `Views/GoogleSearchConsoleWidget.cshtml`, `GoogleSearchConsoleWidgetPart.Edit.cshtml` | widget and its editor |
 | `Views/NavigationItemText-googleSearchConsoleSettings.Id.cshtml` | icon of the settings menu item |
-| `wwwroot/js/` | `dashboard.js` (chart), `settings.js` (connection test), `region-names.js` (country names), `content-panel.js` (loading the editor panel), `audit.js` (audit progress) |
+| `wwwroot/js/` | `dashboard.js` (chart), `settings.js` (connection test), `region-names.js` (country names), `content-panel.js` (loading the editor panel), `audit.js` (audit progress), `pagespeed.js` (measurement progress), `pagespeed-charts.js` (page speed charts) |
 | `wwwroot/css/search-console.css` | styles of the dashboard, editor and widget |
 | `wwwroot/lib/chart.js/chart.umd.min.js` | local copy of Chart.js 4.4.7 (MIT license) |
 | `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` | Czech translation (section 11) |
@@ -421,8 +430,11 @@ without a prefix. The result is shown as a toast with the same markup TheAdmin u
 - `GoogleSearchConsoleWidgetPartDisplayDriver` renders only in the `DetailAdmin` display type and only with
   `ViewGoogleSearchConsole`. Without configuration or on an API error it shows a message instead of data. Only users
   with `ManageGoogleSearchConsole` get the link to the settings.
-- Kinds (`GoogleSearchConsoleWidgetKind`): `Overview`, `TopQueries`, `TopPages`, `TopCountries`, `Devices`. All take
-  their data from `GetDashboardDataAsync(days)`; tables show the first 8 rows.
+- Kinds (`GoogleSearchConsoleWidgetKind`): `Overview`, `TopQueries`, `TopPages`, `TopCountries`, `Devices` take their
+  data from `GetDashboardDataAsync(days)`; tables show the first 8 rows. `PageSpeed` (5) takes the measured pages from
+  `PageSpeedQueryService.GetOverviewAsync` (the service optionally from `RequestServices`; without the PageSpeed
+  feature a message), needs neither the Search Console configuration nor a period; the editor offers it only with the
+  feature enabled (`PageSpeedAvailable`) or when it is already stored. Its button leads to the page speed overview.
 - Period: `null` (from the settings) or 7, 28, 90, 180, 365 days (`DayOptions`). Any other stored value is treated as `null`.
 - The "Google Search Console overview" button opens the dashboard with the same period (`Index?days=`).
 - The widget frame has no container padding: do not use `.row` (negative margins → horizontal scrollbar); tables use
@@ -462,6 +474,11 @@ without a prefix. The result is shown as a toast with the same markup TheAdmin u
 - With the Indexing feature enabled, the panel shows the indexing status of the item (`SearchConsoleContentPanelData.Indexing`,
   `IndexingQueryService` optionally from `RequestServices`, looked up by `ContentItemId`) through the shared partial
   `_IndexingStatus` with `ViewData["NewWindow"] = true`. An error is only logged.
+- With the PageSpeed feature enabled, the panel shows the speed when the item address is among the measured pages
+  (`SearchConsoleContentPanelData.PageSpeed`, `PageSpeedQueryService.FindByUrlAsync`: compared by `MatchKey`, i.e. the
+  host without `www.`, the path without percent-encoding and trailing slash, and the query, regardless of the scheme
+  and letter case) through the shared partial `_PageSpeedStatus` with `ViewData["NewWindow"] = true`. An error is only
+  logged.
 - Links from the panel (page detail, query detail, dashboard) open in a new window so that unsaved changes in the
   editor are not lost.
 
@@ -702,6 +719,77 @@ editor panel and the SEO audit address detail (`Views/Audit/Detail.cshtml`: the 
 `Context.RequestServices`, only when `SeoAuditContentLocator` finds the item). The indexing overview links from the page
 name to `Detail`.
 
+### Page speed (`PageSpeed` feature)
+
+Measures selected pages with the PageSpeed Insights API v5 (`GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed`,
+`strategy=MOBILE|DESKTOP`, categories PERFORMANCE, ACCESSIBILITY, BEST_PRACTICES, SEO, `locale` = the default culture
+of the site through the optional `ILocalizationService`, otherwise `en`). It uses neither the service account nor
+Search Console; it only needs publicly available pages. The key goes in the `X-Goog-Api-Key` header, not in the URL
+(so it does not end up in the HTTP client logs). Without a key the API is called anonymously with a very low limit.
+
+**Settings** (`PageSpeedSettings` in site settings, editor `PageSpeedSettingsDisplayDriver` in the
+`googlesearchconsole` group, shape `PageSpeedSettings_Edit` in `Content:20`, Manage permission):
+
+| Property | Default | Range / meaning |
+| --- | --- | --- |
+| `ApiKey` | – | encrypted by `PageSpeedApiKeyProtector` (Data Protection, purpose `PV.GoogleSearchConsoleModule.PageSpeedApiKey`, prefix `protected:`); never returned to the form, an empty field keeps it, `RemoveApiKey` deletes it; at most 200 characters without spaces |
+| `Pages` | – | lines `address` or `Name \| address`; a relative `/path` is added to `ISite.BaseUrl`; at most `MaxPages` = 20; empty = the home page (only with BaseUrl). Parser `PageSpeedPages.Parse` (validation in the driver with the line number) |
+| `ScheduleDays` | 7 | 0 = manually only, otherwise 1–30 days |
+| `KeepDays` | 400 | 30–730; older measurements are deleted after a run (batches via `Take`) |
+
+**Data:** a `PageSpeedMeasurement` document per measurement (page × device), index `PageSpeedMeasurementIndex`
+(`Url` 2048, `Strategy`, `MeasuredUtc`, `PerformanceScore` with -1 when missing, `HasError`), migration 1 with the
+`IDX_PageSpeedMeasurement_Time` index. Stored are the four category scores (0–100), lab metrics (LCP, CLS, TBT, FCP,
+Speed Index), CrUX data for the page (`loadingExperience`, only without `origin_fallback`) and for the website
+(`originLoadingExperience`): p75 and the FAST/AVERAGE/SLOW category for LCP, INP, CLS (the API returns it ×100), FCP
+and TTFB; and at most 10 opportunities (audits with `details.overallSavingsMs` > 0, sorted by the saving). A failed
+measurement is stored as a record with `Error` (the `PageSpeedErrorKind` name) and `ErrorDetail`. The state of the
+last run is the single `PageSpeedState` document.
+
+**Run:**
+
+- `PageSpeedRunner.RunAsync` measures all pages for mobile and desktop one by one with a 1 s pause; each measurement is
+  saved immediately, so stopping or a restart does not lose finished results. The timeout of the HTTP client
+  `PageSpeedClient.HttpClientName` is 120 s (Lighthouse typically runs 15–40 s).
+- The `InvalidKey`, `ApiNotEnabled` and `QuotaExceeded` errors (`PageSpeedException.StopsRun`) end the run and are
+  stored in `PageSpeedState.LastError` (the overview shows them); `PageFailed` (Lighthouse runtimeError),
+  `Unavailable` (timeout, 5xx) and `Unknown` are recorded with the page and the run continues.
+- After the measurements (only with an API key and if the run did not end on `InvalidKey`/`ApiNotEnabled`),
+  `RefreshCruxAsync` loads the CrUX History API (`POST https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord`,
+  `url` or `origin`, `formFactor` PHONE/DESKTOP, metrics LCP, INP, CLS, FCP, TTFB) for every page and every origin,
+  both for mobile and desktop, with a 500 ms pause. The result (p75 per weekly 28-day period, 25 by default) goes to
+  the single `PageSpeedCruxHistoryStore` document (a dictionary keyed by `PageSpeedCruxHistory.MakeKey`). Histories
+  newer than `CruxRefreshInterval` (3 days) are skipped, histories of pages removed from the settings are deleted. A 404
+  response = `NoData`. Key, API and quota errors end the loading and are stored in `PageSpeedState.CruxError` (the
+  overview and detail show them); other errors are recorded with the history (older data stays) and retried on the
+  next run. Errors are classified by the shared `PageSpeedClient.Classify`, texts by `PageSpeedTexts.GetCruxErrorMessage`.
+- `PageSpeedCoordinator` (tenant singleton) holds the "only one measurement runs" lock, the live progress and
+  cancellation. `PageSpeedLauncher` starts a manual run in a new shell scope (`IShellHost.GetScopeAsync`, `Task.Run`
+  without `ExecutionContext` flow), the same as the SEO audit.
+- `PageSpeedBackgroundTask` (`25 * * * *`) starts a run when `IsDueAsync`: the schedule is on and the configured number
+  of days has passed since the last run (1 h tolerance). Without a previous run, the pages are measured within an hour
+  after the feature is enabled.
+
+**Administration** – `PageSpeedController` (`[Admin]`, `PageSpeed` feature), menu **Tools → Analytics → Google Search
+Console → Page speed** (`PageSpeedAdminMenu`, position 7):
+
+| Action | Description |
+| --- | --- |
+| `Index` | state of the last run and the schedule, progress of a running measurement, table of the pages from the settings with the last successful measurement for mobile and desktop (`PageSpeedQueryService.GetOverviewAsync`) (View) |
+| `Compare(strategy)` | page comparison: the last successful measurement of each page, opportunities shared by at least two pages (by the audit `Id`, sorted by the number of pages and the largest saving) (View) |
+| `Detail(url, strategy)` | lab test, CrUX of the page and the website, trend charts of CrUX (periods of the page and the website joined by date) and of the lab scores, opportunities and the history of the last 20 measurements; without a measurement an empty state (View) |
+| `Progress` | JSON `{ running, done, total, currentUrl }` for `pagespeed.js` (View) |
+| `Run` | POST with antiforgery, Manage; starts the measurement, without pages only a warning |
+| `Cancel` | POST with antiforgery, Manage; stops after the current page |
+
+Charts are drawn by `pagespeed-charts.js` (depends on Chart.js): every `<canvas data-gsc-pagespeed-chart="id">` has its
+data in `<script type="application/json" id="id">` (`kind` line/bar, `unit` ms/cls/score, `labels`, `yMax`, `datasets`
+with `threshold` for dashed threshold lines). The bar chart is horizontal and the script sets the container height by
+the number of pages. The data is serialized by `JsonSerializer` (escapes `<`, `>`, `&`).
+
+Assessment and formatting of the metrics is in `PageSpeedTexts` (Google's thresholds: LCP 2.5/4 s, INP 200/500 ms,
+CLS 0.1/0.25, FCP 1.8/3 s, TTFB 0.8/1.8 s; TBT 200/600 ms per Lighthouse; score 90/50).
+
 ### Country and device names
 
 Search Console returns devices as `DESKTOP`/`MOBILE`/`TABLET` and countries as lowercase ISO 3166-1 alpha-3 codes
@@ -725,6 +813,8 @@ The template therefore renders `<span data-gsc-region="CZ">Czechia</span>` and `
 | `PV.GoogleSearchConsoleModule.RegionNames` | `js/region-names.js` | – |
 | `PV.GoogleSearchConsoleModule.ContentPanel` | `js/content-panel.js` | – |
 | `PV.GoogleSearchConsoleModule.Audit` | `js/audit.js` | – |
+| `PV.GoogleSearchConsoleModule.PageSpeed` | `js/pagespeed.js` | – |
+| `PV.GoogleSearchConsoleModule.PageSpeedCharts` | `js/pagespeed-charts.js` | ChartJs |
 | `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
 
 Templates include them through `<script asp-name="…" at="Foot">` and `<style asp-name="…">`. The names are constants in
@@ -737,14 +827,14 @@ moving to another Chart.js version, replace the local file, the CDN URL and the 
 
 | Permission | UI name | Protects |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps; implied by Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission, starting and stopping the page speed measurement |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps, page speed overview, comparison and detail; implied by Manage |
 
 Both are granted to the Administrator stereotype. `View` is implied by `Manage` (`ImpliedBy`): whoever may manage the
 settings may also see the data. The Settings page is additionally guarded by Orchard Core's own settings-group
 permission; `ManageGoogleSearchConsole` alone is not enough to open it.
 
-Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / Indexing** (the last two only with the Audit or Indexing feature) and **Settings → Integrations → Google Search Console**
+Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / Indexing / Page speed** (the last three only with the Audit, Indexing or PageSpeed feature) and **Settings → Integrations → Google Search Console**
 (icon from `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Known limitations and decisions
@@ -795,6 +885,18 @@ Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunit
   read.
 - The sitemap submission requests the `webmasters` (write) scope; the service account needs the Full permission in
   Search Console.
+- Page speed: the lock and the progress of the measurement live in the process memory (`PageSpeedCoordinator`); on
+  several servers the runs may overlap. After a restart, a running measurement does not finish (finished measurements
+  stay); the next one runs according to the schedule.
+- The Lighthouse lab score varies between measurements by a few points; CrUX data is a 28-day rolling average and
+  Google has it only for pages with enough Chrome traffic. Only pages available from the internet can be measured.
+- The CrUX History API needs an API key and the Chrome UX Report API enabled in the key's project; without it only the
+  trend charts are missing. The points are weekly 28-day rolling periods, so a change of the site shows only after
+  several weeks.
+- The page comparison groups opportunities by the Lighthouse audit `Id`; a shared opportunity does not have to have the
+  same cause on all pages.
+- Opportunity texts come from Google in the `locale` language; their details (list of files) are not stored, only the
+  title, summary and saving.
 - UI texts are English `msgid`s with a Czech translation, but feature names and descriptions, permission descriptions
   and log messages are in Czech.
 
@@ -822,7 +924,13 @@ Czech translation: `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. To use 
 - `…Views.IndexingSettings.Edit`, `…Views.Indexing.Index`, `…Views.Indexing.Detail`, `…Views.Indexing.Sitemaps`,
   `…Views.Indexing._Tabs`, `…Views.Shared._IndexingStatus`, `…Controllers.IndexingController`,
   `…Indexing.Services.IndexingTexts` (statuses, coverage states and URL Inspection API enum values) – indexing; the
-  menu item is in `…AdminMenu`, the heading "Indexing in Google" in `…Views.ContentPanel.Index` and `…Views.Audit.Detail`.
+  menu item is in `…AdminMenu`, the heading "Indexing in Google" in `…Views.ContentPanel.Index` and `…Views.Audit.Detail`,
+- `…PageSpeed.PageSpeedSettingsDisplayDriver`, `…Views.PageSpeedSettings.Edit`, `…Controllers.PageSpeedController`,
+  `…Views.PageSpeed.Index`, `…Views.PageSpeed.Detail`, `…Views.PageSpeed.Compare`, `…Views.PageSpeed._Tabs`,
+  `…PageSpeed.Services.PageSpeedTexts` (devices, assessments, PageSpeed Insights and CrUX errors),
+  `…Views.Shared._PageSpeedStatus` – page speed; the menu item is in `…AdminMenu`, the heading "Page speed" in
+  `…Views.ContentPanel.Index`, the widget kind in `…Widgets.GoogleSearchConsoleWidgetPartDisplayDriver`,
+  `…Views.GoogleSearchConsoleWidgetPart.Edit` and `…Views.GoogleSearchConsoleWidget`.
 
 The same text used in two types or views needs two entries in the `.po` file (one per context).
 
@@ -883,3 +991,21 @@ The module runs inside a host application (section 0). There are no test project
     checking **Allow submitting sitemaps** and with the Full permission: **Submit to Search Console** for a sitemap
     that is not submitted (then the "submitted" badge); with the Restricted permission the message "Google refused the
     sitemap".
+15. Enable the "Google Search Console – rychlost stránek" feature. In the settings, the Page speed section: API key (not
+    returned after saving, an empty field keeps it, "Remove the stored key" deletes it), pages (an invalid line → error
+    with the line number, more than 20 → error), schedule. **Tools → Analytics → Google Search Console → Page speed**:
+    **Measure now**, the progress refreshes, afterwards the table with scores and CWV. **Stop** during a measurement.
+    Detail: Mobile / Desktop tabs, lab, CrUX of the page and the website (small site: "Google does not have enough
+    data"), opportunities, history. Invalid key: red message at the top and the run ends after the first measurement.
+    A page not on the internet (`localhost`): error with the page.
+16. Page speed trend and comparison: with a key and the Chrome UX Report API enabled, after **Measure now** the detail
+    has the "Real visitors over time" card with three charts (page and website, thresholds); a page without data shows
+    only the website with a notice. Without the Chrome UX Report API a yellow message in the overview and detail. A
+    second measurement right after does not reload the CrUX history (3 days). The "Lab scores over time" chart from two
+    successful measurements. The **Page comparison** tab: Mobile / Desktop switch, bar chart, table (asterisk for lab
+    values), common opportunities.
+17. Speed in the panel and widget: the editor of a published page whose address is among the measured pages (try an
+    address with `www` or a trailing slash in the settings) → "Page speed" section, detail in a new window; a page that
+    is not measured has no section. Widget with the "Page speed" kind: table of pages with scores and the CWV dot, works
+    even with Search Console not configured. PageSpeed feature disabled: the kind is missing in the widget editor, a
+    stored widget shows a message.

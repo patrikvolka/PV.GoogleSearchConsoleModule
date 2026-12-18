@@ -24,7 +24,7 @@
 [assembly: Feature(
     Id = "PV.GoogleSearchConsoleModule.DashboardWidgets",
     Name = "Google Search Console – widgety dashboardu",
-    Description = "Widget „Google Search Console“ pro úvodní stránku administrace (Admin Dashboard): přehled výkonu, nejčastější dotazy, nejlepší stránky, země a zařízení.",
+    Description = "Widget „Google Search Console“ pro úvodní stránku administrace (Admin Dashboard): přehled výkonu, nejčastější dotazy, nejlepší stránky, země a zařízení, s funkcí Rychlost stránek i rychlost měřených stránek.",
     Dependencies = new[] { "PV.GoogleSearchConsoleModule", "OrchardCore.AdminDashboard", "OrchardCore.Contents" },
     Category = "SEO"
 )]
@@ -53,5 +53,14 @@
     Name = "Google Search Console – indexace",
     Description = "Průběžně kontroluje přes URL Inspection API, zda jsou publikované stránky webu v indexu Google, hlídá denní kvótu API a porovnává sitemapy webu se Search Console.",
     Dependencies = new[] { "PV.GoogleSearchConsoleModule", "OrchardCore.Contents", "OrchardCore.Autoroute" },
+    Category = "SEO"
+)]
+
+// Rychlost stránek: Core Web Vitals a skóre Lighthouse přes PageSpeed Insights API (laboratoř i skuteční návštěvníci).
+[assembly: Feature(
+    Id = "PV.GoogleSearchConsoleModule.PageSpeed",
+    Name = "Google Search Console – rychlost stránek",
+    Description = "Měří vybrané stránky přes PageSpeed Insights API: Core Web Vitals skutečných návštěvníků, skóre Lighthouse (výkon, přístupnost, osvědčené postupy, SEO) a příležitosti ke zrychlení, s historií, vývojem za 25 týdnů (CrUX History API), srovnáním stránek a pravidelným měřením.",
+    Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
     Category = "SEO"
 )]

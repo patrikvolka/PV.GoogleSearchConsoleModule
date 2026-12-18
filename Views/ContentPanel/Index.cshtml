@@ -159,6 +159,14 @@
     <partial name="_IndexingStatus" model="indexing" view-data='new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["NewWindow"] = true }' />
 }
 
+@if (Model.PageSpeed is { } pageSpeed)
+{
+    @* Rychlost stránky z posledního měření PageSpeed Insights (feature Rychlost stránek), jen u měřených stránek. *@
+    <hr class="my-3" />
+    <div class="mb-2"><strong>@T["Page speed"]</strong></div>
+    <partial name="_PageSpeedStatus" model="pageSpeed" view-data='new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["NewWindow"] = true }' />
+}
+
 @if (Model.Audit is { } audit)
 {
     @* Nálezy posledního vyhodnoceného SEO auditu (feature SEO audit); odkaz na detail adresy v novém okně. *@

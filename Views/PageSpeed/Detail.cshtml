@@ -1,0 +1,387 @@
+@model PV.GoogleSearchConsoleModule.Controllers.PageSpeedDetailViewModel
+@using System.Text.Json
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.PageSpeed.Models
+@using PV.GoogleSearchConsoleModule.PageSpeed.Services
+@inject PageSpeedTexts Texts
+@*
+    Detail rychlosti jedné stránky (PageSpeedController.Detail): přepínač mobil/počítač, laboratorní test
+    (skóre Lighthouse a metriky), Core Web Vitals skutečných návštěvníků stránky a celého webu, vývoj Core Web Vitals
+    za 25 týdnů (Chrome UX Report), příležitosti ke zrychlení, vývoj laboratorních skóre a historie měření.
+    Data grafů jdou do <script type="application/json">, vykresluje je pagespeed-charts.js.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    ViewData["Title"] = T["Page speed"].Value;
+    var m = Model.LastSuccessful;
+    var latest = Model.Latest;
+    var scores = m == null
+        ? []
+        : new (string Name, int? Score)[]
+        {
+            (T["Performance"].Value, m.PerformanceScore),
+            (T["Accessibility"].Value, m.AccessibilityScore),
+            (T["Best practices"].Value, m.BestPracticesScore),
+            (T["SEO"].Value, m.SeoScore),
+        };
+    var labMetrics = m == null
+        ? []
+        : new (string Name, string Value, string? Category)[]
+        {
+            (T["Largest Contentful Paint (LCP)"].Value, PageSpeedTexts.FormatMs(m.LcpMs), PageSpeedTexts.RateLcp(m.LcpMs)),
+            (T["Cumulative Layout Shift (CLS)"].Value, PageSpeedTexts.FormatCls(m.Cls), PageSpeedTexts.RateCls(m.Cls)),
+            (T["Total Blocking Time (TBT)"].Value, PageSpeedTexts.FormatMs(m.TbtMs), PageSpeedTexts.RateTbt(m.TbtMs)),
+            (T["First Contentful Paint (FCP)"].Value, PageSpeedTexts.FormatMs(m.FcpMs), PageSpeedTexts.RateFcp(m.FcpMs)),
+            (T["Speed Index"].Value, PageSpeedTexts.FormatMs(m.SpeedIndexMs), null),
+        };
+
+    // Vývoj skutečných návštěvníků: období stránky a webu se spojí podle data konce období.
+    var pageCrux = Model.PageCrux is { HasData: true } pc ? pc : null;
+    var originCrux = Model.OriginCrux is { HasData: true } oc ? oc : null;
+    var cruxDates = new[] { pageCrux, originCrux }
+        .Where(h => h != null)
+        .SelectMany(h => h!.PeriodEnds)
+        .Where(d => d != DateTime.MinValue)
+        .Distinct()
+        .OrderBy(d => d)
+        .ToList();
+    List<double?> Align(PageSpeedCruxHistory? history, Func<PageSpeedCruxHistory, List<double?>> selector)
+    {
+        if (history == null)
+        {
+            return [];
+        }
+
+        var values = selector(history);
+        var byDate = new Dictionary<DateTime, double?>();
+        for (var i = 0; i < history.PeriodEnds.Count && i < values.Count; i++)
+        {
+            byDate[history.PeriodEnds[i]] = values[i];
+        }
+
+        return cruxDates.Select(d => byDate.TryGetValue(d, out var v) ? v : null).ToList();
+    }
+    object Series(string label, List<double?> data, string color, bool threshold = false)
+        => new { label, data, color, colors = (string[]?)null, threshold };
+    var cruxCharts = cruxDates.Count == 0
+        ? []
+        : new (string Id, string Title, string Unit, Func<PageSpeedCruxHistory, List<double?>> Selector, double Good, double Poor)[]
+        {
+            ("gsc-crux-lcp", T["Largest Contentful Paint (LCP)"].Value, "ms", h => h.Lcp, 2500, 4000),
+            ("gsc-crux-inp", T["Interaction to Next Paint (INP)"].Value, "ms", h => h.Inp, 200, 500),
+            ("gsc-crux-cls", T["Cumulative Layout Shift (CLS)"].Value, "cls", h => h.Cls, 0.1, 0.25),
+        }
+        .Select(c =>
+        {
+            var datasets = new List<object>();
+            if (pageCrux != null)
+            {
+                datasets.Add(Series(T["This page"].Value, Align(pageCrux, c.Selector), "#4285f4"));
+            }
+
+            if (originCrux != null)
+            {
+                datasets.Add(Series(T["Whole website"].Value, Align(originCrux, c.Selector), "#9aa0a6"));
+            }
+
+            datasets.Add(Series(T["Good threshold"].Value, cruxDates.Select(_ => (double?)c.Good).ToList(), "#188038", true));
+            datasets.Add(Series(T["Poor threshold"].Value, cruxDates.Select(_ => (double?)c.Poor).ToList(), "#d93025", true));
+            return (c.Id, c.Title, Json: JsonSerializer.Serialize(new
+            {
+                kind = "line",
+                unit = c.Unit,
+                yMax = (double?)null,
+                labels = cruxDates.Select(d => d.ToString("d")),
+                datasets,
+            }));
+        })
+        .ToList();
+
+    // Vývoj laboratorních skóre z úspěšných měření, od nejstaršího.
+    var labHistory = Model.History.Where(h => h.Error == null).Reverse().ToList();
+    var labChart = labHistory.Count < 2
+        ? null
+        : JsonSerializer.Serialize(new
+        {
+            kind = "line",
+            unit = "score",
+            yMax = (double?)100,
+            labels = labHistory.Select(h => h.MeasuredUtc.ToLocalTime().ToString("g")),
+            datasets = new[]
+            {
+                Series(T["Performance"].Value, labHistory.Select(h => (double?)h.PerformanceScore).ToList(), "#4285f4"),
+                Series(T["Accessibility"].Value, labHistory.Select(h => (double?)h.AccessibilityScore).ToList(), "#34a853"),
+                Series(T["Best practices"].Value, labHistory.Select(h => (double?)h.BestPracticesScore).ToList(), "#f9ab00"),
+                Series(T["SEO"].Value, labHistory.Select(h => (double?)h.SeoScore).ToList(), "#ea4335"),
+            },
+        });
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+@if (cruxCharts.Count > 0 || labChart != null)
+{
+    <script asp-name="@ResourceManagementOptionsConfiguration.PageSpeedChartsResourceName" at="Foot"></script>
+}
+
+<div class="search-console-dashboard">
+    <p class="mb-2"><a href="@Url.Action("Index", "PageSpeed", new { area = Area })">← @T["Back to page speed"]</a></p>
+    <h1 class="text-break">@(Model.Label ?? Model.Url)</h1>
+    <p class="text-break"><a href="@Model.Url" target="_blank" rel="noopener noreferrer">@Model.Url</a></p>
+
+    <ul class="nav nav-tabs gap-2 mb-3">
+        @foreach (var strategy in new[] { PageSpeedStrategy.Mobile, PageSpeedStrategy.Desktop })
+        {
+            <li class="nav-item">
+                <a class="nav-link @(strategy == Model.Strategy ? "active" : null)" href="@Url.Action("Detail", "PageSpeed", new { area = Area, url = Model.Url, strategy })">@Texts.GetStrategyName(strategy)</a>
+            </li>
+        }
+    </ul>
+
+    @if (latest == null)
+    {
+        <div class="alert alert-secondary">@T["This page has not been measured on this device yet."]</div>
+    }
+    else
+    {
+        @if (latest.Error != null)
+        {
+            <div class="alert alert-danger">
+                <strong>@T["The last measurement ({0}) failed:", latest.MeasuredUtc.ToLocalTime().ToString("g")]</strong>
+                @Texts.GetErrorMessage(latest.Error, latest.ErrorDetail)
+                @if (m != null)
+                {
+                    <div class="small mt-1">@T["The results of the last successful measurement are shown below."]</div>
+                }
+            </div>
+        }
+
+        @if (m != null)
+        {
+            <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h2 class="h5">@T["Lab test (Lighthouse)"]</h2>
+                            <p class="small text-body-secondary">
+                                @T["Measured {0} on Google servers with a simulated device and connection. Lighthouse {1}.", m.MeasuredUtc.ToLocalTime().ToString("g"), m.LighthouseVersion ?? "—"]
+                            </p>
+                            <div class="d-flex flex-wrap gap-3 mb-3">
+                                @foreach (var (name, score) in scores)
+                                {
+                                    <div class="text-center">
+                                        <span class="badge fs-5 @PageSpeedTexts.GetScoreCss(score)">@(score?.ToString() ?? "—")</span>
+                                        <div class="small">@name</div>
+                                    </div>
+                                }
+                            </div>
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    @foreach (var (name, value, category) in labMetrics)
+                                    {
+                                        <tr>
+                                            <td>@name</td>
+                                            <td class="text-end"><strong class="@PageSpeedTexts.GetCategoryCss(category)">@value</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            @if (m.FinalUrl != null && !string.Equals(m.FinalUrl, Model.Url, StringComparison.OrdinalIgnoreCase))
+                            {
+                                <p class="small text-warning-emphasis mt-2 mb-0 text-break">@T["The page redirected to {0}.", m.FinalUrl]</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h2 class="h5">@T["Real visitors (Core Web Vitals)"]</h2>
+                            <p class="small text-body-secondary">@T["The 75th percentile of Chrome users over the last 28 days (Chrome UX Report). This is what Google uses for ranking."]</p>
+                            @foreach (var (title, field) in new (string, PageSpeedFieldData?)[] { (T["This page"].Value, m.PageField), (T["Whole website"].Value, m.OriginField) })
+                            {
+                                <h3 class="h6 mt-3 d-flex flex-wrap align-items-center gap-2">
+                                    @title
+                                    @if (field?.OverallCategory != null)
+                                    {
+                                        <span class="small @PageSpeedTexts.GetCategoryCss(field.OverallCategory)">@T["CWV: {0}", Texts.GetCategoryName(field.OverallCategory) ?? field.OverallCategory]</span>
+                                    }
+                                </h3>
+                                @if (field == null)
+                                {
+                                    <p class="small text-body-secondary mb-0">@T["Google does not have enough data from real visitors."]</p>
+                                }
+                                else
+                                {
+                                    <table class="table table-sm mb-0">
+                                        <tbody>
+                                            @foreach (var (name, metric, isCls) in new (string, PageSpeedFieldMetric?, bool)[]
+                                            {
+                                                (T["Largest Contentful Paint (LCP)"].Value, field.Lcp, false),
+                                                (T["Interaction to Next Paint (INP)"].Value, field.Inp, false),
+                                                (T["Cumulative Layout Shift (CLS)"].Value, field.Cls, true),
+                                                (T["First Contentful Paint (FCP)"].Value, field.Fcp, false),
+                                                (T["Time to First Byte (TTFB)"].Value, field.Ttfb, false),
+                                            })
+                                            {
+                                                <tr>
+                                                    <td>@name</td>
+                                                    <td class="text-end">
+                                                        <strong class="@PageSpeedTexts.GetCategoryCss(metric?.Category)">@(isCls ? PageSpeedTexts.FormatCls(metric?.Percentile) : PageSpeedTexts.FormatMs(metric?.Percentile))</strong>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (m.Opportunities.Count > 0)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h5">@T["Opportunities to speed up"]</h2>
+                        <p class="small text-body-secondary">@T["Suggestions from the lab test, sorted by the estimated saving of loading time."]</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>@T["Suggestion"]</th>
+                                        <th class="text-end">@T["Estimated saving"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var o in m.Opportunities)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @o.Title
+                                                @if (!string.IsNullOrEmpty(o.DisplayValue))
+                                                {
+                                                    <div class="small text-body-secondary">@o.DisplayValue</div>
+                                                }
+                                            </td>
+                                            <td class="text-end text-nowrap">@PageSpeedTexts.FormatMs(o.SavingsMs)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Real visitors over time (25 weeks)"]</h2>
+                <p class="small text-body-secondary">@T["Each point is the 75th percentile of Chrome users over the 28 days ending on the given date; the points are one week apart (Chrome UX Report). Changes on the website show up gradually."]</p>
+                @if (Model.CruxErrorMessage != null)
+                {
+                    <div class="alert alert-warning py-2">@T["The history was not loaded during the last measurement:"] @Model.CruxErrorMessage</div>
+                }
+                @if (!Model.HasApiKey)
+                {
+                    <p class="mb-0">@T["The history needs the API key with the Chrome UX Report API enabled (see the settings)."]</p>
+                }
+                else if (cruxCharts.Count == 0)
+                {
+                    <p class="mb-0">
+                        @if (Model.PageCrux == null && Model.OriginCrux == null)
+                        {
+                            @T["The history will be loaded during the next measurement."]
+                        }
+                        else
+                        {
+                            @T["Google does not have enough data from real visitors."]
+                        }
+                    </p>
+                }
+                else
+                {
+                    @if (pageCrux == null)
+                    {
+                        <p class="small text-warning-emphasis">@T["Google does not have the history of this page; only the whole website is shown."]</p>
+                    }
+                    <div class="row g-3">
+                        @foreach (var chart in cruxCharts)
+                        {
+                            <div class="col-xl-4 col-lg-6">
+                                <h3 class="h6">@chart.Title</h3>
+                                <div class="gsc-chart-container">
+                                    <canvas data-gsc-pagespeed-chart="@chart.Id"></canvas>
+                                </div>
+                                @* JsonSerializer escapuje <, > a &, takže obsah nemůže ukončit element script. *@
+                                <script type="application/json" id="@chart.Id">@Html.Raw(chart.Json)</script>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (labChart != null)
+        {
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h5">@T["Lab scores over time"]</h2>
+                    <div class="gsc-chart-container">
+                        <canvas data-gsc-pagespeed-chart="gsc-lab-scores"></canvas>
+                    </div>
+                    <script type="application/json" id="gsc-lab-scores">@Html.Raw(labChart)</script>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">@T["Measurement history"]</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Date"]</th>
+                                <th class="text-end">@T["Performance"]</th>
+                                <th class="text-end">@T["SEO"]</th>
+                                <th class="text-end">LCP</th>
+                                <th class="text-end">CLS</th>
+                                <th class="text-end">TBT</th>
+                                <th>@T["Real visitors"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.History)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@h.MeasuredUtc.ToLocalTime().ToString("g")</td>
+                                    @if (h.Error != null)
+                                    {
+                                        <td colspan="6" class="text-danger small">@Texts.GetErrorMessage(h.Error, h.ErrorDetail)</td>
+                                    }
+                                    else
+                                    {
+                                        <td class="text-end"><span class="badge @PageSpeedTexts.GetScoreCss(h.PerformanceScore)">@(h.PerformanceScore?.ToString() ?? "—")</span></td>
+                                        <td class="text-end">@(h.SeoScore?.ToString() ?? "—")</td>
+                                        <td class="text-end @PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateLcp(h.LcpMs))">@PageSpeedTexts.FormatMs(h.LcpMs)</td>
+                                        <td class="text-end @PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateCls(h.Cls))">@PageSpeedTexts.FormatCls(h.Cls)</td>
+                                        <td class="text-end @PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateTbt(h.TbtMs))">@PageSpeedTexts.FormatMs(h.TbtMs)</td>
+                                        <td class="small @PageSpeedTexts.GetCategoryCss((h.PageField ?? h.OriginField)?.OverallCategory)">
+                                            @(Texts.GetCategoryName((h.PageField ?? h.OriginField)?.OverallCategory) ?? "—")
+                                            @if (h.PageField == null && h.OriginField != null)
+                                            {
+                                                <span class="text-body-secondary">(@T["whole website"])</span>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

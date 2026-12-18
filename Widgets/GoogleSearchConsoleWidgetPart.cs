@@ -21,6 +21,9 @@ namespace PV.GoogleSearchConsoleModule.Widgets
 
         /// <summary>Rozdělení podle zařízení.</summary>
         Devices = 4,
+
+        /// <summary>Rychlost měřených stránek (feature Rychlost stránek, nepotřebuje Search Console).</summary>
+        PageSpeed = 5,
     }
 
     /// <summary>

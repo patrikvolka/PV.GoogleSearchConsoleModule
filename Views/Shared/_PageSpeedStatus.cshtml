@@ -1,0 +1,64 @@
+@model PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedOverviewRow
+@using PV.GoogleSearchConsoleModule.PageSpeed.Models
+@using PV.GoogleSearchConsoleModule.PageSpeed.Services
+@inject PageSpeedTexts Texts
+@*
+    Rychlost jedné měřené stránky (feature Rychlost stránek): pro mobil a počítač skóre výkonu, hodnocení Core Web Vitals
+    a LCP, INP, CLS (od skutečných návštěvníků, bez jejich dat z laboratoře) a odkaz na detail. Používá ho panel
+    v editoru obsahu. ViewData["NewWindow"] = true otevře detail v novém okně (aby se neztratily neuložené změny).
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var newWindow = ViewData["NewWindow"] is true;
+}
+
+@foreach (var (result, strategy) in new[] { (Model.Mobile, PageSpeedStrategy.Mobile), (Model.Desktop, PageSpeedStrategy.Desktop) })
+{
+    var m = result.LastSuccessful;
+    var field = m?.PageField;
+    <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+        <strong class="small">@Texts.GetStrategyName(strategy)</strong>
+        @if (m == null)
+        {
+            <span class="small text-body-secondary">@T["not measured yet"]</span>
+        }
+        else
+        {
+            <span class="badge @PageSpeedTexts.GetScoreCss(m.PerformanceScore)" title="@T["Lighthouse performance score (lab)"]">@(m.PerformanceScore?.ToString() ?? "—")</span>
+            @if (field?.OverallCategory != null)
+            {
+                <span class="small @PageSpeedTexts.GetCategoryCss(field.OverallCategory)">@T["CWV: {0}", Texts.GetCategoryName(field.OverallCategory) ?? field.OverallCategory]</span>
+            }
+            <span class="small text-body-secondary">
+                @if (field != null)
+                {
+                    <span class="@PageSpeedTexts.GetCategoryCss(field.Lcp?.Category)">LCP @PageSpeedTexts.FormatMs(field.Lcp?.Percentile)</span>
+                    <span>·</span>
+                    <span class="@PageSpeedTexts.GetCategoryCss(field.Inp?.Category)">INP @PageSpeedTexts.FormatMs(field.Inp?.Percentile)</span>
+                    <span>·</span>
+                    <span class="@PageSpeedTexts.GetCategoryCss(field.Cls?.Category)">CLS @PageSpeedTexts.FormatCls(field.Cls?.Percentile)</span>
+                }
+                else
+                {
+                    <span title="@T["Google does not have enough data from real visitors of this page; lab values are shown."]">@T["lab:"]</span>
+                    <span class="@PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateLcp(m.LcpMs))">LCP @PageSpeedTexts.FormatMs(m.LcpMs)</span>
+                    <span>·</span>
+                    <span class="@PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateCls(m.Cls))">CLS @PageSpeedTexts.FormatCls(m.Cls)</span>
+                }
+            </span>
+        }
+    </div>
+    @if (result.Latest?.Error != null)
+    {
+        <div class="small text-danger mb-1">@T["Last measurement failed:"] @Texts.GetErrorMessage(result.Latest.Error, result.Latest.ErrorDetail)</div>
+    }
+}
+@{
+    var measuredUtc = new[] { Model.Mobile.LastSuccessful?.MeasuredUtc, Model.Desktop.LastSuccessful?.MeasuredUtc }.Max();
+}
+@if (measuredUtc != null)
+{
+    <div class="small text-body-secondary mb-1">@T["Measured: {0}", measuredUtc.Value.ToLocalTime().ToString("g")]</div>
+}
+<a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Detail", "PageSpeed", new { area = Area, url = Model.Page.Url })"
+   target="@(newWindow ? "_blank" : null)" rel="@(newWindow ? "noopener" : null)">@T["Page speed detail"]</a>

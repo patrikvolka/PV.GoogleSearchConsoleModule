@@ -1,11 +1,13 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using OrchardCore.ContentManagement.Display.ContentDisplay;
 using OrchardCore.ContentManagement.Display.Models;
 using OrchardCore.DisplayManagement.Views;
+using PV.GoogleSearchConsoleModule.PageSpeed.Services;
 using PV.GoogleSearchConsoleModule.Services;
 
 namespace PV.GoogleSearchConsoleModule.Widgets
@@ -91,6 +93,7 @@ namespace PV.GoogleSearchConsoleModule.Widgets
                     shape.Title = model.Title;
                     shape.Days = model.Days;
                     shape.Data = model.Data;
+                    shape.PageSpeedRows = model.PageSpeedRows;
                     shape.Message = model.Message;
                     shape.MessageLevel = model.MessageLevel;
                     shape.ShowSettingsLink = model.ShowSettingsLink;
@@ -105,6 +108,7 @@ namespace PV.GoogleSearchConsoleModule.Widgets
             {
                 model.Kind = part.Kind;
                 model.Days = NormalizeDays(part.Days);
+                model.PageSpeedAvailable = GetPageSpeedQueries() != null;
             });
         }
 
@@ -127,6 +131,21 @@ namespace PV.GoogleSearchConsoleModule.Widgets
         /// <param name="user">Aktuální uživatel.</param>
         private async Task FillDataAsync(GoogleSearchConsoleWidgetViewModel model, ClaimsPrincipal user)
         {
+            // Rychlost stránek nepotřebuje Search Console, jen zapnutou feature.
+            if (model.Kind == GoogleSearchConsoleWidgetKind.PageSpeed)
+            {
+                if (GetPageSpeedQueries() is { } queries)
+                {
+                    model.PageSpeedRows = await queries.GetOverviewAsync();
+                }
+                else
+                {
+                    SetMessage(model, S["The Page speed feature is not enabled."], GoogleSearchConsoleWidgetMessageLevel.Warning);
+                }
+
+                return;
+            }
+
             if (!await _settingsService.IsConfiguredAsync())
             {
                 SetMessage(model, S["Google Search Console is not configured."], GoogleSearchConsoleWidgetMessageLevel.Warning);
@@ -146,6 +165,13 @@ namespace PV.GoogleSearchConsoleModule.Widgets
                 model.ShowSettingsLink = await _authorizationService.AuthorizeAsync(user, Permissions.ManageGoogleSearchConsole);
             }
         }
+
+        /// <summary>
+        /// Služba výsledků rychlosti stránek; registruje ji jen feature Rychlost stránek.
+        /// </summary>
+        /// <returns>Služba, nebo <c>null</c>, když feature není zapnutá.</returns>
+        private PageSpeedQueryService? GetPageSpeedQueries()
+            => _httpContextAccessor.HttpContext?.RequestServices.GetService<PageSpeedQueryService>();
 
         /// <summary>
         /// Ponechá jen období nabízená v editoru; jiná hodnota znamená období z nastavení.
@@ -178,6 +204,7 @@ namespace PV.GoogleSearchConsoleModule.Widgets
             GoogleSearchConsoleWidgetKind.TopPages => S["Top pages in search"],
             GoogleSearchConsoleWidgetKind.TopCountries => S["Search by country"],
             GoogleSearchConsoleWidgetKind.Devices => S["Search by device"],
+            GoogleSearchConsoleWidgetKind.PageSpeed => S["Page speed"],
             _ => S["Search performance"],
         };
     }

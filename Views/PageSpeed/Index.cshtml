@@ -1,0 +1,208 @@
+@model PV.GoogleSearchConsoleModule.Controllers.PageSpeedIndexViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.PageSpeed.Models
+@using PV.GoogleSearchConsoleModule.PageSpeed.Services
+@inject PageSpeedTexts Texts
+@*
+    Přehled rychlosti stránek (PageSpeedController.Index): stav posledního měření, ruční spuštění a zastavení,
+    průběh běžícího měření (pagespeed.js) a tabulka měřených stránek s výsledky pro mobil a počítač.
+*@
+@{
+    ViewData["Title"] = T["Page speed"].Value;
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var settingsUrl = Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId });
+    var state = Model.State;
+    var live = Model.LiveStatus;
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+<script asp-name="@ResourceManagementOptionsConfiguration.PageSpeedResourceName" at="Foot"></script>
+
+<div class="search-console-dashboard">
+    <h1>@T["Page speed"]</h1>
+    <p class="text-body-secondary">
+        @T["The module measures the selected pages with Google PageSpeed Insights: Core Web Vitals of real visitors (Chrome users over the last 28 days, if Google has enough data) and a lab test with Lighthouse scores. Google uses Core Web Vitals as one of the ranking signals."]
+    </p>
+
+    <partial name="_Tabs" model="@("Index")" />
+
+    @if (!Model.HasApiKey)
+    {
+        <div class="alert alert-warning">
+            @T["No PageSpeed Insights API key is set. Without it, Google allows only a few measurements and they often fail."]
+            @if (Model.CanManage)
+            {
+                <a href="@settingsUrl" class="alert-link">@T["Settings"]</a>
+            }
+        </div>
+    }
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            <strong>@T["The last measurement stopped:"]</strong> @Model.ErrorMessage
+        </div>
+    }
+
+    @if (Model.CruxErrorMessage != null)
+    {
+        <div class="alert alert-warning">
+            <strong>@T["The history of real visitors was not loaded:"]</strong> @Model.CruxErrorMessage
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-grow-1">
+                <div>
+                    @if (state.LastRunUtc != null)
+                    {
+                        @T["Last measurement: {0} ({1} measurements, {2} failed).", state.LastRunUtc.Value.ToLocalTime().ToString("g"), state.LastRunMeasured, state.LastRunFailed]
+                    }
+                    else
+                    {
+                        @T["The pages have not been measured yet."]
+                    }
+                </div>
+                <div class="small text-body-secondary">
+                    @if (Model.ScheduleDays > 0)
+                    {
+                        @T["The pages are measured automatically every {0} days.", Model.ScheduleDays]
+                        @if (Model.NextRunUtc != null)
+                        {
+                            @T["Next measurement: {0}.", Model.NextRunUtc.Value.ToLocalTime().ToString("g")]
+                        }
+                    }
+                    else
+                    {
+                        @T["Automatic measurement is turned off; the pages are measured only manually."]
+                    }
+                </div>
+            </div>
+            @if (Model.CanManage)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @if (live == null)
+                    {
+                        <form method="post" asp-action="Run" asp-controller="PageSpeed" asp-route-area="@Area">
+                            <button type="submit" class="btn btn-primary">@T["Measure now"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="Cancel" asp-controller="PageSpeed" asp-route-area="@Area">
+                            <button type="submit" class="btn btn-outline-danger" disabled="@live.CancelRequested">@T["Stop"]</button>
+                        </form>
+                    }
+                    <a href="@settingsUrl" class="btn btn-outline-secondary">@T["Settings"]</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (live != null)
+    {
+        <div class="alert alert-info" data-gsc-pagespeed-progress
+             data-url="@Url.Action("Progress", "PageSpeed", new { area = Area })"
+             data-template="@T["Measured: {0} of {1}", "{done}", "{total}"]">
+            <div class="d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                <strong>@(live.CancelRequested ? T["The measurement is stopping…"] : T["The measurement is running…"])</strong>
+                <span data-gsc-pagespeed-counts>@T["Measured: {0} of {1}", live.Done, live.Total]</span>
+            </div>
+            <div class="small text-break mt-1" data-gsc-pagespeed-current>@live.CurrentUrl</div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="mb-0">@T["There is no page to measure. Enter the pages in the settings, or set the base URL of the website."]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Page"]</th>
+                                <th>@Texts.GetStrategyName(PageSpeedStrategy.Mobile)</th>
+                                <th>@Texts.GetStrategyName(PageSpeedStrategy.Desktop)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td class="gsc-truncate" title="@row.Page.Url">
+                                        <strong>@(row.Page.Label ?? row.Page.Url)</strong>
+                                        @if (row.Page.Label != null)
+                                        {
+                                            <div class="small text-truncate"><a href="@row.Page.Url" target="_blank" rel="noopener noreferrer" class="text-body-secondary">@row.Page.Url</a></div>
+                                        }
+                                    </td>
+                                    @foreach (var (result, strategy) in new[] { (row.Mobile, PageSpeedStrategy.Mobile), (row.Desktop, PageSpeedStrategy.Desktop) })
+                                    {
+                                        var measurement = result.LastSuccessful;
+                                        var field = measurement?.PageField;
+                                        <td>
+                                            @if (result.Latest == null)
+                                            {
+                                                <span class="text-body-secondary small">@T["not measured yet"]</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                                    @if (measurement != null)
+                                                    {
+                                                        <span class="badge fs-6 @PageSpeedTexts.GetScoreCss(measurement.PerformanceScore)" title="@T["Lighthouse performance score (lab)"]">@(measurement.PerformanceScore?.ToString() ?? "—")</span>
+                                                        @if (field?.OverallCategory != null)
+                                                        {
+                                                            <span class="small @PageSpeedTexts.GetCategoryCss(field.OverallCategory)" title="@T["Core Web Vitals of real visitors"]">@T["CWV: {0}", Texts.GetCategoryName(field.OverallCategory) ?? field.OverallCategory]</span>
+                                                        }
+                                                    }
+                                                    <a class="small" href="@Url.Action("Detail", "PageSpeed", new { area = Area, url = row.Page.Url, strategy })">@T["Detail"]</a>
+                                                </div>
+                                                @if (measurement != null)
+                                                {
+                                                    <div class="small text-body-secondary">
+                                                        @if (field != null)
+                                                        {
+                                                            <span class="@PageSpeedTexts.GetCategoryCss(field.Lcp?.Category)">LCP @PageSpeedTexts.FormatMs(field.Lcp?.Percentile)</span>
+                                                            <span>·</span>
+                                                            <span class="@PageSpeedTexts.GetCategoryCss(field.Inp?.Category)">INP @PageSpeedTexts.FormatMs(field.Inp?.Percentile)</span>
+                                                            <span>·</span>
+                                                            <span class="@PageSpeedTexts.GetCategoryCss(field.Cls?.Category)">CLS @PageSpeedTexts.FormatCls(field.Cls?.Percentile)</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span title="@T["Google does not have enough data from real visitors of this page; lab values are shown."]">@T["lab:"]</span>
+                                                            <span class="@PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateLcp(measurement.LcpMs))">LCP @PageSpeedTexts.FormatMs(measurement.LcpMs)</span>
+                                                            <span>·</span>
+                                                            <span class="@PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateTbt(measurement.TbtMs))">TBT @PageSpeedTexts.FormatMs(measurement.TbtMs)</span>
+                                                            <span>·</span>
+                                                            <span class="@PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateCls(measurement.Cls))">CLS @PageSpeedTexts.FormatCls(measurement.Cls)</span>
+                                                        }
+                                                    </div>
+                                                    <div class="small text-body-secondary">@measurement.MeasuredUtc.ToLocalTime().ToString("g")</div>
+                                                }
+                                                @if (result.Latest.Error != null)
+                                                {
+                                                    <div class="small text-danger">@T["Last measurement failed:"] @Texts.GetErrorMessage(result.Latest.Error, result.Latest.ErrorDetail)</div>
+                                                }
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-body-secondary mt-3 mb-0">
+                    @T["Score: 90–100 good, 50–89 needs improvement, below 50 poor. Core Web Vitals thresholds: LCP up to 2.5 s, INP up to 200 ms and CLS up to 0.1 are good."]
+                </p>
+            }
+        </div>
+    </div>
+</div>

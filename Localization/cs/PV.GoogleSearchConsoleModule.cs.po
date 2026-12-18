@@ -3701,3 +3701,645 @@ msgstr "Sitemapa není mezi zkontrolovanými sitemapami. Nejdřív sitemapy znov
 msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
 msgid "Google refused the sitemap. The service account needs the Full permission (or ownership) in Search Console, and the sitemap must belong to the property."
 msgstr "Google sitemapu odmítl. Servisní účet potřebuje v Search Console úplné oprávnění (nebo vlastnictví) a sitemapa musí patřit do property."
+
+# ---- Rychlost stránek (PageSpeed) ----
+
+# Views.PageSpeed.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The module measures the selected pages with Google PageSpeed Insights: Core Web Vitals of real visitors (Chrome users over the last 28 days, if Google has enough data) and a lab test with Lighthouse scores. Google uses Core Web Vitals as one of the ranking signals."
+msgstr "Modul měří vybrané stránky službou Google PageSpeed Insights: Core Web Vitals skutečných návštěvníků (uživatelé Chromu za posledních 28 dní, pokud má Google dost dat) a laboratorní test se skóre Lighthouse. Core Web Vitals Google používá jako jeden ze signálů pro řazení ve výsledcích."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "No PageSpeed Insights API key is set. Without it, Google allows only a few measurements and they often fail."
+msgstr "Není zadaný API klíč pro PageSpeed Insights. Bez něj Google povolí jen několik měření a často selhávají."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Settings"
+msgstr "Nastavení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The last measurement stopped:"
+msgstr "Poslední měření se zastavilo:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Last measurement: {0} ({1} measurements, {2} failed)."
+msgstr "Poslední měření: {0} (měření: {1}, neúspěšných: {2})."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The pages have not been measured yet."
+msgstr "Stránky zatím nebyly změřeny."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The pages are measured automatically every {0} days."
+msgstr "Stránky se měří automaticky, interval ve dnech: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Next measurement: {0}."
+msgstr "Další měření: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Automatic measurement is turned off; the pages are measured only manually."
+msgstr "Automatické měření je vypnuté, stránky se měří jen ručně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Measure now"
+msgstr "Změřit teď"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Stop"
+msgstr "Zastavit"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Measured: {0} of {1}"
+msgstr "Změřeno: {0} z {1}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The measurement is stopping…"
+msgstr "Měření se zastavuje…"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The measurement is running…"
+msgstr "Měření běží…"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "There is no page to measure. Enter the pages in the settings, or set the base URL of the website."
+msgstr "Není co měřit. Zadejte stránky v nastavení, nebo nastavte základní adresu webu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "not measured yet"
+msgstr "zatím neměřeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Lighthouse performance score (lab)"
+msgstr "Skóre výkonu Lighthouse (laboratoř)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Core Web Vitals of real visitors"
+msgstr "Core Web Vitals skutečných návštěvníků"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "CWV: {0}"
+msgstr "CWV: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Detail"
+msgstr "Detail"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Google does not have enough data from real visitors of this page; lab values are shown."
+msgstr "Google nemá dost dat od skutečných návštěvníků této stránky, proto se zobrazují laboratorní hodnoty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "lab:"
+msgstr "laboratoř:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Last measurement failed:"
+msgstr "Poslední měření selhalo:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "Score: 90–100 good, 50–89 needs improvement, below 50 poor. Core Web Vitals thresholds: LCP up to 2.5 s, INP up to 200 ms and CLS up to 0.1 are good."
+msgstr "Skóre: 90–100 dobré, 50–89 potřebuje zlepšit, pod 50 špatné. Prahy Core Web Vitals: dobré je LCP do 2,5 s, INP do 200 ms a CLS do 0,1."
+
+# Views.PageSpeed.Detail
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Performance"
+msgstr "Výkon"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Accessibility"
+msgstr "Přístupnost"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Best practices"
+msgstr "Osvědčené postupy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "SEO"
+msgstr "SEO"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Largest Contentful Paint (LCP)"
+msgstr "Vykreslení největšího obsahu (LCP)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Cumulative Layout Shift (CLS)"
+msgstr "Kumulativní posun rozvržení (CLS)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Total Blocking Time (TBT)"
+msgstr "Celková doba blokování (TBT)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "First Contentful Paint (FCP)"
+msgstr "První vykreslení obsahu (FCP)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Speed Index"
+msgstr "Index rychlosti"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Back to page speed"
+msgstr "Zpět na rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "This page has not been measured on this device yet."
+msgstr "Tato stránka zatím nebyla na tomto zařízení změřena."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The last measurement ({0}) failed:"
+msgstr "Poslední měření ({0}) selhalo:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The results of the last successful measurement are shown below."
+msgstr "Níže jsou výsledky posledního úspěšného měření."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Lab test (Lighthouse)"
+msgstr "Laboratorní test (Lighthouse)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Measured {0} on Google servers with a simulated device and connection. Lighthouse {1}."
+msgstr "Změřeno {0} na serverech Googlu se simulovaným zařízením a připojením. Lighthouse {1}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The page redirected to {0}."
+msgstr "Stránka přesměrovala na {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Real visitors (Core Web Vitals)"
+msgstr "Skuteční návštěvníci (Core Web Vitals)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The 75th percentile of Chrome users over the last 28 days (Chrome UX Report). This is what Google uses for ranking."
+msgstr "75. percentil uživatelů Chromu za posledních 28 dní (Chrome UX Report). Právě tyto hodnoty Google používá pro řazení."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "This page"
+msgstr "Tato stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Whole website"
+msgstr "Celý web"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "CWV: {0}"
+msgstr "CWV: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Google does not have enough data from real visitors."
+msgstr "Google nemá dost dat od skutečných návštěvníků."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Interaction to Next Paint (INP)"
+msgstr "Odezva na interakci (INP)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Time to First Byte (TTFB)"
+msgstr "Doba do prvního bajtu (TTFB)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Opportunities to speed up"
+msgstr "Příležitosti ke zrychlení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Suggestions from the lab test, sorted by the estimated saving of loading time."
+msgstr "Doporučení z laboratorního testu seřazená podle odhadované úspory času načtení."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Suggestion"
+msgstr "Doporučení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Estimated saving"
+msgstr "Odhadovaná úspora"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Measurement history"
+msgstr "Historie měření"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Date"
+msgstr "Datum"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Real visitors"
+msgstr "Skuteční návštěvníci"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "whole website"
+msgstr "celý web"
+
+# Views.PageSpeedSettings.Edit
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "PageSpeed Insights API key"
+msgstr "API klíč pro PageSpeed Insights"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "An API key is stored. Leave the field empty to keep it."
+msgstr "API klíč je uložený. Pokud ho chcete ponechat, nechte pole prázdné."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Remove the stored key"
+msgstr "Odebrat uložený klíč"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Create the key in Google Cloud Console (APIs & Services → Credentials) and enable the PageSpeed Insights API in the same project. Without a key, Google allows only a few measurements. The key is stored encrypted."
+msgstr "Klíč vytvořte v Google Cloud Console (APIs & Services → Credentials) a ve stejném projektu zapněte PageSpeed Insights API. Bez klíče Google povolí jen několik měření. Klíč se ukládá šifrovaně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Measured pages"
+msgstr "Měřené stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "One page per line: an address, or Name | address. Pick one typical page of each template (home page, article, product, list) – pages built from the same template usually have similar speed. At most {0} pages; each is measured for mobile and desktop."
+msgstr "Jedna stránka na řádek: adresa, nebo Název | adresa. Vyberte jednu typickou stránku z každé šablony (úvodní stránka, článek, produkt, výpis), stránky ze stejné šablony mívají podobnou rychlost. Nejvýše {0} stránek, každá se měří pro mobil i počítač."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "A path starting with / is added to the base URL of the website ({0}). Leave empty to measure only the home page."
+msgstr "Cesta začínající znakem / se připojí k základní adrese webu ({0}). Když pole necháte prázdné, měří se jen úvodní stránka."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "The base URL of the website is not set, so enter absolute addresses."
+msgstr "Základní adresa webu není nastavená, zadávejte proto úplné adresy."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Measure automatically"
+msgstr "Měřit automaticky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Manually only"
+msgstr "Jen ručně"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Every day"
+msgstr "Každý den"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Every week"
+msgstr "Každý týden"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Every 2 weeks"
+msgstr "Každé 2 týdny"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Every 30 days"
+msgstr "Každých 30 dní"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Keep results (days)"
+msgstr "Uchovávat výsledky (dny)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Lab results vary between measurements by a few points; follow the trend rather than a single value."
+msgstr "Laboratorní výsledky se mezi měřeními liší o několik bodů. Sledujte spíš vývoj než jednu hodnotu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "Open page speed"
+msgstr "Otevřít rychlost stránek"
+
+# PageSpeed.PageSpeedSettingsDisplayDriver
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.PageSpeedSettingsDisplayDriver"
+msgid "The API key is not valid."
+msgstr "API klíč není platný."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.PageSpeedSettingsDisplayDriver"
+msgid "Line {0} is not a valid address: {1}. Enter an absolute address (https://…) or a path starting with / (needs the base URL of the site)."
+msgstr "Řádek {0} není platná adresa: {1}. Zadejte úplnou adresu (https://…) nebo cestu začínající znakem / (vyžaduje základní adresu webu)."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.PageSpeedSettingsDisplayDriver"
+msgid "Enter at most {0} pages."
+msgstr "Zadejte nejvýše tolik stránek: {0}."
+
+# Controllers.PageSpeedController
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.PageSpeedController"
+msgid "There is no page to measure. Enter the pages in the settings, or set the base URL of the website."
+msgstr "Není co měřit. Zadejte stránky v nastavení, nebo nastavte základní adresu webu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.PageSpeedController"
+msgid "The measurement has started. One page takes about half a minute."
+msgstr "Měření začalo. Jedna stránka trvá asi půl minuty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.PageSpeedController"
+msgid "A measurement is already running."
+msgstr "Měření už běží."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.PageSpeedController"
+msgid "The measurement will stop after the current page."
+msgstr "Měření se zastaví po dokončení aktuální stránky."
+
+# PageSpeed.Services.PageSpeedTexts
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "Mobile"
+msgstr "Mobil"
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "Desktop"
+msgstr "Počítač"
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "Good"
+msgstr "Dobré"
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "Needs improvement"
+msgstr "Potřebuje zlepšit"
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "Poor"
+msgstr "Špatné"
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The PageSpeed Insights API key is invalid or restricted. Check the key and its restrictions in Google Cloud Console."
+msgstr "API klíč pro PageSpeed Insights je neplatný nebo omezený. Zkontrolujte klíč a jeho omezení v Google Cloud Console."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The PageSpeed Insights API is not enabled in the Google Cloud project of the key."
+msgstr "V projektu Google Cloud, ke kterému klíč patří, není zapnuté PageSpeed Insights API."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The PageSpeed Insights API limit has been reached. Without an API key the limit is very low; with a key try again later."
+msgstr "Byl vyčerpán limit PageSpeed Insights API. Bez API klíče je limit velmi nízký, s klíčem to zkuste později."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "Lighthouse could not measure the page (it did not load or did not render any content)."
+msgstr "Lighthouse stránku nedokázal změřit (nenačetla se nebo nevykreslila žádný obsah)."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "PageSpeed Insights did not respond in time or is temporarily unavailable."
+msgstr "PageSpeed Insights neodpověděl včas nebo je dočasně nedostupný."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The measurement failed."
+msgstr "Měření selhalo."
+
+# AdminMenu
+
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+# ---- Rychlost stránek: historie CrUX, grafy, srovnání ----
+
+# Views.PageSpeed.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Index"
+msgid "The history of real visitors was not loaded:"
+msgstr "Historie skutečných návštěvníků se nenačetla:"
+
+# Views.PageSpeed.Detail
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Good threshold"
+msgstr "Hranice dobré hodnoty"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Poor threshold"
+msgstr "Hranice špatné hodnoty"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Real visitors over time (25 weeks)"
+msgstr "Vývoj u skutečných návštěvníků (25 týdnů)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Each point is the 75th percentile of Chrome users over the 28 days ending on the given date; the points are one week apart (Chrome UX Report). Changes on the website show up gradually."
+msgstr "Každý bod je 75. percentil uživatelů Chromu za 28 dní končících daným dnem, body jsou od sebe týden (Chrome UX Report). Změny na webu se proto projevují postupně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The history was not loaded during the last measurement:"
+msgstr "Při posledním měření se historie nenačetla:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The history needs the API key with the Chrome UX Report API enabled (see the settings)."
+msgstr "Historie potřebuje API klíč se zapnutým Chrome UX Report API (viz nastavení)."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "The history will be loaded during the next measurement."
+msgstr "Historie se načte při příštím měření."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Google does not have the history of this page; only the whole website is shown."
+msgstr "Google nemá historii této stránky, zobrazuje se jen celý web."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Detail"
+msgid "Lab scores over time"
+msgstr "Vývoj laboratorních skóre"
+
+# Views.PageSpeedSettings.Edit
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeedSettings.Edit"
+msgid "For the 25-week history of real visitors, enable also the Chrome UX Report API in the same project. If the key has API restrictions, allow both APIs."
+msgstr "Pro historii skutečných návštěvníků za 25 týdnů zapněte ve stejném projektu také Chrome UX Report API. Pokud má klíč omezení API, povolte obě API."
+
+# PageSpeed.Services.PageSpeedTexts
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The API key is invalid or does not allow the Chrome UX Report API. Check the restrictions of the key in Google Cloud Console."
+msgstr "API klíč je neplatný nebo nepovoluje Chrome UX Report API. Zkontrolujte omezení klíče v Google Cloud Console."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The Chrome UX Report API is not enabled in the Google Cloud project of the key."
+msgstr "V projektu Google Cloud, ke kterému klíč patří, není zapnuté Chrome UX Report API."
+
+msgctxt "PV.GoogleSearchConsoleModule.PageSpeed.Services.PageSpeedTexts"
+msgid "The Chrome UX Report API limit has been reached. Try again later."
+msgstr "Byl vyčerpán limit Chrome UX Report API. Zkuste to později."
+
+# Views.PageSpeed.Compare
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Performance"
+msgstr "Výkon"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Compare the measured pages side by side. Pages built from the same template usually have similar results, so a slow page often means a slow template."
+msgstr "Porovnejte měřené stránky vedle sebe. Stránky ze stejné šablony mívají podobné výsledky, pomalá stránka proto často znamená pomalou šablonu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Device"
+msgstr "Zařízení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "There is no page to measure. Enter the pages in the settings, or set the base URL of the website."
+msgstr "Není co měřit. Zadejte stránky v nastavení, nebo nastavte základní adresu webu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "The pages have not been measured on this device yet."
+msgstr "Stránky zatím nebyly na tomto zařízení změřeny."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Lighthouse performance score"
+msgstr "Skóre výkonu Lighthouse"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Metrics"
+msgstr "Metriky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "LCP and CLS come from real visitors of the page; values marked with an asterisk are from the lab test, because Google does not have enough data from real visitors of the page. INP is measured only for real visitors, TBT only in the lab."
+msgstr "LCP a CLS pocházejí od skutečných návštěvníků stránky. Hodnoty s hvězdičkou jsou z laboratorního testu, protože Google nemá dost dat od skutečných návštěvníků stránky. INP se měří jen u skutečných návštěvníků, TBT jen v laboratoři."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "SEO"
+msgstr "SEO"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Real visitors"
+msgstr "Skuteční návštěvníci"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Measured"
+msgstr "Změřeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "not measured yet"
+msgstr "zatím neměřeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Common opportunities"
+msgstr "Společné příležitosti"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Suggestions that repeat on several pages usually come from a shared part of the template or the whole website (header, fonts, scripts, styles). Fixing them once helps all these pages."
+msgstr "Doporučení, která se opakují na více stránkách, obvykle souvisejí se společnou částí šablony nebo celého webu (hlavička, písma, skripty, styly). Jedna oprava pomůže všem těmto stránkám."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "No suggestion repeats on two or more pages."
+msgstr "Žádné doporučení se neopakuje na dvou a více stránkách."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Suggestion"
+msgstr "Doporučení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Pages"
+msgstr "Stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed.Compare"
+msgid "Largest saving"
+msgstr "Největší úspora"
+
+# Views.PageSpeed._Tabs
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed._Tabs"
+msgid "Overview"
+msgstr "Přehled"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.PageSpeed._Tabs"
+msgid "Page comparison"
+msgstr "Srovnání stránek"
+
+# ---- Rychlost stránek: panel v editoru a widget ----
+
+# Views.Shared._PageSpeedStatus
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "not measured yet"
+msgstr "zatím neměřeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "Lighthouse performance score (lab)"
+msgstr "Skóre výkonu Lighthouse (laboratoř)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "CWV: {0}"
+msgstr "CWV: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "Google does not have enough data from real visitors of this page; lab values are shown."
+msgstr "Google nemá dost dat od skutečných návštěvníků této stránky, proto se zobrazují laboratorní hodnoty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "lab:"
+msgstr "laboratoř:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "Last measurement failed:"
+msgstr "Poslední měření selhalo:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "Measured: {0}"
+msgstr "Změřeno: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._PageSpeedStatus"
+msgid "Page speed detail"
+msgstr "Detail rychlosti"
+
+# Views.ContentPanel.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+# Widgets.GoogleSearchConsoleWidgetPartDisplayDriver
+
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "The Page speed feature is not enabled."
+msgstr "Funkce Rychlost stránek není zapnutá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+# Views.GoogleSearchConsoleWidgetPart.Edit
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Page speed (score and Core Web Vitals of the measured pages)"
+msgstr "Rychlost stránek (skóre a Core Web Vitals měřených stránek)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Page speed does not use the period; it shows the last measurement."
+msgstr "Rychlost stránek období nepoužívá, ukazuje poslední měření."
+
+# Views.GoogleSearchConsoleWidget
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "There is no page to measure. Enter the pages in the page speed settings."
+msgstr "Není co měřit. Zadejte stránky v nastavení rychlosti stránek."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Mobile"
+msgstr "Mobil"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Desktop"
+msgstr "Počítač"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Core Web Vitals of real visitors"
+msgstr "Core Web Vitals skutečných návštěvníků"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Page speed"
+msgstr "Rychlost stránek"

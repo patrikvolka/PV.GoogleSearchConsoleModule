@@ -12,11 +12,12 @@ Modul **Google Search Console Dashboard** zobrazuje přímo v administraci, jak 
 - na které dotazy se zobrazuje víc stránek webu najednou a navzájem si konkurují (kanibalizace),
 - podrobnosti o jedné stránce nebo jednom dotazu,
 - jak web vidí robot a co na stránkách opravit: nefunkční stránky a odkazy, titulky, popisy, nadpisy, strukturovaná data a skóre webu (SEO audit),
-- které publikované stránky má Google v indexu a proč ostatní ne (indexace).
+- které publikované stránky má Google v indexu a proč ostatní ne (indexace),
+- jak rychle se vybrané stránky načítají skutečným návštěvníkům a v testu Lighthouse (rychlost stránek).
 
 Volitelně umí tato data ukázat i jako widgety na úvodní stránce administrace a přímo v editoru stránky, kterou právě upravujete.
 
-Modul data jen čte. Nic v Search Console nemění a neodesílá do Googlu žádné stránky. Jedinou výjimkou je odeslání sitemapy, které musíte v nastavení výslovně povolit (kapitola 11).
+Modul data jen čte. Nic v Search Console nemění a neodesílá do Googlu žádné stránky (měření rychlosti jen posílá službě PageSpeed Insights adresy stránek, které chcete změřit). Jedinou výjimkou je odeslání sitemapy, které musíte v nastavení výslovně povolit (kapitola 11).
 
 Technické podrobnosti pro vývojáře jsou v [README.cs.md](README.cs.md).
 
@@ -26,10 +27,10 @@ Technické podrobnosti pro vývojáře jsou v [README.cs.md](README.cs.md).
 
 Budete potřebovat:
 
-- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 14),
+- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 15),
 - web ověřený v **Google Search Console** a v něm oprávnění **Vlastník**, abyste mohli přidat přístup pro web,
 - Google účet s přístupem do **Google Cloud Console**,
-- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu** pro procházení webu **Google Search Console – SEO audit webu** a pro kontrolu indexace **Google Search Console – indexace**.
+- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu**, pro procházení webu **Google Search Console – SEO audit webu**, pro kontrolu indexace **Google Search Console – indexace** a pro měření rychlosti **Google Search Console – rychlost stránek**.
 
 Modul je zdarma (licence MIT) a nevyžaduje licenční klíč.
 
@@ -87,7 +88,7 @@ Po uložení se klíč uloží **šifrovaně** a už se nikdy nezobrazí. Místo
 ### Otestování a uložení
 
 - **Otestovat připojení** vyzkouší hodnoty, které jsou právě ve formuláři. Nemusíte je nejdřív ukládat. Výsledek se zobrazí jako vyskakovací zpráva, stejně jako ostatní zprávy administrace.
-- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 15).
+- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 16).
 - Když je některé pole vyplněné špatně, zobrazí se pod ním červená chyba a **nic se neuloží**. Klíč v takovém případě vložte znovu, z bezpečnostních důvodů se do formuláře nevrací.
 - Tlačítko **Zobrazit přehled** otevře přehled dat.
 
@@ -234,7 +235,9 @@ Když je zapnutý i **SEO audit** (kapitola 10), panel pod daty Search Console u
 
 Když je zapnutá i **indexace** (kapitola 11), panel ukáže sekci **Indexace v Googlu**: zda je stránka v indexu, stav podle Googlu, kdy ji Google naposledy procházel a kdy ji modul zkontroloval, a upozornění, když Google zvolil jinou kanonickou adresu. Tlačítko **Detail indexace** otevře podrobnosti v novém okně. Sekce chybí, dokud modul stránku nesleduje (nejpozději do hodiny po publikování).
 
-Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 14).
+Když je zapnutá i **rychlost stránek** (kapitola 12) a stránka je mezi měřenými stránkami, panel ukáže sekci **Rychlost stránek**: pro mobil i počítač skóre výkonu, hodnocení Core Web Vitals a hodnoty LCP, INP a CLS (bez dat skutečných návštěvníků laboratorní hodnoty s označením **laboratoř:**), kdy byla stránka změřena, a případnou chybu posledního měření. Tlačítko **Detail rychlosti** otevře podrobnosti v novém okně. U stránek, které se neměří, sekce chybí.
+
+Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 15).
 
 ## 10. SEO audit webu
 
@@ -411,7 +414,88 @@ Sitemapa je seznam stránek webu pro vyhledávače. Google díky ní rychleji na
 
 Kontrola indexace nežádá o indexaci jednotlivých stránek a kromě výslovného odeslání sitemapy (viz výše) nic neodesílá Googlu, jen čte stav. O indexaci stránky můžete požádat ručně v Search Console (tlačítko **Search Console** u stránky, pak **Požádat o indexování**).
 
-## 12. Widgety na úvodní stránce administrace
+## 12. Rychlost stránek
+
+Se zapnutou funkcí **Google Search Console – rychlost stránek** modul měří vybrané stránky službou Google **PageSpeed Insights**, stejně jako web [pagespeed.web.dev](https://pagespeed.web.dev/). Každá stránka se měří zvlášť pro mobil a pro počítač. Výsledek má dvě části:
+
+- **Skuteční návštěvníci (Core Web Vitals):** jak rychle se stránka načítala uživatelům Chromu za posledních 28 dní. Právě tyto hodnoty Google používá jako jeden ze signálů pro řazení ve vyhledávání. Google je má jen u stránek s dostatečnou návštěvností. U méně navštěvovaných stránek ukáže aspoň hodnoty za celý web, u malých webů nemusí mít ani ty.
+- **Laboratorní test (Lighthouse):** jednorázové načtení stránky na serverech Googlu se simulovaným telefonem nebo počítačem. Dává skóre **Výkon**, **Přístupnost**, **Osvědčené postupy** a **SEO** (0–100) a doporučení, co stránku zrychlí.
+
+Funkce nepotřebuje připojení k Search Console, servisní účet ani ověřený web. Měřit lze jen stránky dostupné z internetu.
+
+### Příprava: API klíč
+
+Bez klíče Google povolí jen několik měření a ta často končí chybou vyčerpaného limitu. Klíč je zdarma:
+
+1. V [Google Cloud Console](https://console.cloud.google.com/) otevřete projekt (může to být stejný projekt jako pro servisní účet).
+2. V **APIs & Services → Library** vyhledejte **PageSpeed Insights API** a klikněte na **Enable**. Stejně zapněte i **Chrome UX Report API**: z něj modul načítá vývoj u skutečných návštěvníků za 25 týdnů. Bez něj měření funguje, jen chybí grafy vývoje.
+3. V **APIs & Services → Credentials** klikněte na **Create credentials → API key** a klíč zkopírujte.
+4. Doporučujeme klíč omezit: u klíče zvolte v **API restrictions** jen **PageSpeed Insights API** a **Chrome UX Report API**. Omezení podle webových stránek (HTTP referrer) nepoužívejte, měření běží ze serveru.
+
+### Nastavení rychlosti stránek
+
+Otevřete **Nastavení → Integrace → Google Search Console**. Pod nastavením indexace je sekce **Rychlost stránek**:
+
+| Pole | Co zadat |
+| --- | --- |
+| **API klíč pro PageSpeed Insights** | Klíč z předchozího kroku. Ukládá se šifrovaně a po uložení se už nezobrazuje. Když necháte pole prázdné, uložený klíč zůstane. Zaškrtnutím **Odebrat uložený klíč** ho smažete. |
+| **Měřené stránky** | Jedna stránka na řádek: adresa, nebo `Název \| adresa` (například `Článek \| /blog/muj-clanek`). Cesta začínající `/` se připojí k základní adrese webu. Nejvýše 20 stránek. Když pole necháte prázdné, měří se jen úvodní stránka. |
+| **Měřit automaticky** | **Jen ručně**, **Každý den**, **Každý týden** (výchozí), **Každé 2 týdny** nebo **Každých 30 dní**. |
+| **Uchovávat výsledky (dny)** | Jak dlouho se drží historie měření (30 až 730 dní, výchozí 400). Starší výsledky se mažou. |
+
+**Které stránky vybrat:** stránky postavené ze stejné šablony (například všechny články) mívají podobnou rychlost. Stačí proto vybrat jednu typickou stránku z každé šablony: úvodní stránku, článek, produkt, výpis článků nebo produktů, kontakt. Měřit všechny stránky webu nemá smysl.
+
+Nastavení uložte tlačítkem **Uložit**. Tlačítko **Otevřít rychlost stránek** vede na přehled.
+
+### Přehled rychlosti
+
+Přehled otevřete v **Nástroje → Analytika → Google Search Console → Rychlost stránek**.
+
+- Záložky **Přehled** a **Srovnání stránek** (viz níže).
+- Nahoře je stav posledního měření (kdy proběhlo, kolik měření se povedlo a kolik selhalo) a termín dalšího automatického měření.
+- Tlačítko **Změřit teď** spustí měření hned (oprávnění *Spravovat*). Jedna stránka trvá asi půl minuty, 5 stránek na mobilu i počítači tedy asi 5 minut. Průběh se ukazuje na stránce, můžete ji ale zavřít, měření doběhne samo. Tlačítko **Zastavit** měření ukončí po aktuální stránce.
+- Po měření stránek modul načte i vývoj u skutečných návštěvníků (Chrome UX Report). Google ho aktualizuje jednou týdně, proto se znovu načítá nejvýše jednou za 3 dny. Když se nenačte (například není zapnuté Chrome UX Report API), ukáže se žlutá hláška **Historie skutečných návštěvníků se nenačetla** s důvodem.
+- Tabulka ukazuje pro každou stránku sloupec **Mobil** a **Počítač**:
+  - barevné skóre výkonu z laboratorního testu: **90–100** zelené (dobré), **50–89** oranžové (potřebuje zlepšit), **pod 50** červené (špatné);
+  - **CWV** s celkovým hodnocením Core Web Vitals skutečných návštěvníků (**Dobré**, **Potřebuje zlepšit**, **Špatné**) a hodnoty LCP, INP a CLS;
+  - když Google nemá data návštěvníků, je místo nich označení **laboratoř:** a hodnoty LCP, TBT a CLS z testu;
+  - odkaz **Detail**.
+
+Co znamenají zkratky:
+
+| Metrika | Co měří | Dobré |
+| --- | --- | --- |
+| **LCP** – vykreslení největšího obsahu | kdy se zobrazí hlavní obsah stránky (velký obrázek nebo blok textu) | do 2,5 s |
+| **INP** – odezva na interakci | jak rychle stránka zareaguje na kliknutí nebo psaní (jen skuteční návštěvníci) | do 200 ms |
+| **CLS** – kumulativní posun rozvržení | jak moc obsah při načítání poskakuje | do 0,1 |
+| **TBT** – celková doba blokování | jak dlouho je stránka v testu zaneprázdněná skripty a nereaguje (laboratorní náhrada INP) | do 200 ms |
+| **FCP** – první vykreslení obsahu | kdy se zobrazí první text nebo obrázek | do 1,8 s |
+| **TTFB** – doba do prvního bajtu | jak rychle odpoví server | do 0,8 s |
+
+### Detail stránky
+
+Odkaz **Detail** otevře podrobnosti jedné stránky. Záložky **Mobil** a **Počítač** přepínají zařízení.
+
+- **Laboratorní test (Lighthouse):** čtyři skóre a hodnoty LCP, CLS, TBT, FCP a Index rychlosti. Když stránka přesměrovala na jinou adresu, je tu upozornění.
+- **Skuteční návštěvníci (Core Web Vitals):** hodnoty za **tuto stránku** a za **celý web**. Jde o 75. percentil: tři čtvrtiny návštěv byly stejně rychlé nebo rychlejší.
+- **Vývoj u skutečných návštěvníků (25 týdnů):** grafy LCP, INP a CLS za posledních 25 týdnů pro tuto stránku (modře) a celý web (šedě). Zelená a červená přerušovaná čára jsou hranice dobré a špatné hodnoty. Každý bod shrnuje 28 dní, změny na webu se proto v grafu projeví postupně během několika týdnů. Grafy potřebují API klíč se zapnutým Chrome UX Report API. U stránky s malou návštěvností ukáže Google jen celý web.
+- **Příležitosti ke zrychlení:** doporučení z testu (například zmenšit obrázky nebo odložit skripty) s odhadovanou úsporou času. Texty doporučení jsou v jazyce webu, který dodává Google.
+- **Vývoj laboratorních skóre:** graf čtyř skóre z posledních úspěšných měření (od dvou měření).
+- **Historie měření:** výsledky posledních měření včetně neúspěšných.
+
+Laboratorní skóre se mezi jednotlivými měřeními liší o několik bodů, i když se na webu nic nezměnilo. Sledujte spíš vývoj než jednu hodnotu. Data skutečných návštěvníků se po úpravě webu mění postupně, protože zahrnují posledních 28 dní.
+
+### Srovnání stránek
+
+Záložka **Srovnání stránek** ukazuje všechny měřené stránky vedle sebe. Tlačítka **Mobil** a **Počítač** přepínají zařízení.
+
+- **Skóre výkonu Lighthouse:** sloupcový graf se skóre každé stránky, barva odpovídá hodnocení (zelená, oranžová, červená).
+- **Metriky:** tabulka se skóre výkonu a SEO, LCP, INP, CLS, TBT a hodnocením Core Web Vitals. LCP a CLS jsou od skutečných návštěvníků. Hodnota s hvězdičkou je z laboratorního testu, protože Google pro stránku nemá dost dat. Název stránky otevře detail.
+- **Společné příležitosti:** doporučení, která se objevila aspoň na dvou stránkách, s počtem a názvy stránek a největší odhadovanou úsporou. Taková doporučení obvykle souvisejí s částí, kterou mají stránky společnou (hlavička, písma, skripty, styly šablony). Jedna oprava pak zrychlí všechny tyto stránky.
+
+Když je jedna šablona výrazně pomalejší než ostatní, začněte jejím detailem a doporučeními v něm.
+
+## 13. Widgety na úvodní stránce administrace
 
 Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete data zobrazit i na úvodní stránce administrace (Admin Dashboard).
 
@@ -422,32 +506,34 @@ Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete da
    - **Nejčastější vyhledávací dotazy**,
    - **Nejlepší stránky ve vyhledávání**,
    - **Vyhledávání podle zemí**,
-   - **Vyhledávání podle zařízení**.
-4. Zvolte **Období**: **Podle nastavení modulu**, nebo posledních 7, 28, 90, 180 či 365 dní. Widget uložte.
+   - **Vyhledávání podle zařízení**,
+   - **Rychlost stránek** (jen se zapnutou funkcí **Google Search Console – rychlost stránek**): měřené stránky se skóre výkonu pro mobil a počítač a barevnou tečkou s hodnocením Core Web Vitals skutečných návštěvníků. Nepotřebuje připojení k Search Console.
+4. Zvolte **Období**: **Podle nastavení modulu**, nebo posledních 7, 28, 90, 180 či 365 dní. Rychlost stránek období nepoužívá, ukazuje poslední měření. Widget uložte.
 
-Widget můžete přidat víckrát, například jeden s výkonem a druhý s nejčastějšími dotazy. Velikost a pořadí widgetů nastavíte v režimu úprav dashboardu. Štítek vpravo nahoře ukazuje délku období (po najetí myší i přesná data). Tlačítko **Přehled Google Search Console** otevře celý přehled se stejným obdobím.
+Widget můžete přidat víckrát, například jeden s výkonem a druhý s nejčastějšími dotazy. Velikost a pořadí widgetů nastavíte v režimu úprav dashboardu. Štítek vpravo nahoře ukazuje délku období (po najetí myší i přesná data). Tlačítko **Přehled Google Search Console** otevře celý přehled se stejným obdobím, u widgetu rychlosti tlačítko **Rychlost stránek** její přehled.
 
-Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 15). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
+Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 16). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
 
-## 13. Bezpečnost klíče
+## 14. Bezpečnost klíče
 
 - Klíč servisního účtu je v databázi webu uložený šifrovaně a v administraci se nikdy nezobrazuje.
 - Servisní účet potřebuje v Search Console jen oprávnění ke čtení (**Omezené**). Oprávnění **Úplné** mu dejte, jen pokud chcete z modulu odesílat sitemapy. Nedávejte mu roli Vlastník.
 - Šifrovací klíče jsou uložené u webu (ve složce `App_Data`). Když se web přesune na jiný server bez této složky, nebo se nastavení přenese na jiný web, klíč nepůjde přečíst a přehled se bude chovat jako nenakonfigurovaný. Stačí v nastavení vložit klíč znovu.
+- API klíč pro PageSpeed Insights je také uložený šifrovaně a v administraci se nezobrazuje. Když unikne, smažte ho v Google Cloud Console, vytvořte nový a vložte ho do nastavení.
 - Když klíč někdo mohl vidět (třeba ležel ve sdílené složce), vytvořte v Google Cloud Console u servisního účtu nový klíč, vložte ho do nastavení a starý klíč v Google Cloud Console smažte.
 
-## 14. Kdo smí modul používat
+## 15. Kdo smí modul používat
 
 Role **Administrator** má přístup automaticky. Jiné roli oprávnění přidělíte v **Zabezpečení → Role**:
 
 | Oprávnění | Co povoluje |
 | --- | --- |
-| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy |
-| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap; zahrnuje i zobrazení přehledu a widgetů |
+| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy, přehled a detail rychlosti stránek |
+| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti; zahrnuje i zobrazení přehledu a widgetů |
 
 Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *Spravovat* neotevře, přidejte jí také oprávnění ke správě nastavení webu. Pro widgety na úvodní stránce potřebuje role přístup k úvodní stránce administrace a oprávnění zobrazit obsah typu **Google Search Console**.
 
-## 15. Časté problémy
+## 16. Časté problémy
 
 | Hláška nebo problém | Řešení |
 | --- | --- |
@@ -471,7 +557,7 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Panel píše, že položka není publikovaná | Google zná jen publikované stránky. Po publikování se data objeví, až Google stránku najde (obvykle za několik dní až týdnů). |
 | Panel nemá žádná data, i když stránka ve vyhledávání je | Zkontrolujte, že property v nastavení odpovídá adrese webu (kapitola 3). Po změně adresy stránky Google zná zatím jen starou adresu, data pro novou přibudou postupně. |
 | Názvy zemí jsou anglicky | Prohlížeč má vypnutý JavaScript nebo je velmi starý. České názvy doplňuje prohlížeč. |
-| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 13). Vložte klíč znovu. |
+| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 14). Vložte klíč znovu. |
 | Položka **SEO audit** v menu chybí | Není zapnutá funkce **Google Search Console – SEO audit webu**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
 | **Výchozí adresa není nastavená** | V nastavení auditu vyplňte **Výchozí adresu**, nebo v **Nastavení → Obecné** základní URL webu (kapitola 10). |
 | Tlačítko **Spustit audit** chybí | Audit může spouštět jen uživatel s oprávněním **Spravovat Google Search Console**. |
@@ -494,3 +580,15 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Stránky zůstávají **Zatím nezkontrolováno** | Automatická kontrola je vypnutá, denní limit je vyčerpaný, nebo se kontroly zastavily kvůli chybě (červená hláška nahoře v přehledu). Velký web se kontroluje postupně několik dní. |
 | Kontrola stránky selhala: **Google adresu nezkontroloval** | Adresa stránky nepatří do property v Search Console (např. jiná doména nebo `www`). Zkontrolujte property (kapitola 2, krok 3) a základní URL webu. |
 | Stav podle Googlu je anglicky | Google vrátil stav, který modul zatím nezná. Význam najdete v nápovědě Search Console. |
+| Položka **Rychlost stránek** v menu chybí | Není zapnutá funkce **Google Search Console – rychlost stránek**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
+| **Není co měřit** | V nastavení rychlosti nejsou zadané stránky a není nastavená základní adresa webu (**Nastavení → Obecné**). Zadejte stránky úplnými adresami (kapitola 12). |
+| **API klíč pro PageSpeed Insights je neplatný nebo omezený** | Klíč byl smazán nebo má omezení, které měření nepovolí (například omezení podle HTTP referreru). Zkontrolujte klíč v Google Cloud Console (kapitola 12). |
+| **V projektu Google Cloud, ke kterému klíč patří, není zapnuté PageSpeed Insights API** | V projektu klíče zapněte PageSpeed Insights API (kapitola 12, krok 2). |
+| **Byl vyčerpán limit PageSpeed Insights API** | Bez klíče je limit velmi nízký, zadejte API klíč. S klíčem zkuste měření později. |
+| **Lighthouse stránku nedokázal změřit** | Stránka není dostupná z internetu (například web na vývojovém počítači nebo za heslem), vrací chybu, nebo se nevykreslila včas. Ověřte adresu na [pagespeed.web.dev](https://pagespeed.web.dev/). |
+| **Historie skutečných návštěvníků se nenačetla: … není zapnuté Chrome UX Report API** | V projektu API klíče zapněte Chrome UX Report API a pokud má klíč omezení API, povolte ho i tam (kapitola 12). Historie se načte při příštím měření. |
+| Detail píše **Historie se načte při příštím měření** | Historie se načítá po měření stránek. Klikněte na **Změřit teď**, nebo počkejte na automatické měření. |
+| Panel v editoru neukazuje sekci **Rychlost stránek** | Stránka není mezi měřenými stránkami v nastavení rychlosti (kapitola 12), nebo funkce **Google Search Console – rychlost stránek** není zapnutá. Adresa v nastavení musí odpovídat adrese stránky (na `https`, `www` a lomítku na konci nezáleží). |
+| Widget **Rychlost stránek** píše **Funkce Rychlost stránek není zapnutá** | Zapněte funkci **Google Search Console – rychlost stránek**, nebo widget přepněte na jiná data. |
+| U stránky chybí data skutečných návštěvníků | Stránka nemá dost návštěv z Chromu. Google pak ukáže jen hodnoty celého webu, u malých webů ani ty. Laboratorní test funguje vždy. |
+| Skóre se mezi měřeními liší, i když se nic nezměnilo | Je to normální, laboratorní test kolísá o několik bodů. Sledujte vývoj v historii měření. |

@@ -12,11 +12,12 @@ The **Google Search Console Dashboard** module shows right in the admin how your
 - which queries show several pages of the site at once that compete with each other (cannibalization),
 - details of a single page or a single query,
 - how a crawler sees the site and what to fix on its pages: broken pages and links, titles, descriptions, headings, structured data and a site score (SEO audit),
-- which published pages Google has in its index and why the others are not (indexing).
+- which published pages Google has in its index and why the others are not (indexing),
+- how fast selected pages load for real visitors and in the Lighthouse test (page speed).
 
 Optionally, it can also show this data as widgets on the admin home page and right in the editor of the page you are editing.
 
-The module only reads data. It never changes anything in Search Console and never submits pages to Google. The only exception is submitting a sitemap, which you have to allow explicitly in the settings (section 11).
+The module only reads data. It never changes anything in Search Console and never submits pages to Google (the page speed measurement only sends the addresses of the pages you want to measure to the PageSpeed Insights service). The only exception is submitting a sitemap, which you have to allow explicitly in the settings (section 11).
 
 Technical details for developers are in [README.md](README.md).
 
@@ -26,10 +27,10 @@ Technical details for developers are in [README.md](README.md).
 
 You will need:
 
-- access to the site admin with the **Administrator** role (or the permissions described in section 14),
+- access to the site admin with the **Administrator** role (or the permissions described in section 15),
 - the website verified in **Google Search Console**, with **Owner** permission there, so that you can grant access to the website,
 - a Google account with access to **Google Cloud Console**,
-- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit) and for the indexing check **Google Search Console – indexace** (indexing).
+- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit), for the indexing check **Google Search Console – indexace** (indexing) and for measuring speed **Google Search Console – rychlost stránek** (page speed).
 
 The module is free (MIT license) and needs no license key.
 
@@ -87,7 +88,7 @@ After saving, the key is stored **encrypted** and is never shown again. Instead 
 ### Testing and saving
 
 - **Test Connection** tries the values currently in the form. You do not have to save them first. The result appears as a pop-up message, like other admin messages.
-- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 15).
+- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 16).
 - If a field is filled in incorrectly, a red error appears under it and **nothing is saved**. In that case paste the key again; for security reasons it is not returned to the form.
 - The **View dashboard** button opens the data overview.
 
@@ -234,7 +235,9 @@ When the **SEO audit** (section 10) is enabled too, the panel shows below the Se
 
 When **indexing** (section 11) is enabled too, the panel shows the **Indexing in Google** section: whether the page is in the index, the status reported by Google, when Google last crawled the page and when the module inspected it, and a warning when Google chose a different canonical address. The **Indexing detail** button opens the details in a new window. The section is missing until the module tracks the page (at most an hour after publishing).
 
-Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 14).
+When **page speed** (section 12) is enabled too and the page is among the measured pages, the panel shows the **Page speed** section: for mobile and desktop the performance score, the Core Web Vitals assessment and the LCP, INP and CLS values (without data from real visitors, lab values marked **lab:**), when the page was measured, and the error of the last measurement, if any. The **Page speed detail** button opens the details in a new window. Pages that are not measured have no such section.
+
+Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 15).
 
 ## 10. Website SEO audit
 
@@ -411,7 +414,88 @@ A sitemap is a list of the site's pages for search engines; it helps Google find
 
 The indexing check does not request indexing of individual pages, and apart from an explicit sitemap submission (see above) it sends nothing to Google; it only reads the status. You can request indexing of a page manually in Search Console (the **Search Console** button next to the page, then **Request indexing**).
 
-## 12. Widgets on the admin home page
+## 12. Page speed
+
+With the **Google Search Console – rychlost stránek** (page speed) feature enabled, the module measures selected pages with Google **PageSpeed Insights**, the same as the [pagespeed.web.dev](https://pagespeed.web.dev/) website. Each page is measured separately for mobile and for desktop. The result has two parts:
+
+- **Real visitors (Core Web Vitals):** how fast the page loaded for Chrome users over the last 28 days. Google uses exactly these values as one of the ranking signals in search. Google has them only for pages with enough traffic. For pages with less traffic it shows at least the values of the whole website; small websites may have neither.
+- **Lab test (Lighthouse):** a one-off load of the page on Google servers with a simulated phone or computer. It gives the **Performance**, **Accessibility**, **Best practices** and **SEO** scores (0–100) and suggestions on what makes the page faster.
+
+The feature does not need the connection to Search Console, a service account or a verified website. Only pages available from the internet can be measured.
+
+### Preparation: API key
+
+Without a key, Google allows only a few measurements and they often end with an exhausted limit. The key is free:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), open a project (it can be the same project as for the service account).
+2. In **APIs & Services → Library**, search for **PageSpeed Insights API** and click **Enable**. Enable the **Chrome UX Report API** the same way: the module loads the 25-week history of real visitors from it. Without it, measuring works; only the history charts are missing.
+3. In **APIs & Services → Credentials**, click **Create credentials → API key** and copy the key.
+4. We recommend restricting the key: in **API restrictions**, choose only **PageSpeed Insights API** and **Chrome UX Report API**. Do not use website restrictions (HTTP referrer); the measurement runs from the server.
+
+### Page speed settings
+
+Open **Settings → Integrations → Google Search Console**. Below the indexing settings there is the **Page speed** section:
+
+| Field | What to enter |
+| --- | --- |
+| **PageSpeed Insights API key** | The key from the previous step. It is stored encrypted and is not shown after saving. If you leave the field empty, the stored key stays. Check **Remove the stored key** to delete it. |
+| **Measured pages** | One page per line: an address, or `Name \| address` (e.g. `Article \| /blog/my-article`). A path starting with `/` is added to the base URL of the site. At most 20 pages. If you leave the field empty, only the home page is measured. |
+| **Measure automatically** | **Manually only**, **Every day**, **Every week** (default), **Every 2 weeks** or **Every 30 days**. |
+| **Keep results (days)** | How long the measurement history is kept (30 to 730 days, default 400). Older results are deleted. |
+
+**Which pages to choose:** pages built from the same template (e.g. all articles) usually have similar speed. So it is enough to pick one typical page of each template: the home page, an article, a product, a list of articles or products, contact. Measuring all pages of the site makes no sense.
+
+Save the settings with **Save**. The **Open page speed** button leads to the overview.
+
+### Page speed overview
+
+Open **Tools → Analytics → Google Search Console → Page speed**.
+
+- The **Overview** and **Page comparison** tabs (see below).
+- At the top is the status of the last measurement (when it ran, how many measurements succeeded and how many failed) and the date of the next automatic measurement.
+- The **Measure now** button starts the measurement right away (*manage* permission). One page takes about half a minute, so 5 pages on mobile and desktop take about 5 minutes. The progress is shown on the page, but you can close it; the measurement finishes by itself. The **Stop** button ends the measurement after the current page.
+- After measuring the pages, the module also loads the history of real visitors (Chrome UX Report). Google updates it once a week, so it is loaded again at most once every 3 days. If it is not loaded (e.g. the Chrome UX Report API is not enabled), a yellow message **The history of real visitors was not loaded** shows the reason.
+- The table shows a **Mobile** and a **Desktop** column for each page:
+  - the colored performance score from the lab test: **90–100** green (good), **50–89** orange (needs improvement), **below 50** red (poor);
+  - **CWV** with the overall Core Web Vitals assessment of real visitors (**Good**, **Needs improvement**, **Poor**) and the LCP, INP and CLS values;
+  - when Google has no data from visitors, **lab:** and the LCP, TBT and CLS values from the test are shown instead;
+  - the **Detail** link.
+
+What the abbreviations mean:
+
+| Metric | What it measures | Good |
+| --- | --- | --- |
+| **LCP** – Largest Contentful Paint | when the main content of the page appears (a large image or a block of text) | up to 2.5 s |
+| **INP** – Interaction to Next Paint | how fast the page responds to a click or typing (real visitors only) | up to 200 ms |
+| **CLS** – Cumulative Layout Shift | how much the content jumps around while loading | up to 0.1 |
+| **TBT** – Total Blocking Time | how long the page is busy with scripts and does not respond in the test (lab substitute for INP) | up to 200 ms |
+| **FCP** – First Contentful Paint | when the first text or image appears | up to 1.8 s |
+| **TTFB** – Time to First Byte | how fast the server responds | up to 0.8 s |
+
+### Page detail
+
+The **Detail** link opens the details of one page. The **Mobile** and **Desktop** tabs switch the device.
+
+- **Lab test (Lighthouse):** four scores and the LCP, CLS, TBT, FCP and Speed Index values. A warning is shown when the page redirected to another address.
+- **Real visitors (Core Web Vitals):** values for **This page** and the **Whole website**. It is the 75th percentile: three quarters of the visits were as fast or faster.
+- **Real visitors over time (25 weeks):** charts of LCP, INP and CLS over the last 25 weeks for this page (blue) and the whole website (grey). The green and red dashed lines are the thresholds of a good and a poor value. Each point summarizes 28 days, so changes on the site show in the chart gradually over several weeks. The charts need the API key with the Chrome UX Report API enabled. For a page with little traffic, Google shows only the whole website.
+- **Opportunities to speed up:** suggestions from the test (e.g. shrink images or defer scripts) with the estimated time saving. The texts of the suggestions come from Google in the language of the site.
+- **Lab scores over time:** a chart of the four scores from the latest successful measurements (from two measurements on).
+- **Measurement history:** results of the latest measurements, including failed ones.
+
+The lab scores vary by a few points between measurements even when nothing changed on the site. Follow the trend rather than a single value. Data from real visitors changes gradually after an update of the site, because it covers the last 28 days.
+
+### Page comparison
+
+The **Page comparison** tab shows all measured pages side by side. The **Mobile** and **Desktop** buttons switch the device.
+
+- **Lighthouse performance score:** a bar chart with the score of each page; the color matches the assessment (green, orange, red).
+- **Metrics:** a table with the performance and SEO scores, LCP, INP, CLS, TBT and the Core Web Vitals assessment. LCP and CLS come from real visitors. A value with an asterisk is from the lab test, because Google does not have enough data for the page. The page name opens the detail.
+- **Common opportunities:** suggestions that appeared on at least two pages, with the number and names of the pages and the largest estimated saving. Such suggestions usually come from a part the pages share (the header, fonts, scripts, styles of the template). One fix then speeds up all these pages.
+
+When one template is much slower than the others, start with its detail and the suggestions in it.
+
+## 13. Widgets on the admin home page
 
 With the **Google Search Console – widgety dashboardu** feature enabled, you can also show the data on the admin home page (Admin Dashboard).
 
@@ -422,32 +506,34 @@ With the **Google Search Console – widgety dashboardu** feature enabled, you c
    - **Top search queries**,
    - **Top pages in search**,
    - **Search by country**,
-   - **Search by device**.
-4. Choose the **Time period**: **As in the module settings**, or the last 7, 28, 90, 180 or 365 days. Save the widget.
+   - **Search by device**,
+   - **Page speed (score and Core Web Vitals of the measured pages)** (only with the **Google Search Console – rychlost stránek** feature enabled): the measured pages with the performance score for mobile and desktop and a colored dot with the Core Web Vitals assessment of real visitors. It does not need the connection to Search Console.
+4. Choose the **Time period**: **As in the module settings**, or the last 7, 28, 90, 180 or 365 days. Page speed does not use the period; it shows the last measurement. Save the widget.
 
-You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period.
+You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period; in the page speed widget, the **Page speed** button opens its overview.
 
-If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 15). Users who may manage the module also see a **Settings** link next to the message.
+If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 16). Users who may manage the module also see a **Settings** link next to the message.
 
-## 13. Key security
+## 14. Key security
 
 - The service account key is stored encrypted in the site database and is never shown in the admin.
 - The service account needs only read permission in Search Console (**Restricted**). Give it the **Full** permission only if you want to submit sitemaps from the module. Do not give it the Owner role.
 - The encryption keys are stored with the site (in the `App_Data` folder). If the site is moved to another server without this folder, or the settings are transferred to another site, the key cannot be read and the dashboard behaves as not configured. Just paste the key into the settings again.
+- The PageSpeed Insights API key is stored encrypted too and is not shown in the admin. If it leaks, delete it in Google Cloud Console, create a new one and paste it into the settings.
 - If someone may have seen the key (e.g. it was in a shared folder), create a new key for the service account in Google Cloud Console, paste it into the settings and delete the old key in Google Cloud Console.
 
-## 14. Who may use the module
+## 15. Who may use the module
 
 The **Administrator** role has access automatically. Grant permissions to other roles in **Security → Roles**:
 
 | Permission | What it allows |
 | --- | --- |
-| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps |
-| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps; includes viewing the dashboard and widgets |
+| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps, the page speed overview and detail |
+| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps, starting and stopping the page speed measurement; includes viewing the dashboard and widgets |
 
 The settings page is additionally guarded by Orchard Core: if a role with the *manage* permission cannot open it, also give it the permission to manage site settings. For the home page widgets, the role needs access to the admin home page and permission to view content of the **Google Search Console** type.
 
-## 15. Common problems
+## 16. Common problems
 
 | Message or problem | Solution |
 | --- | --- |
@@ -471,7 +557,7 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The panel has no data although the page is in search | Check that the property in the settings matches the site address (section 3). After the page address changes, Google knows only the old address for a while; data for the new one comes gradually. |
 | Opportunities are empty | The site had few impressions in the selected period (a query or page needs at least 20), or no queries or pages meet the conditions. Try a longer period, e.g. 90 days. |
 | Country names are in English | The browser has JavaScript disabled or is very old. Localized names are provided by the browser. |
-| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 13). Paste the key again. |
+| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 14). Paste the key again. |
 | The **SEO audit** menu item is missing | The **Google Search Console – SEO audit webu** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
 | **The start address is not set.** | Fill in the **Start address** in the audit settings, or the base URL of the site in **Settings → General** (section 10). |
 | The **Run audit now** button is missing | Only users with the **Spravovat Google Search Console** (manage) permission can start the audit. |
@@ -494,3 +580,15 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | Pages stay **Not inspected yet** | Automatic inspections are turned off, the daily limit is exhausted, or inspections stopped because of an error (red message at the top of the overview). A large site is inspected gradually over several days. |
 | A page inspection failed: **Google could not inspect the address** | The page address does not belong to the Search Console property (e.g. a different domain or `www`). Check the property (section 2, step 3) and the base URL of the site. |
 | The status reported by Google is in English | Google returned a status the module does not know yet; the guide and the Search Console help explain it. |
+| The **Page speed** menu item is missing | The **Google Search Console – rychlost stránek** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
+| **There is no page to measure** | No pages are entered in the page speed settings and the base URL of the site is not set (**Settings → General**). Enter the pages as absolute addresses (section 12). |
+| **The PageSpeed Insights API key is invalid or restricted** | The key was deleted or has a restriction that does not allow the measurement (e.g. an HTTP referrer restriction). Check the key in Google Cloud Console (section 12). |
+| **The PageSpeed Insights API is not enabled in the Google Cloud project of the key** | Enable the PageSpeed Insights API in the key's project (section 12, step 2). |
+| **The PageSpeed Insights API limit has been reached** | Without a key the limit is very low; enter an API key. With a key, try the measurement later. |
+| **Lighthouse could not measure the page** | The page is not available from the internet (e.g. a site on a development computer or behind a password), returns an error, or did not render in time. Check the address at [pagespeed.web.dev](https://pagespeed.web.dev/). |
+| **The history of real visitors was not loaded: … the Chrome UX Report API is not enabled** | Enable the Chrome UX Report API in the key's project and, if the key has API restrictions, allow it there too (section 12). The history is loaded during the next measurement. |
+| The detail says **The history will be loaded during the next measurement.** | The history is loaded after the pages are measured. Click **Measure now**, or wait for the automatic measurement. |
+| The editor panel has no **Page speed** section | The page is not among the measured pages in the page speed settings (section 12), or the **Google Search Console – rychlost stránek** feature is not enabled. The address in the settings must match the page address (`https`, `www` and the trailing slash do not matter). |
+| The **Page speed** widget says **The Page speed feature is not enabled.** | Enable the **Google Search Console – rychlost stránek** feature, or switch the widget to other data. |
+| A page has no data from real visitors | The page does not have enough visits from Chrome. Google then shows only the values of the whole website; for small websites not even those. The lab test always works. |
+| The score differs between measurements although nothing changed | This is normal; the lab test varies by a few points. Follow the trend in the measurement history. |

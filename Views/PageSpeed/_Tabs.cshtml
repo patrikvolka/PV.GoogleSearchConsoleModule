@@ -1,0 +1,16 @@
+@model string
+@*
+    Záložky rychlosti stránek (Přehled, Srovnání stránek). Model = název aktivní akce controlleru (Index nebo Compare).
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+}
+
+<ul class="nav nav-tabs gap-2 mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model == "Index" ? "active" : null)" href="@Url.Action("Index", "PageSpeed", new { area = Area })">@T["Overview"]</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model == "Compare" ? "active" : null)" href="@Url.Action("Compare", "PageSpeed", new { area = Area })">@T["Page comparison"]</a>
+    </li>
+</ul>

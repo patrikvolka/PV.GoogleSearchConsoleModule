@@ -3,6 +3,7 @@
 @using PV.GoogleSearchConsoleModule.Widgets
 @using PV.GoogleSearchConsoleModule.Models
 @using PV.GoogleSearchConsoleModule.Services
+@using PV.GoogleSearchConsoleModule.PageSpeed.Services
 @inject SearchConsoleDisplayNames DisplayNames
 @*
     Widget Google Search Console pro Admin Dashboard (shape GoogleSearchConsoleWidget, driver GoogleSearchConsoleWidgetPartDisplayDriver).
@@ -14,6 +15,7 @@
         GoogleSearchConsoleWidgetKind.TopPages => "fa-file-lines text-info",
         GoogleSearchConsoleWidgetKind.TopCountries => "fa-earth-europe text-info",
         GoogleSearchConsoleWidgetKind.Devices => "fa-mobile-screen text-info",
+        GoogleSearchConsoleWidgetKind.PageSpeed => "fa-gauge-high text-success",
         _ => "fa-chart-line text-primary",
     };
     var alertClass = Model.MessageLevel switch
@@ -22,7 +24,10 @@
         GoogleSearchConsoleWidgetMessageLevel.Warning => "alert-warning",
         _ => "alert-info",
     };
-    var dashboardUrl = Url.Action("Index", "Admin", new { area = "PV.GoogleSearchConsoleModule", days = Model.Days });
+    var isPageSpeed = Model.Kind == GoogleSearchConsoleWidgetKind.PageSpeed;
+    var dashboardUrl = isPageSpeed
+        ? Url.Action("Index", "PageSpeed", new { area = "PV.GoogleSearchConsoleModule" })
+        : Url.Action("Index", "Admin", new { area = "PV.GoogleSearchConsoleModule", days = Model.Days });
     var settingsUrl = Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId });
     var data = Model.Data;
 
@@ -84,6 +89,53 @@
                 }
             </div>
         }
+        else if (isPageSpeed && Model.PageSpeedRows is { } pageSpeedRows)
+        {
+            @* Skóre výkonu z laboratoře a hodnocení Core Web Vitals skutečných návštěvníků; detail v přehledu rychlosti. *@
+            if (pageSpeedRows.Count == 0)
+            {
+                <p class="text-body-secondary mb-0">@T["There is no page to measure. Enter the pages in the page speed settings."]</p>
+            }
+            else
+            {
+                <table class="table table-sm table-hover mb-0 gsc-widget-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["Page"]</th>
+                            <th scope="col" class="text-end">@T["Mobile"]</th>
+                            <th scope="col" class="text-end">@T["Desktop"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in pageSpeedRows.Take(8))
+                        {
+                            <tr>
+                                <td class="text-truncate" title="@row.Page.Url">@(row.Page.Label ?? row.Page.Url)</td>
+                                @foreach (var result in new[] { row.Mobile, row.Desktop })
+                                {
+                                    var m = result.LastSuccessful;
+                                    var category = m?.PageField?.OverallCategory;
+                                    <td class="text-end">
+                                        @if (m == null)
+                                        {
+                                            <span class="text-body-secondary">—</span>
+                                        }
+                                        else
+                                        {
+                                            @if (category != null)
+                                            {
+                                                <i class="fa-solid fa-circle small @PageSpeedTexts.GetCategoryCss(category)" title="@T["Core Web Vitals of real visitors"]" aria-hidden="true"></i>
+                                            }
+                                            <span class="badge @PageSpeedTexts.GetScoreCss(m.PerformanceScore)">@(m.PerformanceScore?.ToString() ?? "—")</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
         else if (data != null)
         {
             switch (Model.Kind)
@@ -138,7 +190,7 @@
     @if (Model.Message == null)
     {
         <div class="mt-3 text-end">
-            <a href="@dashboardUrl" class="btn btn-sm btn-outline-primary">@T["Google Search Console dashboard"]</a>
+            <a href="@dashboardUrl" class="btn btn-sm btn-outline-primary">@(isPageSpeed ? T["Page speed"] : T["Google Search Console dashboard"])</a>
         </div>
     }
 </div>

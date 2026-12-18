@@ -34,6 +34,9 @@ namespace PV.GoogleSearchConsoleModule.Widgets
         /// <summary>Data (sdílí cache s dashboardem modulu); <c>null</c>, pokud se zobrazuje hláška.</summary>
         public SearchConsoleDashboardData? Data { get; set; }
 
+        /// <summary>Měřené stránky s posledními výsledky (druh <see cref="GoogleSearchConsoleWidgetKind.PageSpeed"/>).</summary>
+        public IReadOnlyList<PageSpeed.Services.PageSpeedOverviewRow>? PageSpeedRows { get; set; }
+
         /// <summary>Hláška místo dat (chyba, nenakonfigurováno); <c>null</c> = zobrazit data.</summary>
         public string? Message { get; set; }
 
@@ -57,5 +60,8 @@ namespace PV.GoogleSearchConsoleModule.Widgets
 
         /// <summary>Období ve dnech; <c>null</c> = z nastavení modulu.</summary>
         public int? Days { get; set; }
+
+        /// <summary>Zda je zapnutá feature Rychlost stránek (nabídnout druh <see cref="GoogleSearchConsoleWidgetKind.PageSpeed"/>).</summary>
+        public bool PageSpeedAvailable { get; set; }
     }
 }

@@ -131,6 +131,20 @@ namespace PV.GoogleSearchConsoleModule.Controllers
 
             try
             {
+                // Služba je jen se zapnutou feature Rychlost stránek.
+                if (HttpContext.RequestServices.GetService<PageSpeed.Services.PageSpeedQueryService>() is { } pageSpeed)
+                {
+                    model.PageSpeed = await pageSpeed.FindByUrlAsync(address.Url);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Rychlost stránky je doplněk panelu, její chyba nesmí panel zablokovat.
+                _logger.LogError(ex, "Načtení rychlosti stránky pro panel položky {ContentItemId} selhalo", contentItemId);
+            }
+
+            try
+            {
                 model.Audit = await GetAuditAsync(address.Url);
             }
             catch (Exception ex)

@@ -12,6 +12,10 @@
         <option value="@GoogleSearchConsoleWidgetKind.TopPages">@T["Top pages in search"]</option>
         <option value="@GoogleSearchConsoleWidgetKind.TopCountries">@T["Search by country"]</option>
         <option value="@GoogleSearchConsoleWidgetKind.Devices">@T["Search by device"]</option>
+        @if (Model.PageSpeedAvailable || Model.Kind == GoogleSearchConsoleWidgetKind.PageSpeed)
+        {
+            <option value="@GoogleSearchConsoleWidgetKind.PageSpeed">@T["Page speed (score and Core Web Vitals of the measured pages)"]</option>
+        }
     </select>
 </div>
 
@@ -24,5 +28,5 @@
             <option value="@days">@T["Last {0} days", days]</option>
         }
     </select>
-    <span class="hint">@T["The period ends a few days before today, because the most recent data in Search Console is not complete yet."]</span>
+    <span class="hint">@T["The period ends a few days before today, because the most recent data in Search Console is not complete yet."] @T["Page speed does not use the period; it shows the last measurement."]</span>
 </div>

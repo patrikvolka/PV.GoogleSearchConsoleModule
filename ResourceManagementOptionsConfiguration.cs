@@ -32,6 +32,12 @@ namespace PV.GoogleSearchConsoleModule
         /// <summary>Název prostředku skriptu přehledu SEO auditu (průběh běžícího auditu).</summary>
         public const string AuditResourceName = "PV.GoogleSearchConsoleModule.Audit";
 
+        /// <summary>Název prostředku skriptu přehledu rychlosti stránek (průběh běžícího měření).</summary>
+        public const string PageSpeedResourceName = "PV.GoogleSearchConsoleModule.PageSpeed";
+
+        /// <summary>Název skriptu grafů rychlosti stránek (detail a srovnání stránek).</summary>
+        public const string PageSpeedChartsResourceName = "PV.GoogleSearchConsoleModule.PageSpeedCharts";
+
         /// <summary>Název prostředku stylů modulu.</summary>
         public const string StylesResourceName = "PV.GoogleSearchConsoleModule.Styles";
 
@@ -81,6 +87,17 @@ namespace PV.GoogleSearchConsoleModule
             _manifest
                 .DefineScript(AuditResourceName)
                 .SetUrl("~/PV.GoogleSearchConsoleModule/js/audit.js")
+                .SetVersion(ModuleVersion);
+
+            _manifest
+                .DefineScript(PageSpeedResourceName)
+                .SetUrl("~/PV.GoogleSearchConsoleModule/js/pagespeed.js")
+                .SetVersion(ModuleVersion);
+
+            _manifest
+                .DefineScript(PageSpeedChartsResourceName)
+                .SetUrl("~/PV.GoogleSearchConsoleModule/js/pagespeed-charts.js")
+                .SetDependencies(ChartJsResourceName)
                 .SetVersion(ModuleVersion);
 
             _manifest

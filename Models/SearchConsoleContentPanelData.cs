@@ -43,6 +43,12 @@ namespace PV.GoogleSearchConsoleModule.Models
 
         /// <summary>Stav indexace položky; <c>null</c> = feature Indexace vypnutá nebo se položka zatím nesleduje.</summary>
         public Indexing.Models.IndexingPage? Indexing { get; set; }
+
+        /// <summary>
+        /// Poslední výsledky měření rychlosti, když je adresa položky mezi měřenými stránkami (feature Rychlost
+        /// stránek), jinak <c>null</c>.
+        /// </summary>
+        public PageSpeed.Services.PageSpeedOverviewRow? PageSpeed { get; set; }
     }
 
     /// <summary>

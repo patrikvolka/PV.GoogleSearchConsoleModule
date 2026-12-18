@@ -1,0 +1,191 @@
+@model PV.GoogleSearchConsoleModule.Controllers.PageSpeedCompareViewModel
+@using System.Text.Json
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.PageSpeed.Models
+@using PV.GoogleSearchConsoleModule.PageSpeed.Services
+@inject PageSpeedTexts Texts
+@*
+    Srovnání měřených stránek (šablon) pro jedno zařízení (PageSpeedController.Compare): sloupcový graf skóre výkonu,
+    tabulka metrik (data skutečných návštěvníků, bez nich laboratoř) a příležitosti společné více stránkám.
+    Data grafu jdou do <script type="application/json">, vykresluje je pagespeed-charts.js.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    ViewData["Title"] = T["Page speed"].Value;
+    var measured = Model.Rows.Where(r => r.Measurement != null).ToList();
+    string ScoreColor(int? score) => score switch
+    {
+        null => "#9aa0a6",
+        >= 90 => "#188038",
+        >= 50 => "#e37400",
+        _ => "#d93025",
+    };
+    var chart = measured.Count == 0
+        ? null
+        : JsonSerializer.Serialize(new
+        {
+            kind = "bar",
+            unit = "score",
+            yMax = (double?)100,
+            labels = measured.Select(r => r.Page.Label ?? r.Page.Url),
+            datasets = new[]
+            {
+                new
+                {
+                    label = T["Performance"].Value,
+                    data = measured.Select(r => (double?)r.Measurement!.PerformanceScore).ToList(),
+                    color = "#4285f4",
+                    colors = measured.Select(r => ScoreColor(r.Measurement!.PerformanceScore)).ToArray(),
+                    threshold = false,
+                },
+            },
+        });
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+@if (chart != null)
+{
+    <script asp-name="@ResourceManagementOptionsConfiguration.PageSpeedChartsResourceName" at="Foot"></script>
+}
+
+<div class="search-console-dashboard">
+    <h1>@T["Page speed"]</h1>
+    <p class="text-body-secondary">
+        @T["Compare the measured pages side by side. Pages built from the same template usually have similar results, so a slow page often means a slow template."]
+    </p>
+
+    <partial name="_Tabs" model="@("Compare")" />
+
+    <div class="btn-group mb-3" role="group" aria-label="@T["Device"]">
+        @foreach (var strategy in new[] { PageSpeedStrategy.Mobile, PageSpeedStrategy.Desktop })
+        {
+            <a class="btn btn-sm @(strategy == Model.Strategy ? "btn-primary" : "btn-outline-primary")"
+               href="@Url.Action("Compare", "PageSpeed", new { area = Area, strategy })">@Texts.GetStrategyName(strategy)</a>
+        }
+    </div>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="alert alert-secondary">@T["There is no page to measure. Enter the pages in the settings, or set the base URL of the website."]</div>
+    }
+    else if (measured.Count == 0)
+    {
+        <div class="alert alert-secondary">@T["The pages have not been measured on this device yet."]</div>
+    }
+    else
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Lighthouse performance score"]</h2>
+                <div class="gsc-chart-container">
+                    <canvas data-gsc-pagespeed-chart="gsc-compare-score"></canvas>
+                </div>
+                @* JsonSerializer escapuje <, > a &, takže obsah nemůže ukončit element script. *@
+                <script type="application/json" id="gsc-compare-score">@Html.Raw(chart)</script>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Metrics"]</h2>
+                <p class="small text-body-secondary">@T["LCP and CLS come from real visitors of the page; values marked with an asterisk are from the lab test, because Google does not have enough data from real visitors of the page. INP is measured only for real visitors, TBT only in the lab."]</p>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Page"]</th>
+                                <th class="text-end">@T["Performance"]</th>
+                                <th class="text-end">@T["SEO"]</th>
+                                <th class="text-end">LCP</th>
+                                <th class="text-end">INP</th>
+                                <th class="text-end">CLS</th>
+                                <th class="text-end">TBT</th>
+                                <th>@T["Real visitors"]</th>
+                                <th>@T["Measured"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                var m = row.Measurement;
+                                var field = m?.PageField;
+                                <tr>
+                                    <td class="gsc-truncate" title="@row.Page.Url">
+                                        <a href="@Url.Action("Detail", "PageSpeed", new { area = Area, url = row.Page.Url, strategy = Model.Strategy })">@(row.Page.Label ?? row.Page.Url)</a>
+                                    </td>
+                                    @if (m == null)
+                                    {
+                                        <td colspan="8" class="small text-body-secondary">@T["not measured yet"]</td>
+                                    }
+                                    else
+                                    {
+                                        <td class="text-end"><span class="badge @PageSpeedTexts.GetScoreCss(m.PerformanceScore)">@(m.PerformanceScore?.ToString() ?? "—")</span></td>
+                                        <td class="text-end">@(m.SeoScore?.ToString() ?? "—")</td>
+                                        @if (field?.Lcp != null)
+                                        {
+                                            <td class="text-end @PageSpeedTexts.GetCategoryCss(field.Lcp.Category)">@PageSpeedTexts.FormatMs(field.Lcp.Percentile)</td>
+                                        }
+                                        else
+                                        {
+                                            <td class="text-end @PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateLcp(m.LcpMs))">@PageSpeedTexts.FormatMs(m.LcpMs)*</td>
+                                        }
+                                        <td class="text-end @PageSpeedTexts.GetCategoryCss(field?.Inp?.Category)">@PageSpeedTexts.FormatMs(field?.Inp?.Percentile)</td>
+                                        @if (field?.Cls != null)
+                                        {
+                                            <td class="text-end @PageSpeedTexts.GetCategoryCss(field.Cls.Category)">@PageSpeedTexts.FormatCls(field.Cls.Percentile)</td>
+                                        }
+                                        else
+                                        {
+                                            <td class="text-end @PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateCls(m.Cls))">@PageSpeedTexts.FormatCls(m.Cls)*</td>
+                                        }
+                                        <td class="text-end @PageSpeedTexts.GetCategoryCss(PageSpeedTexts.RateTbt(m.TbtMs))">@PageSpeedTexts.FormatMs(m.TbtMs)</td>
+                                        <td class="small @PageSpeedTexts.GetCategoryCss(field?.OverallCategory)">@(Texts.GetCategoryName(field?.OverallCategory) ?? "—")</td>
+                                        <td class="small text-nowrap text-body-secondary">@m.MeasuredUtc.ToLocalTime().ToString("g")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">@T["Common opportunities"]</h2>
+                <p class="small text-body-secondary">@T["Suggestions that repeat on several pages usually come from a shared part of the template or the whole website (header, fonts, scripts, styles). Fixing them once helps all these pages."]</p>
+                @if (Model.CommonOpportunities.Count == 0)
+                {
+                    <p class="mb-0">@T["No suggestion repeats on two or more pages."]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>@T["Suggestion"]</th>
+                                    <th>@T["Pages"]</th>
+                                    <th class="text-end">@T["Largest saving"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var o in Model.CommonOpportunities)
+                                {
+                                    <tr>
+                                        <td>@o.Title</td>
+                                        <td>
+                                            <strong>@o.Pages.Count</strong>
+                                            <div class="small text-body-secondary">@string.Join(", ", o.Pages)</div>
+                                        </td>
+                                        <td class="text-end text-nowrap">@PageSpeedTexts.FormatMs(o.MaxSavingsMs)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

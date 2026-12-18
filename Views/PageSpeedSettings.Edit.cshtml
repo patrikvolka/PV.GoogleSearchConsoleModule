@@ -1,0 +1,69 @@
+@model PV.GoogleSearchConsoleModule.PageSpeed.Models.PageSpeedSettingsViewModel
+@using PV.GoogleSearchConsoleModule.PageSpeed.Models
+@*
+    Editor nastavení měření rychlosti (PageSpeedSettingsDisplayDriver) pod nastavením Google Search Console.
+    API klíč se do formuláře nikdy nevrací.
+*@
+
+<div class="mt-5" data-gsc-pagespeed-settings>
+    <h3 class="h5 border-bottom pb-2 mb-3">@T["Page speed"]</h3>
+
+    <div class="mb-4">
+        <label for="@Html.IdFor(m => m.ApiKey)" class="form-label">@T["PageSpeed Insights API key"]</label>
+        @if (Model.HasStoredKey)
+        {
+            <div class="alert alert-info py-2">@T["An API key is stored. Leave the field empty to keep it."]</div>
+        }
+        <input type="password" id="@Html.IdFor(m => m.ApiKey)" name="@Html.NameFor(m => m.ApiKey)" class="form-control"
+               autocomplete="off" spellcheck="false" value="" />
+        @Html.ValidationMessageFor(m => m.ApiKey, "", new { @class = "text-danger" })
+        @if (Model.HasStoredKey)
+        {
+            <div class="form-check mt-2">
+                @Html.CheckBoxFor(m => m.RemoveApiKey, new { @class = "form-check-input" })
+                <label asp-for="RemoveApiKey" class="form-check-label">@T["Remove the stored key"]</label>
+            </div>
+        }
+        <div class="form-text">@T["Create the key in Google Cloud Console (APIs & Services → Credentials) and enable the PageSpeed Insights API in the same project. Without a key, Google allows only a few measurements. The key is stored encrypted."]</div>
+        <div class="form-text">@T["For the 25-week history of real visitors, enable also the Chrome UX Report API in the same project. If the key has API restrictions, allow both APIs."]</div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Pages" class="form-label">@T["Measured pages"]</label>
+        @Html.TextAreaFor(m => m.Pages, 6, 80, new { @class = "form-control font-monospace", spellcheck = "false", placeholder = "Home | /\nArticle | /blog/my-article\nhttps://www.example.com/contact" })
+        @Html.ValidationMessageFor(m => m.Pages, "", new { @class = "text-danger" })
+        <div class="form-text">
+            @T["One page per line: an address, or Name | address. Pick one typical page of each template (home page, article, product, list) – pages built from the same template usually have similar speed. At most {0} pages; each is measured for mobile and desktop.", PageSpeedSettings.MaxPages]
+            @if (!string.IsNullOrEmpty(Model.SiteBaseUrl))
+            {
+                @T["A path starting with / is added to the base URL of the website ({0}). Leave empty to measure only the home page.", Model.SiteBaseUrl]
+            }
+            else
+            {
+                @T["The base URL of the website is not set, so enter absolute addresses."]
+            }
+        </div>
+    </div>
+
+    <div class="row g-3 mb-2">
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="ScheduleDays" class="form-label">@T["Measure automatically"]</label>
+            <select asp-for="ScheduleDays" class="form-select">
+                <option value="0">@T["Manually only"]</option>
+                <option value="1">@T["Every day"]</option>
+                <option value="7">@T["Every week"]</option>
+                <option value="14">@T["Every 2 weeks"]</option>
+                <option value="30">@T["Every 30 days"]</option>
+            </select>
+            @Html.ValidationMessageFor(m => m.ScheduleDays, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="KeepDays" class="form-label">@T["Keep results (days)"]</label>
+            @Html.TextBoxFor(m => m.KeepDays, new { @class = "form-control", type = "number", min = PageSpeedSettings.MinKeepDays, max = PageSpeedSettings.MaxKeepDays })
+            @Html.ValidationMessageFor(m => m.KeepDays, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-text mb-4">@T["Lab results vary between measurements by a few points; follow the trend rather than a single value."]</div>
+
+    <a href="@Url.Action("Index", "PageSpeed", new { area = "PV.GoogleSearchConsoleModule" })" class="btn btn-outline-primary">@T["Open page speed"]</a>
+</div>

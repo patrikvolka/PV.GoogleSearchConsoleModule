@@ -32,7 +32,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 3. Sestavte a spusťte aplikaci.
 4. V administraci zapněte v **Konfigurace → Funkce** feature „Google Search Console Dashboard“, případně i
    „Google Search Console – widgety dashboardu“, „Google Search Console – panel v editoru obsahu“,
-   „Google Search Console – SEO audit webu“ a „Google Search Console – indexace“.
+   „Google Search Console – SEO audit webu“, „Google Search Console – indexace“ a
+   „Google Search Console – rychlost stránek“.
 5. Volitelně: pro českou administraci zkopírujte `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` do složky
    `Localization/cs/` hostitelské aplikace.
 6. Nastavení v Googlu a v administraci popisuje [NAVOD.md](NAVOD.md).
@@ -51,6 +52,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 | Závislosti | `PV.GoogleSearchConsoleModule` |
 | Feature `PV.GoogleSearchConsoleModule.Indexing` | „Google Search Console – indexace“. Kontrola publikovaných stránek přes URL Inspection API, denní kvóta, fronta podle priority. |
 | Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents`, `OrchardCore.Autoroute` |
+| Feature `PV.GoogleSearchConsoleModule.PageSpeed` | „Google Search Console – rychlost stránek“. Měření vybraných stránek přes PageSpeed Insights API v5 (Core Web Vitals z CrUX a Lighthouse), vývoj za 25 týdnů z CrUX History API, srovnání stránek, historie, plán na pozadí. |
+| Závislosti | `PV.GoogleSearchConsoleModule` |
 | Licence | MIT, bez licenčního klíče |
 | NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
 
@@ -69,7 +72,7 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 
 | Cesta | Obsah |
 | --- | --- |
-| `Manifest.cs` | modul, hlavní feature a feature widgetů, panelu v editoru, SEO auditu a indexace |
+| `Manifest.cs` | modul, hlavní feature a feature widgetů, panelu v editoru, SEO auditu, indexace a rychlosti stránek |
 | `Startup.cs` | registrace služeb hlavní feature, site display driveru, resources, menu a oprávnění |
 | `Permissions.cs` | `ManageGoogleSearchConsole`, `ViewGoogleSearchConsole` (kap. 9) |
 | `AdminMenu.cs` | položky Nástroje → Analytika a Nastavení → Integrace |
@@ -133,7 +136,14 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 | `Controllers/IndexingController.cs` | přehled indexace, ruční kontrola, synchronizace, kontrola jedné stránky |
 | `Views/IndexingSettings.Edit.cshtml`, `Views/Indexing/Index.cshtml`, `Views/Indexing/Detail.cshtml` | sekce indexace na stránce nastavení, přehled indexace, detail sledované stránky |
 | `Views/Shared/_IndexingStatus.cshtml` | stav indexace jedné stránky (panel v editoru, detail adresy auditu) |
+| `Views/Shared/_PageSpeedStatus.cshtml` | rychlost jedné měřené stránky (panel v editoru) |
 | `Views/Indexing/Sitemaps.cshtml`, `Views/Indexing/_Tabs.cshtml` | záložka Sitemapy, záložky indexace |
+| `PageSpeed/` | feature rychlosti stránek: `PageSpeedStartup` (+ `PageSpeedConstants`), `PageSpeedMigrations`, `PageSpeedBackgroundTask`, `PageSpeedSettingsDisplayDriver`, `PageSpeedAdminMenu` |
+| `PageSpeed/Models/` | `PageSpeedSettings` (+ view model), `PageSpeedMeasurement` (+ `PageSpeedStrategy`, `PageSpeedFieldData`, `PageSpeedFieldMetric`, `PageSpeedOpportunity`), `PageSpeedState`, `PageSpeedCruxHistoryStore` (+ `PageSpeedCruxHistory`) |
+| `PageSpeed/Indexes/PageSpeedMeasurementIndex.cs` | `PageSpeedMeasurementIndex` a provider |
+| `PageSpeed/Services/` | klienti API (`PageSpeedClient`, `PageSpeedException`, `PageSpeedCruxClient`), šifrování klíče (`PageSpeedApiKeyProtector`), seznam stránek (`PageSpeedPages`), běh (`PageSpeedCoordinator`, `PageSpeedLauncher`, `PageSpeedRunner`), dotazy (`PageSpeedQueryService`), prahy, formátování a texty (`PageSpeedTexts`) |
+| `Controllers/PageSpeedController.cs` | přehled, srovnání a detail rychlosti, spuštění, zastavení, průběh |
+| `Views/PageSpeedSettings.Edit.cshtml`, `Views/PageSpeed/Index.cshtml`, `Views/PageSpeed/Compare.cshtml`, `Views/PageSpeed/Detail.cshtml`, `Views/PageSpeed/_Tabs.cshtml` | sekce rychlosti na stránce nastavení, přehled, srovnání stránek, detail stránky, záložky Přehled / Srovnání stránek |
 | `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
 | `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
 | `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
@@ -141,7 +151,7 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 | `Views/GoogleSearchConsoleSettings.Edit.cshtml` | editor nastavení |
 | `Views/GoogleSearchConsoleWidget.cshtml`, `GoogleSearchConsoleWidgetPart.Edit.cshtml` | widget a jeho editor |
 | `Views/NavigationItemText-googleSearchConsoleSettings.Id.cshtml` | ikona položky menu nastavení |
-| `wwwroot/js/` | `dashboard.js` (graf), `settings.js` (test připojení), `region-names.js` (názvy zemí), `content-panel.js` (načtení panelu v editoru), `audit.js` (průběh auditu) |
+| `wwwroot/js/` | `dashboard.js` (graf), `settings.js` (test připojení), `region-names.js` (názvy zemí), `content-panel.js` (načtení panelu v editoru), `audit.js` (průběh auditu), `pagespeed.js` (průběh měření rychlosti), `pagespeed-charts.js` (grafy rychlosti) |
 | `wwwroot/css/search-console.css` | styly dashboardu, editoru a widgetu |
 | `wwwroot/lib/chart.js/chart.umd.min.js` | lokální kopie Chart.js 4.4.7 (licence MIT) |
 | `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` | zdroj překladů (kap. 11) |
@@ -402,8 +412,11 @@ Výsledek se zobrazí jako toast se stejným markupem, jaký TheAdmin používá
 - `GoogleSearchConsoleWidgetPartDisplayDriver` vykresluje jen v zobrazení `DetailAdmin` a jen s
   `ViewGoogleSearchConsole`. Bez konfigurace nebo při chybě API zobrazí hlášku místo dat. Odkaz do
   nastavení dostane jen uživatel s `ManageGoogleSearchConsole`.
-- Druhy (`GoogleSearchConsoleWidgetKind`): `Overview`, `TopQueries`, `TopPages`, `TopCountries`, `Devices`. Všechny
-  berou data z `GetDashboardDataAsync(days)`, tabulky ukazují prvních 8 řádků.
+- Druhy (`GoogleSearchConsoleWidgetKind`): `Overview`, `TopQueries`, `TopPages`, `TopCountries`, `Devices` berou data
+  z `GetDashboardDataAsync(days)`, tabulky ukazují prvních 8 řádků. `PageSpeed` (5) bere měřené stránky
+  z `PageSpeedQueryService.GetOverviewAsync` (služba volitelně z `RequestServices`; bez feature PageSpeed hláška),
+  nepotřebuje konfiguraci Search Console ani období; editor ho nabízí jen se zapnutou feature (`PageSpeedAvailable`)
+  nebo když je už uložený. Tlačítko pod ním vede na přehled rychlosti.
 - Období: `null` (podle nastavení) nebo 7, 28, 90, 180, 365 dní (`DayOptions`). Jiná uložená hodnota se bere jako `null`.
 - Tlačítko „Přehled Google Search Console“ otevře dashboard se stejným obdobím (`Index?days=`).
 - Rámeček widgetu nemá padding kontejneru: nepoužívat `.row` (záporné okraje → vodorovný posuvník), tabulky mají
@@ -439,6 +452,10 @@ Výsledek se zobrazí jako toast se stejným markupem, jaký TheAdmin používá
 - Se zapnutou feature Indexace panel ukáže stav indexace položky (`SearchConsoleContentPanelData.Indexing`,
   `IndexingQueryService` volitelně z `RequestServices`, hledá se podle `ContentItemId`) sdíleným partialem
   `_IndexingStatus` s `ViewData["NewWindow"] = true`. Chyba se jen zaloguje.
+- Se zapnutou feature PageSpeed panel ukáže rychlost, když je adresa položky mezi měřenými stránkami
+  (`SearchConsoleContentPanelData.PageSpeed`, `PageSpeedQueryService.FindByUrlAsync`: porovnání podle `MatchKey`, tj.
+  host bez `www.`, cesta bez procentového kódování a koncového lomítka a dotaz, bez ohledu na schéma a velikost
+  písmen), sdíleným partialem `_PageSpeedStatus` s `ViewData["NewWindow"] = true`. Chyba se jen zaloguje.
 - Odkazy z panelu (detail stránky, detail dotazu, přehled) se otevírají v novém okně, aby se neztratily neuložené
   změny v editoru.
 
@@ -667,6 +684,75 @@ Stav indexace jedné stránky vykresluje sdílený partial `Views/Shared/_Indexi
 adresy SEO auditu (`Views/Audit/Detail.cshtml`: služba volitelně z `Context.RequestServices`, jen když
 `SeoAuditContentLocator` najde položku). Přehled indexace vede z názvu stránky na `Detail`.
 
+### Rychlost stránek (feature `PageSpeed`)
+
+Měření vybraných stránek přes PageSpeed Insights API v5 (`GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed`,
+`strategy=MOBILE|DESKTOP`, kategorie PERFORMANCE, ACCESSIBILITY, BEST_PRACTICES, SEO, `locale` = výchozí kultura webu
+přes volitelnou `ILocalizationService`, jinak `en`). Nepoužívá servisní účet ani Search Console; potřebuje jen veřejně
+dostupné stránky. Klíč jde v hlavičce `X-Goog-Api-Key`, ne v URL (nedostane se do logů HTTP klienta). Bez klíče se volá
+anonymně s velmi nízkým limitem.
+
+**Nastavení** (`PageSpeedSettings` v site settings, editor `PageSpeedSettingsDisplayDriver` ve skupině
+`googlesearchconsole`, tvar `PageSpeedSettings_Edit` v `Content:20`, oprávnění Manage):
+
+| Vlastnost | Výchozí | Rozsah / význam |
+| --- | --- | --- |
+| `ApiKey` | – | šifrovaný `PageSpeedApiKeyProtector` (Data Protection, purpose `PV.GoogleSearchConsoleModule.PageSpeedApiKey`, prefix `protected:`); do formuláře se nevrací, prázdné pole klíč ponechá, `RemoveApiKey` ho smaže; nejvýše 200 znaků bez mezer |
+| `Pages` | – | řádky `adresa` nebo `Název \| adresa`; relativní `/cesta` se připojí k `ISite.BaseUrl`; nejvýše `MaxPages` = 20; prázdné = domovská stránka (jen s BaseUrl). Parser `PageSpeedPages.Parse` (validace v driveru s číslem řádku) |
+| `ScheduleDays` | 7 | 0 = jen ručně, jinak 1–30 dní |
+| `KeepDays` | 400 | 30–730, starší měření se po běhu mažou (dávky po `Take`) |
+
+**Data:** dokument `PageSpeedMeasurement` na jedno měření (stránka × zařízení), index `PageSpeedMeasurementIndex`
+(`Url` 2048, `Strategy`, `MeasuredUtc`, `PerformanceScore` s -1 pro chybějící, `HasError`), migrace 1 s indexem
+`IDX_PageSpeedMeasurement_Time`. Uloží se skóre čtyř kategorií (0–100), laboratorní metriky (LCP, CLS, TBT, FCP, Speed
+Index), data CrUX za stránku (`loadingExperience`, jen bez `origin_fallback`) a za web (`originLoadingExperience`): p75
+a kategorie FAST/AVERAGE/SLOW pro LCP, INP, CLS (API vrací ×100), FCP a TTFB; a nejvýše 10 příležitostí
+(audity s `details.overallSavingsMs` > 0, seřazené podle úspory). Chyba měření se uloží jako záznam s `Error`
+(název `PageSpeedErrorKind`) a `ErrorDetail`. Stav posledního běhu je jediný dokument `PageSpeedState`.
+
+**Běh:**
+
+- `PageSpeedRunner.RunAsync` měří postupně všechny stránky pro mobil i počítač s pauzou 1 s; každé měření se uloží
+  hned, takže zastavení nebo restart nepřijde o hotové výsledky. Timeout HTTP klienta `PageSpeedClient.HttpClientName`
+  je 120 s (Lighthouse běží typicky 15–40 s).
+- Chyby `InvalidKey`, `ApiNotEnabled` a `QuotaExceeded` (`PageSpeedException.StopsRun`) běh ukončí a uloží se do
+  `PageSpeedState.LastError` (přehled je ukáže); `PageFailed` (runtimeError Lighthouse), `Unavailable` (timeout, 5xx)
+  a `Unknown` se zapíšou ke stránce a pokračuje se.
+- `PageSpeedCoordinator` (singleton tenantu) drží zámek „běží jen jedno měření“, živý průběh a zrušení.
+  `PageSpeedLauncher` spustí ruční běh v novém scope shellu (`IShellHost.GetScopeAsync`, `Task.Run` bez toku
+  `ExecutionContext`), stejně jako SEO audit.
+- Po měřeních (jen s API klíčem a pokud běh neskončil na `InvalidKey`/`ApiNotEnabled`) `RefreshCruxAsync` načte
+  CrUX History API (`POST https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord`, `url` nebo `origin`,
+  `formFactor` PHONE/DESKTOP, metriky LCP, INP, CLS, FCP, TTFB) pro každou stránku a každý origin, obojí pro mobil
+  i počítač, s pauzou 500 ms. Výsledek (p75 po týdenních 28denních obdobích, výchozích 25) jde do jediného dokumentu
+  `PageSpeedCruxHistoryStore` (slovník podle `PageSpeedCruxHistory.MakeKey`). Historie novější než
+  `CruxRefreshInterval` (3 dny) se přeskočí, historie stránek odebraných z nastavení se smažou. Odpověď 404 = `NoData`.
+  Chyby klíče, API a kvóty načítání ukončí a uloží se do `PageSpeedState.CruxError` (přehled a detail je ukážou),
+  jiné chyby se zapíšou k historii (starší data zůstanou) a zkusí se při příštím běhu. Chyby klasifikuje sdílená
+  `PageSpeedClient.Classify`, texty `PageSpeedTexts.GetCruxErrorMessage`.
+- `PageSpeedBackgroundTask` (`25 * * * *`) spustí běh, když `IsDueAsync`: plán zapnutý a od posledního běhu uplynul
+  nastavený počet dní (tolerance 1 h). Bez předchozího běhu se měří do hodiny po zapnutí feature.
+
+**Administrace** – `PageSpeedController` (`[Admin]`, feature `PageSpeed`), menu **Nástroje → Analytika → Google Search
+Console → Rychlost stránek** (`PageSpeedAdminMenu`, pozice 7):
+
+| Akce | Popis |
+| --- | --- |
+| `Index` | stav posledního běhu a plán, průběh běžícího měření, tabulka stránek z nastavení s posledním úspěšným měřením pro mobil a počítač (`PageSpeedQueryService.GetOverviewAsync`) (View) |
+| `Compare(strategy)` | srovnání stránek: poslední úspěšné měření každé stránky, příležitosti společné aspoň dvěma stránkám (podle `Id` auditu, řazené podle počtu stránek a největší úspory) (View) |
+| `Detail(url, strategy)` | laboratorní test, CrUX stránky a webu, grafy vývoje CrUX (období stránky a webu spojená podle data) a laboratorních skóre, příležitosti a historie posledních 20 měření; bez měření prázdný stav (View) |
+| `Progress` | JSON `{ running, done, total, currentUrl }` pro `pagespeed.js` (View) |
+| `Run` | POST s antiforgery, Manage; spustí měření, bez stránek jen upozornění |
+| `Cancel` | POST s antiforgery, Manage; zastaví po aktuální stránce |
+
+Grafy kreslí `pagespeed-charts.js` (závislost Chart.js): každý `<canvas data-gsc-pagespeed-chart="id">` má data
+v `<script type="application/json" id="id">` (`kind` line/bar, `unit` ms/cls/score, `labels`, `yMax`, `datasets`
+s `threshold` pro přerušované čáry prahů). Sloupcový graf je vodorovný a výšku kontejneru nastavuje skript podle
+počtu stránek. Data serializuje `JsonSerializer` (escapuje `<`, `>`, `&`).
+
+Hodnocení a formátování metrik je v `PageSpeedTexts` (prahy Googlu: LCP 2,5/4 s, INP 200/500 ms, CLS 0,1/0,25,
+FCP 1,8/3 s, TTFB 0,8/1,8 s; TBT 200/600 ms podle Lighthouse; skóre 90/50).
+
 ### Názvy zemí a zařízení
 
 Search Console vrací zařízení jako `DESKTOP`/`MOBILE`/`TABLET` a země jako ISO 3166-1 alpha-3 malými písmeny (`cze`).
@@ -690,6 +776,8 @@ vypíše `<span data-gsc-region="CZ">Czechia</span>` a `region-names.js` text na
 | `PV.GoogleSearchConsoleModule.RegionNames` | `js/region-names.js` | – |
 | `PV.GoogleSearchConsoleModule.ContentPanel` | `js/content-panel.js` | – |
 | `PV.GoogleSearchConsoleModule.Audit` | `js/audit.js` | – |
+| `PV.GoogleSearchConsoleModule.PageSpeed` | `js/pagespeed.js` | – |
+| `PV.GoogleSearchConsoleModule.PageSpeedCharts` | `js/pagespeed-charts.js` | ChartJs |
 | `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
 
 Šablony je vkládají přes `<script asp-name="…" at="Foot">` a `<style asp-name="…">`. Názvy jsou konstanty
@@ -702,13 +790,13 @@ neminifikuje. Při přechodu na jinou verzi Chart.js vyměnit lokální soubor, 
 
 | Oprávnění | Název v UI | Chrání |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace; implikuje ho Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace, sitemapy, přehled a detail rychlosti stránek; implikuje ho Manage |
 
 Obě má stereotyp Administrator. `View` je implikované oprávněním `Manage` (`ImpliedBy`): kdo smí nastavení spravovat, smí vidět i data. Stránku Nastavení
 navíc hlídá OrchardCore vlastním oprávněním skupin nastavení, samotné `ManageGoogleSearchConsole` na ni nestačí.
 
-Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Indexace** (poslední dvě jen s feature Audit, resp. Indexing) a **Nastavení → Integrace → Google Search Console**
+Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Indexace / Rychlost stránek** (poslední tři jen s feature Audit, Indexing, resp. PageSpeed) a **Nastavení → Integrace → Google Search Console**
 (ikona z `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Známá omezení a rozhodnutí
@@ -753,6 +841,16 @@ Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příle
   (za proxy nebo na vývojovém počítači to selže). Porovnání vidí jen sitemapy z robots.txt, ze Search Console
   a `sitemap.xml`, nejvýše 50 souborů a 100 000 adres; textové sitemapy a RSS nečte.
 - Odeslání sitemapy žádá scope `webmasters` (zápis); servisní účet potřebuje v Search Console oprávnění Úplné.
+- Rychlost stránek: zámek a průběh měření jsou v paměti procesu (`PageSpeedCoordinator`), na více serverech se běhy
+  mohou překrývat. Po restartu se rozběhnuté měření nedokončí (hotová měření zůstanou), další proběhne podle plánu.
+- Laboratorní skóre Lighthouse kolísá mezi měřeními o několik bodů; data CrUX jsou klouzavý průměr 28 dní a Google
+  je má jen pro stránky s dostatečnou návštěvností z Chromu. Měřit lze jen stránky dostupné z internetu.
+- CrUX History API vyžaduje API klíč a zapnuté Chrome UX Report API v projektu klíče; bez něj chybí jen grafy vývoje.
+  Body jsou týdenní 28denní klouzavá období, změna webu se v nich projeví až za několik týdnů.
+- Srovnání stránek seskupuje příležitosti podle `Id` auditu Lighthouse; společná příležitost nemusí mít na všech
+  stránkách stejnou příčinu.
+- Texty příležitostí (`Opportunities`) dodává Google v jazyce `locale`; neukládají se jejich podrobnosti (seznam
+  souborů), jen název, souhrn a úspora.
 - Zprávy v logu jsou česky.
 
 ## 11. Lokalizace
@@ -779,7 +877,12 @@ například:
 - `…Views.IndexingSettings.Edit`, `…Views.Indexing.Index`, `…Controllers.IndexingController`,
   `…Indexing.Services.IndexingTexts` (stavy, stavy pokrytí a hodnoty výčtů URL Inspection API), `…Views.Indexing.Detail`,
   `…Views.Shared._IndexingStatus`, `…Views.Indexing.Sitemaps`, `…Views.Indexing._Tabs` – indexace; položka menu v `…AdminMenu`, nadpis „Indexing in Google“
-  v `…Views.ContentPanel.Index` a `…Views.Audit.Detail`.
+  v `…Views.ContentPanel.Index` a `…Views.Audit.Detail`,
+- `…PageSpeed.PageSpeedSettingsDisplayDriver`, `…Views.PageSpeedSettings.Edit`, `…Controllers.PageSpeedController`,
+  `…Views.PageSpeed.Index`, `…Views.PageSpeed.Detail`, `…Views.PageSpeed.Compare`, `…Views.PageSpeed._Tabs`,
+  `…PageSpeed.Services.PageSpeedTexts` (zařízení, hodnocení, chyby PageSpeed Insights i CrUX), `…Views.Shared._PageSpeedStatus`
+  – rychlost stránek; nadpis „Page speed“ v `…Views.ContentPanel.Index`, druh widgetu v `…Widgets.GoogleSearchConsoleWidgetPartDisplayDriver`,
+  `…Views.GoogleSearchConsoleWidgetPart.Edit` a `…Views.GoogleSearchConsoleWidget`; položka menu v `…AdminMenu`.
 
 Stejný text použitý ve dvou typech nebo views potřebuje v `.po` dvě položky (jednu pro každý kontext).
 
@@ -839,3 +942,18 @@ Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou,
     se objeví v „Chybí ve sitemapách“). Bez povolení odesílání nejsou tlačítka Odeslat. Po zaškrtnutí **Povolit
     odesílání sitemap** a s oprávněním Úplné: **Odeslat do Search Console** u neodeslané sitemapy (po odeslání štítek
     „odesláno“), s oprávněním Omezené hláška „Google sitemapu odmítl“.
+15. Zapnout feature „Google Search Console – rychlost stránek“. V nastavení sekce Rychlost stránek: API klíč (po uložení
+    se nevrací, prázdné pole ho ponechá, „Odebrat uložený klíč“ ho smaže), stránky (neplatný řádek → chyba s číslem
+    řádku, víc než 20 → chyba), plán. **Nástroje → Analytika → Google Search Console → Rychlost stránek**: **Změřit
+    teď**, průběh se obnovuje, po skončení tabulka se skóre a CWV. **Zastavit** během měření. Detail: záložky Mobil /
+    Počítač, laboratoř, CrUX stránky a webu (malý web: „Google nemá dost dat“), příležitosti, historie. Neplatný klíč:
+    červená hláška nahoře a běh skončí po prvním měření. Stránka mimo internet (`localhost`): chyba u stránky.
+16. Rychlost stránek, vývoj a srovnání: s klíčem a zapnutým Chrome UX Report API po **Změřit teď** v detailu karta
+    „Vývoj u skutečných návštěvníků“ se třemi grafy (stránka a web, prahy), u stránky bez dat jen web s upozorněním.
+    Bez zapnutého Chrome UX Report API žlutá hláška v přehledu i detailu. Druhé měření hned potom historii CrUX znovu
+    nenačítá (3 dny). Graf „Vývoj laboratorních skóre“ od dvou úspěšných měření. Záložka **Srovnání stránek**: přepínač
+    Mobil / Počítač, sloupcový graf, tabulka (hvězdička u laboratorních hodnot), společné příležitosti.
+17. Rychlost v panelu a widgetu: editor publikované stránky, jejíž adresa je mezi měřenými stránkami (zkusit i adresu
+    s `www` nebo lomítkem na konci v nastavení) → sekce „Rychlost stránek“, detail v novém okně; neměřená stránka bez
+    sekce. Widget s druhem „Rychlost stránek“: tabulka stránek se skóre a tečkou CWV, funguje i s nenakonfigurovaným
+    Search Console. Vypnutá feature PageSpeed: druh v editoru widgetu chybí, uložený widget ukáže hlášku.
