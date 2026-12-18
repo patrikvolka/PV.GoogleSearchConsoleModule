@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using OrchardCore.Modules;
 using PV.GoogleSearchConsoleModule.Drivers;
+using PV.GoogleSearchConsoleModule.History.Services;
 using PV.GoogleSearchConsoleModule.Models;
 using PV.GoogleSearchConsoleModule.Services;
 
@@ -104,8 +106,36 @@ namespace PV.GoogleSearchConsoleModule.Controllers
             var options = request.ToOptions();
             var mode = request.GetComparisonMode();
             return await RenderAsync(
-                () => _analysisService.GetComparisonAsync(options, mode),
+                async () =>
+                {
+                    var data = await _analysisService.GetComparisonAsync(options, mode);
+                    await ApplyHistoryAsync(data);
+                    return data;
+                },
                 () => new SearchConsoleComparisonData { SearchType = options.SearchType, Brand = options.Brand, Mode = mode });
+        }
+
+        /// <summary>
+        /// Když srovnávané období sahá za 16 měsíců uchovávaných Search Console a je zapnutá feature Historie, nahradí
+        /// souhrn srovnávaného období součtem uložených dní. Jen pro typ Web bez filtru značky (historie ukládá souhrn
+        /// celého webu) a jen když historie pokrývá všechny dny období.
+        /// </summary>
+        /// <param name="data">Data srovnání.</param>
+        private async Task ApplyHistoryAsync(SearchConsoleComparisonData data)
+        {
+            if (!data.ComparisonStartsBeforeRetention
+                || data.SearchType != SearchConsoleSearchType.Web
+                || data.Brand != SearchConsoleBrandFilter.All
+                || HttpContext.RequestServices.GetService<SearchConsoleHistoryService>() is not { } history)
+            {
+                return;
+            }
+
+            if (await history.TryGetTotalsAsync(data.ComparisonStartDate, data.ComparisonEndDate) is { } totals)
+            {
+                data.Previous = totals;
+                data.PreviousFromHistory = true;
+            }
         }
 
         /// <summary>

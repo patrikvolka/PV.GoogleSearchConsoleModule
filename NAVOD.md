@@ -14,7 +14,8 @@ Modul **Google Search Console Dashboard** zobrazuje přímo v administraci, jak 
 - jak web vidí robot a co na stránkách opravit: nefunkční stránky a odkazy, titulky, popisy, nadpisy, strukturovaná data a skóre webu (SEO audit),
 - které publikované stránky má Google v indexu a proč ostatní ne (indexace),
 - jak rychle se vybrané stránky načítají skutečným návštěvníkům a v testu Lighthouse (rychlost stránek),
-- co opravit nejdřív: problémy ze všech kontrol v jednom seznamu seřazeném podle dopadu a souhrnné SEO skóre webu (SEO úkoly).
+- co opravit nejdřív: problémy ze všech kontrol v jednom seznamu seřazeném podle dopadu a souhrnné SEO skóre webu (SEO úkoly),
+- jak se návštěvnost z vyhledávání vyvíjí v delším horizontu než 16 měsíců, které uchovává Google (historie).
 
 Volitelně umí tato data ukázat i jako widgety na úvodní stránce administrace a přímo v editoru stránky, kterou právě upravujete.
 
@@ -28,10 +29,10 @@ Technické podrobnosti pro vývojáře jsou v [README.cs.md](README.cs.md).
 
 Budete potřebovat:
 
-- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 16),
+- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 17),
 - web ověřený v **Google Search Console** a v něm oprávnění **Vlastník**, abyste mohli přidat přístup pro web,
 - Google účet s přístupem do **Google Cloud Console**,
-- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu**, pro procházení webu **Google Search Console – SEO audit webu**, pro kontrolu indexace **Google Search Console – indexace** pro měření rychlosti **Google Search Console – rychlost stránek** a pro souhrnný seznam úkolů **Google Search Console – SEO úkoly**.
+- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu**, pro procházení webu **Google Search Console – SEO audit webu**, pro kontrolu indexace **Google Search Console – indexace** pro měření rychlosti **Google Search Console – rychlost stránek** pro souhrnný seznam úkolů **Google Search Console – SEO úkoly** a pro dlouhodobou historii **Google Search Console – historie metrik**.
 
 Modul je zdarma (licence MIT) a nevyžaduje licenční klíč.
 
@@ -89,7 +90,7 @@ Po uložení se klíč uloží **šifrovaně** a už se nikdy nezobrazí. Místo
 ### Otestování a uložení
 
 - **Otestovat připojení** vyzkouší hodnoty, které jsou právě ve formuláři. Nemusíte je nejdřív ukládat. Výsledek se zobrazí jako vyskakovací zpráva, stejně jako ostatní zprávy administrace.
-- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 17).
+- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 18).
 - Když je některé pole vyplněné špatně, zobrazí se pod ním červená chyba a **nic se neuloží**. Klíč v takovém případě vložte znovu, z bezpečnostních důvodů se do formuláře nevrací.
 - Tlačítko **Zobrazit přehled** otevře přehled dat.
 
@@ -165,7 +166,7 @@ Příležitosti nejsou k dispozici pro typy **Discover** a **Google Zprávy**, p
 Otevřete **Nástroje → Analytika → Google Search Console → Srovnání**, nebo záložku **Srovnání**. V poli **Srovnat s** vyberte:
 
 - **Předchozím obdobím:** stejně dlouhé období těsně před vybraným (například posledních 28 dní proti 28 dnům před nimi). Hodí se pro rychlé zachycení poklesu.
-- **Stejným obdobím před rokem:** odstraní vliv sezóny (Vánoce, prázdniny). Search Console uchovává data jen 16 měsíců, proto u delších období (například 365 dní) loňská data chybí. Stránka na to upozorní, zvolte pak kratší období.
+- **Stejným obdobím před rokem:** odstraní vliv sezóny (Vánoce, prázdniny). Search Console uchovává data jen 16 měsíců, proto u delších období (například 365 dní) loňská data chybí. Stránka na to upozorní, zvolte pak kratší období. Se zapnutou funkcí **Google Search Console – historie metrik** (kapitola 14) se souhrnná čísla loňského období vezmou z uložené historie, pokud ji modul má za všechny dny (jen pro vyhledávání na webu a bez filtru značky). Tabulky dotazů a stránek ale zůstanou neúplné.
 
 Srovnání používá jen úplná data, volba **Včetně čerstvých dat** se tu nenabízí. Typ vyhledávání a výběr značkových dotazů fungují stejně jako na přehledu.
 
@@ -238,7 +239,7 @@ Když je zapnutá i **indexace** (kapitola 11), panel ukáže sekci **Indexace v
 
 Když je zapnutá i **rychlost stránek** (kapitola 12) a stránka je mezi měřenými stránkami, panel ukáže sekci **Rychlost stránek**: pro mobil i počítač skóre výkonu, hodnocení Core Web Vitals a hodnoty LCP, INP a CLS (bez dat skutečných návštěvníků laboratorní hodnoty s označením **laboratoř:**), kdy byla stránka změřena, a případnou chybu posledního měření. Tlačítko **Detail rychlosti** otevře podrobnosti v novém okně. U stránek, které se neměří, sekce chybí.
 
-Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 16).
+Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 17).
 
 ## 10. SEO audit webu
 
@@ -512,7 +513,7 @@ Se zapnutou funkcí **Google Search Console – SEO úkoly** modul spojí probl�
 
 ### Řazení podle dopadu
 
-Úkoly jsou seřazené podle **dopadu**: závažnost problému (chyba, varování, upozornění) násobená návštěvností stránky z vyhledávání za posledních 28 dní. Chyba na stránce, kterou lidé ve vyhledávání vidí tisíckrát měsíčně, je proto výš než stejná chyba na stránce, kterou nikdo nenajde. Sloupec **Prokliky / zobrazení** ukazuje návštěvnost, ze které se dopad počítá.
+Úkoly jsou seřazené podle **dopadu**: závažnost problému (chyba, varování, upozornění) násobená návštěvností stránky z vyhledávání za posledních 28 dní. Chyba na stránce, kterou lidé ve vyhledávání vidí tisíckrát měsíčně, je proto výš než stejná chyba na stránce, kterou nikdo nenajde. Sloupec **Kliknutí / zobrazení** ukazuje návštěvnost, ze které se dopad počítá.
 
 Návštěvnost se bere ze Search Console. Když modul není připojený k Search Console, úkoly jsou seřazené jen podle závažnosti.
 
@@ -553,7 +554,7 @@ Vyřešené úkoly, jejichž problém se 180 dní neobjevil, se smažou.
 
 ### Export do CSV
 
-Tlačítko **Export CSV** vpravo vedle filtru stáhne úkoly podle aktuálního filtru jako soubor pro Excel: závažnost, zdroj, problém, podrobnosti, doporučení, stránku a adresu, prokliky a zobrazení, dopad, stav, datum zjištění a vyřešení a kdo stav změnil. Hodí se například pro předání úkolů kodérovi nebo copywriterovi.
+Tlačítko **Export CSV** vpravo vedle filtru stáhne úkoly podle aktuálního filtru jako soubor pro Excel: závažnost, zdroj, problém, podrobnosti, doporučení, stránku a adresu, kliknutí a zobrazení, dopad, stav, datum zjištění a vyřešení a kdo stav změnil. Hodí se například pro předání úkolů kodérovi nebo copywriterovi.
 
 ### Týdenní e-mail
 
@@ -562,7 +563,7 @@ Modul umí jednou týdně poslat e-mail se souhrnem:
 - SEO skóre, jeho složky a změna proti minulému týdnu,
 - počty otevřených úkolů a nové problémy za posledních 7 dní,
 - nejdůležitější otevřené úkoly,
-- návštěvnost z vyhledávání za posledních 7 dní proti předchozím 7 dnům a stránky s největším poklesem prokliků (jen s připojenou Search Console),
+- návštěvnost z vyhledávání za posledních 7 dní proti předchozím 7 dnům a stránky s největším poklesem kliknutí (jen s připojenou Search Console),
 - odkaz na SEO úkoly v administraci (jen s vyplněnou základní URL webu v **Nastavení → Obecné**).
 
 E-mail odesílá OrchardCore, proto musí být zapnutá funkce **Email** (**Konfigurace → Funkce**) a v **Nastavení → E-mail** nastavený způsob odesílání (například SMTP).
@@ -575,7 +576,42 @@ Nastavení je v **Nastavení → Integrace → Google Search Console**, v sekci 
 
 Tlačítko **Odeslat souhrn e-mailem** na stránce SEO úkolů pošle souhrn hned, i když je pravidelné odesílání vypnuté. Hodí se k vyzkoušení. Pod tlačítky je vidět, kdy se e-mail naposledy odeslal, a případná chyba posledního odeslání.
 
-## 14. Widgety na úvodní stránce administrace
+## 14. Historie vyhledávání
+
+Search Console uchovává data jen 16 měsíců. Starší čísla už od Googlu nezískáte, takže bez vlastní historie nejde porovnat například letošní rok s předloňským.
+
+Se zapnutou funkcí **Google Search Console – historie metrik** modul ukládá denní souhrn webu (kliknutí, zobrazení a průměrnou pozici ve vyhledávání na webu) do databáze natrvalo. Historii najdete v **Nástroje → Analytika → Google Search Console → Historie**.
+
+### Jak se historie plní
+
+- První aktualizace načte posledních 16 měsíců, tedy vše, co Google ještě má. Proto funkci zapněte co nejdřív: historie se prodlužuje až od zapnutí.
+- Spolu s denními daty se uloží i měsíční snímky stránek a dotazů (viz níže) za každý ukončený měsíc posledních 16 měsíců.
+- Potom se historie aktualizuje automaticky jednou denně a doplní nové dny. Posledních 7 dní se načte znovu, protože je Google ještě může upravit.
+- Tlačítko **Aktualizovat teď** aktualizaci spustí hned.
+- Data jsou vždy o 3 dny starší než dnešek, stejně jako v přehledu (kapitola 4).
+- Když v nastavení změníte property, historie nové property se ukládá zvlášť. Historie původní property v databázi zůstane a ukáže se znovu, když se k ní vrátíte.
+
+### Co stránka ukazuje
+
+- **Po letech:** kliknutí, zobrazení, CTR a pozice za každý rok a změna proti předchozímu roku.
+- **Kliknutí po měsících** a **Zobrazení po měsících:** grafy za celou uloženou historii.
+- **Po měsících:** tabulka měsíců od nejnovějšího se změnou proti stejnému měsíci o rok dříve (**Meziročně**).
+
+Hvězdička u roku nebo měsíce znamená, že období nemá data za všechny dny (první uložený nebo aktuální rok či měsíc). Takové hodnoty porovnávejte opatrně.
+
+### Stránky a dotazy po měsících
+
+Za každý ukončený měsíc modul uloží 500 stránek a 500 dotazů s nejvíce kliknutími. Ve spodní části stránky Historie můžete porovnat libovolné dva uložené měsíce, i starší než 16 měsíců:
+
+1. Záložkami **Stránky** a **Dotazy** zvolte, co porovnávat.
+2. Vyberte **Měsíc** a **Srovnat s**. Výchozí je poslední uložený měsíc a stejný měsíc o rok dříve (pokud ještě není uložený, předchozí měsíc).
+3. Klikněte na **Použít**.
+
+Tabulka ukazuje 50 stránek nebo dotazů s nejvíce kliknutími v hlavním měsíci, kliknutí v obou měsících a změnu. Štítek **nové** znamená, že položka ve srovnávaném měsíci mezi uloženými nebyla, štítek **vypadlo**, že chybí v hlavním měsíci. U velkých webů to může znamenat i to, že položka byla těsně pod limitem 500.
+
+Snímek aktuálního měsíce se uloží až po jeho skončení (data jsou o 3 dny zpožděná).
+
+## 15. Widgety na úvodní stránce administrace
 
 Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete data zobrazit i na úvodní stránce administrace (Admin Dashboard).
 
@@ -593,9 +629,9 @@ Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete da
 
 Widget můžete přidat víckrát, například jeden s výkonem a druhý s nejčastějšími dotazy. Velikost a pořadí widgetů nastavíte v režimu úprav dashboardu. Štítek vpravo nahoře ukazuje délku období (po najetí myší i přesná data). Tlačítko **Přehled Google Search Console** otevře celý přehled se stejným obdobím, u widgetu rychlosti tlačítko **Rychlost stránek** její přehled a u widgetu SEO úkolů tlačítko **SEO úkoly** jejich seznam.
 
-Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 17). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
+Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 18). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
 
-## 15. Bezpečnost klíče
+## 16. Bezpečnost klíče
 
 - Klíč servisního účtu je v databázi webu uložený šifrovaně a v administraci se nikdy nezobrazuje.
 - Servisní účet potřebuje v Search Console jen oprávnění ke čtení (**Omezené**). Oprávnění **Úplné** mu dejte, jen pokud chcete z modulu odesílat sitemapy. Nedávejte mu roli Vlastník.
@@ -603,18 +639,18 @@ Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovan�
 - API klíč pro PageSpeed Insights je také uložený šifrovaně a v administraci se nezobrazuje. Když unikne, smažte ho v Google Cloud Console, vytvořte nový a vložte ho do nastavení.
 - Když klíč někdo mohl vidět (třeba ležel ve sdílené složce), vytvořte v Google Cloud Console u servisního účtu nový klíč, vložte ho do nastavení a starý klíč v Google Cloud Console smažte.
 
-## 16. Kdo smí modul používat
+## 17. Kdo smí modul používat
 
 Role **Administrator** má přístup automaticky. Jiné roli oprávnění přidělíte v **Zabezpečení → Role**:
 
 | Oprávnění | Co povoluje |
 | --- | --- |
-| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy, přehled a detail rychlosti stránek, SEO úkoly a skóre, export úkolů do CSV |
-| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti, přepočet SEO úkolů, změna jejich stavu a ruční odeslání souhrnu; zahrnuje i zobrazení přehledu a widgetů |
+| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy, přehled a detail rychlosti stránek, SEO úkoly a skóre, export úkolů do CSV, historie vyhledávání |
+| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti, přepočet SEO úkolů, změna jejich stavu a ruční odeslání souhrnu, aktualizace historie; zahrnuje i zobrazení přehledu a widgetů |
 
 Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *Spravovat* neotevře, přidejte jí také oprávnění ke správě nastavení webu. Pro widgety na úvodní stránce potřebuje role přístup k úvodní stránce administrace a oprávnění zobrazit obsah typu **Google Search Console**.
 
-## 17. Časté problémy
+## 18. Časté problémy
 
 | Hláška nebo problém | Řešení |
 | --- | --- |
@@ -629,7 +665,8 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | **Google Search Console je dočasně nedostupná** | Výpadek na straně Googlu nebo sítě. Zkuste to později. |
 | Přehled ukazuje nuly | Web se ve zvoleném období ve vyhledávání nezobrazoval, nebo je property nová a Google pro ni zatím nemá data (sběr začíná ověřením webu v Search Console). |
 | Čísla se liší od Search Console | Přehled končí 3 dny před dneškem a data si pamatuje hodinu (kapitola 4). Porovnávejte stejné období. Drobné rozdíly v CTR a pozici mohou vznikat zaokrouhlením. |
-| Srovnání ukazuje velký propad a upozornění na 16 měsíců | Srovnávané období je starší, než Search Console uchovává data. Zvolte kratší období (kapitola 6). |
+| Srovnání ukazuje velký propad a upozornění na 16 měsíců | Srovnávané období je starší, než Search Console uchovává data. Zvolte kratší období (kapitola 6), nebo zapněte historii metrik (kapitola 14): jakmile pokryje celé srovnávané období, souhrnná čísla se vezmou z ní. |
+| Na stránce Historie chybí srovnání stránek a dotazů | Snímky se ukládají jen za ukončené měsíce při aktualizaci historie. Klikněte na **Aktualizovat teď**. |
 | **Regulární výraz značky …** (chyba v nastavení) | Výraz obsahuje chybu nebo konstrukci, kterou Search Console nepodporuje (například `(?=`). Použijte jednoduché varianty oddělené `\|`. |
 | Výběr **Dotazy** se nezobrazuje | V nastavení není vyplněné pole **Značkové dotazy** (kapitola 3). |
 | Kanibalizace je prázdná | Žádný dotaz nemá aspoň dvě stránky s 10 % zobrazení, nebo je období krátké. Zkuste delší období. |
@@ -638,7 +675,7 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Panel píše, že položka není publikovaná | Google zná jen publikované stránky. Po publikování se data objeví, až Google stránku najde (obvykle za několik dní až týdnů). |
 | Panel nemá žádná data, i když stránka ve vyhledávání je | Zkontrolujte, že property v nastavení odpovídá adrese webu (kapitola 3). Po změně adresy stránky Google zná zatím jen starou adresu, data pro novou přibudou postupně. |
 | Názvy zemí jsou anglicky | Prohlížeč má vypnutý JavaScript nebo je velmi starý. České názvy doplňuje prohlížeč. |
-| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 15). Vložte klíč znovu. |
+| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 16). Vložte klíč znovu. |
 | Položka **SEO audit** v menu chybí | Není zapnutá funkce **Google Search Console – SEO audit webu**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
 | **Výchozí adresa není nastavená** | V nastavení auditu vyplňte **Výchozí adresu**, nebo v **Nastavení → Obecné** základní URL webu (kapitola 10). |
 | Tlačítko **Spustit audit** chybí | Audit může spouštět jen uživatel s oprávněním **Spravovat Google Search Console**. |
@@ -682,3 +719,7 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Týdenní e-mail nechodí | Zkontrolujte, že je zaškrtnuté **Posílat týdenní e-mail se SEO souhrnem** a vyplnění příjemci. E-mail se posílá ve zvolený den po 7:00 (úloha běží jednou za hodinu). Podívejte se i do nevyžádané pošty. |
 | V e-mailu chybí odkaz do administrace | V **Nastavení → Obecné** není vyplněná základní URL webu. |
 | SEO úkoly píšou, že nejsou seřazené podle návštěvnosti | Modul není připojený k Search Console (kapitola 3), nebo se návštěvnost při posledním přepočtu nenačetla (pak se použijí předchozí hodnoty). |
+| Položka **Historie** v menu chybí | Není zapnutá funkce **Google Search Console – historie metrik**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
+| Historie začíná až 16 měsíců zpátky | Starší data Google neuchovává a modul je nemůže získat. Historie se prodlužuje od zapnutí funkce. |
+| **Poslední aktualizace selhala: …** | Stejná příčina jako u přehledu (property, klíč, kvóta – viz výše). Po opravě klikněte na **Aktualizovat teď**. |
+| Po změně property historie zmizela | Historie se ukládá pro každou property zvlášť. Nová property má vlastní historii, která se při první aktualizaci naplní posledními 16 měsíci. |

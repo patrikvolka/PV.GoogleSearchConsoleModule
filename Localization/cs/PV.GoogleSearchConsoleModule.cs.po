@@ -4608,11 +4608,11 @@ msgstr "Stránka"
 
 msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
 msgid "Clicks and impressions in search over the last {0} days"
-msgstr "Prokliky a zobrazení ve vyhledávání za posledních {0} dní"
+msgstr "Kliknutí a zobrazení ve vyhledávání za posledních {0} dní"
 
 msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
 msgid "Clicks / impressions"
-msgstr "Prokliky / zobrazení"
+msgstr "Kliknutí / zobrazení"
 
 msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
 msgid "Since"
@@ -4802,15 +4802,15 @@ msgstr "Návštěvnost z vyhledávání {0} – {1} proti předchozím {2} dnům
 
 msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
 msgid "Clicks: {0} ({1}), impressions: {2} ({3})."
-msgstr "Prokliky: {0} ({1}), zobrazení: {2} ({3})."
+msgstr "Kliknutí: {0} ({1}), zobrazení: {2} ({3})."
 
 msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
 msgid "Pages with the largest drop in clicks:"
-msgstr "Stránky s největším poklesem prokliků:"
+msgstr "Stránky s největším poklesem kliknutí:"
 
 msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
 msgid "{0} clicks"
-msgstr "prokliky: {0}"
+msgstr "kliknutí: {0}"
 
 # SeoTasks.Services.SeoTaskCsvExporter
 
@@ -4844,7 +4844,7 @@ msgstr "Adresa"
 
 msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
 msgid "Clicks"
-msgstr "Prokliky"
+msgstr "Kliknutí"
 
 msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
 msgid "Impressions"
@@ -4975,3 +4975,197 @@ msgstr "SEO úkoly ještě nejsou spočítané."
 msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
 msgid "No open tasks."
 msgstr "Žádné otevřené úkoly."
+
+# ---- Historie metrik ----
+
+# Controllers.HistoryController
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.HistoryController"
+msgid "The history has been updated: {0} days loaded."
+msgstr "Historie je aktualizovaná: načteno dní: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.HistoryController"
+msgid "Google Search Console is not configured."
+msgstr "Google Search Console není nakonfigurována."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.HistoryController"
+msgid "The history is being updated right now. Try again in a moment."
+msgstr "Historie se právě aktualizuje. Zkuste to za chvíli znovu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.HistoryController"
+msgid "The history could not be updated: {0}"
+msgstr "Historii se nepodařilo aktualizovat: {0}"
+
+# Views.History.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Search history"
+msgstr "Historie vyhledávání"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Clicks"
+msgstr "Kliknutí"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Search Console keeps data for only 16 months. The module stores the daily totals of the website (web search) permanently, so you can compare years and see the long-term trend. The first update loads the last 16 months; older data cannot be obtained from Google."
+msgstr "Search Console uchovává data jen 16 měsíců. Modul ukládá denní souhrny webu (vyhledávání na webu) natrvalo, takže můžete porovnávat roky a sledovat dlouhodobý vývoj. První aktualizace načte posledních 16 měsíců, starší data už od Googlu získat nejde."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Google Search Console is not configured. The stored history is shown, but no new days are added."
+msgstr "Google Search Console není nakonfigurována. Uložená historie se zobrazuje, ale nové dny nepřibývají."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "The last update failed: {0}"
+msgstr "Poslední aktualizace selhala: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Stored: {0} – {1} ({2} days)"
+msgstr "Uloženo: {0} – {1} (dní: {2})"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "No history is stored yet. It is loaded automatically within an hour, or with the Update now button."
+msgstr "Zatím není uložená žádná historie. Načte se automaticky do hodiny, nebo tlačítkem Aktualizovat teď."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Last update: {0}. The history is updated once a day."
+msgstr "Poslední aktualizace: {0}. Historie se aktualizuje jednou denně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Not updated yet."
+msgstr "Zatím neaktualizováno."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Update now"
+msgstr "Aktualizovat teď"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "By year"
+msgstr "Po letech"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Year"
+msgstr "Rok"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Change"
+msgstr "Změna"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "CTR"
+msgstr "CTR"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Position"
+msgstr "Pozice"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Days with data"
+msgstr "Dní s daty"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "* The period does not have data for all days (the first or the current year, or a gap); compare the values with care."
+msgstr "* Období nemá data za všechny dny (první nebo letošní rok, případně výpadek), hodnoty porovnávejte opatrně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Clicks by month"
+msgstr "Kliknutí po měsících"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Impressions by month"
+msgstr "Zobrazení po měsících"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "By month"
+msgstr "Po měsících"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Month"
+msgstr "Měsíc"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Compared with the same month a year earlier"
+msgstr "Proti stejnému měsíci o rok dříve"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Year over year"
+msgstr "Meziročně"
+
+# AdminMenu
+
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "History"
+msgstr "Historie"
+
+# ---- Historie metrik: měsíční snímky a srovnání ----
+
+# Views.History.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Pages and queries by month"
+msgstr "Stránky a dotazy po měsících"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "For every finished month the module stores the {0} pages and {0} queries with the most clicks. Compare any two months, including months older than 16 months."
+msgstr "Za každý ukončený měsíc modul uloží {0} stránek a {0} dotazů s nejvíce kliknutími. Porovnat můžete libovolné dva měsíce, i starší než 16 měsíců."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Pages"
+msgstr "Stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Queries"
+msgstr "Dotazy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "No monthly snapshot is stored yet. Snapshots are stored for finished months during the next update."
+msgstr "Zatím není uložený žádný měsíční snímek. Snímky ukončených měsíců se uloží při příští aktualizaci."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Compared with"
+msgstr "Srovnat s"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Apply"
+msgstr "Použít"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Only one month is stored, so there is nothing to compare with yet."
+msgstr "Uložený je zatím jen jeden měsíc, není s čím srovnávat."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Query"
+msgstr "Dotaz"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Not among the stored pages or queries of the month"
+msgstr "Není mezi uloženými stránkami nebo dotazy měsíce"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "dropped out"
+msgstr "vypadlo"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "Not among the stored pages or queries of the compared month"
+msgstr "Není mezi uloženými stránkami nebo dotazy srovnávaného měsíce"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "new"
+msgstr "nové"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.History.Index"
+msgid "The site has more pages or queries than the snapshot stores. \"New\" and \"dropped out\" can also mean that the item was just below the stored limit in the other month."
+msgstr "Web má víc stránek nebo dotazů, než snímek ukládá. „Nové“ a „vypadlo“ proto může znamenat i to, že položka byla v druhém měsíci těsně pod uloženým limitem."
+
+# Views.Admin.Comparison
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
+msgid "Part of the comparison period is older than 16 months. The totals of the compared period come from the stored history; the tables of queries and pages only have the data Search Console still keeps."
+msgstr "Část srovnávaného období je starší než 16 měsíců. Souhrnná čísla srovnávaného období pocházejí z uložené historie, tabulky dotazů a stránek mají jen data, která Search Console ještě uchovává."

@@ -38,8 +38,8 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 4. In the admin, enable the feature "Google Search Console Dashboard" in **Configuration → Features**, and optionally
    "Google Search Console – widgety dashboardu" (dashboard widgets), "Google Search Console – panel v editoru obsahu"
    (content editor panel), "Google Search Console – SEO audit webu" (website SEO audit),
-   "Google Search Console – indexace" (indexing), "Google Search Console – rychlost stránek" (page speed) and
-   "Google Search Console – SEO úkoly" (SEO tasks).
+   "Google Search Console – indexace" (indexing), "Google Search Console – rychlost stránek" (page speed),
+   "Google Search Console – SEO úkoly" (SEO tasks) and "Google Search Console – historie metrik" (metrics history).
 5. Optional: for the Czech admin UI, copy `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` to the
    `Localization/cs/` folder of your host application.
 6. The Google-side setup and the admin settings are described in [GUIDE.md](GUIDE.md).
@@ -61,6 +61,8 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 | Feature `PV.GoogleSearchConsoleModule.PageSpeed` | "Google Search Console – rychlost stránek". Measures selected pages with the PageSpeed Insights API v5 (Core Web Vitals from CrUX and Lighthouse), the 25-week trend from the CrUX History API, page comparison, history, background schedule. |
 | Dependencies | `PV.GoogleSearchConsoleModule` |
 | Feature `PV.GoogleSearchConsoleModule.SeoTasks` | "Google Search Console – SEO úkoly". Tasks from the problems of the audit, indexing and page speed sorted by impact (severity × search traffic from GSC), tracking of their resolution, an overall SEO score and its history, a weekly summary e-mail, CSV export. The sources and `IEmailService` (OrchardCore.Email) are optional services. |
+| Dependencies | `PV.GoogleSearchConsoleModule` |
+| Feature `PV.GoogleSearchConsoleModule.History` | "Google Search Console – historie metrik". Daily site totals and monthly snapshots of the top pages and queries (Web type, final data) stored permanently, overview by month and year with the year-over-year change, comparison of two months, totals of a compared period older than 16 months on the Comparison tab. |
 | Dependencies | `PV.GoogleSearchConsoleModule` |
 | License | MIT, no license key |
 | NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` for the weekly summary), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
@@ -158,6 +160,11 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 | `SeoTasks/Services/` | calculations (`SeoTaskScoring`, `SeoTaskCodes`), collecting problems and traffic (`SeoTaskCollector`, `SeoTaskProblem`, `SeoTaskCollection`), recalculation, queries and status changes (`SeoTaskService`, `SeoTaskCoordinator`), texts (`SeoTaskTexts`), weekly e-mail (`SeoTaskReportService`), export (`SeoTaskCsvExporter`) |
 | `Controllers/SeoTasksController.cs`, `Views/SeoTasks/Index.cshtml` | SEO tasks summary page, recalculation, status changes, CSV export, sending the summary manually |
 | `Views/SeoTaskSettings.Edit.cshtml` | SEO tasks section (weekly e-mail) on the settings page |
+| `History/` | metrics history feature: `HistoryStartup` (+ `HistoryConstants`), `HistoryMigrations`, `HistoryBackgroundTask`, `HistoryAdminMenu` |
+| `History/Models/` | `SearchConsoleDailyMetric`, `SearchConsoleHistoryState`, `SearchConsoleMonthlySnapshot` (+ `SearchConsoleSnapshotRow`) |
+| `History/Indexes/SearchConsoleDailyMetricIndex.cs` | `SearchConsoleDailyMetricIndex`, `SearchConsoleMonthlySnapshotIndex` and their providers |
+| `History/Services/SearchConsoleHistoryService.cs` | synchronization, loading, totals and monthly/yearly sums (`SearchConsoleHistoryService`, `SearchConsoleHistoryCoordinator`, `SearchConsoleHistoryPeriod`) |
+| `Controllers/HistoryController.cs`, `Views/History/Index.cshtml` | history page, manual update |
 | `Views/Admin/_OverviewChart.cshtml` | trend chart (dashboard and detail) |
 | `Views/Admin/_Toolbar.cshtml` | tabs and filter (period, search type, brand, fresh data, comparison mode) |
 | `Views/Admin/_FilterNotice.cshtml` | notices about the brand filter and fresh data |
@@ -878,6 +885,50 @@ Console → SEO tasks** (`SeoTasksAdminMenu`, position 8):
 | `Export(status, source, severity, q)` | CSV of the tasks matching the filter (View) |
 | `SendReport` | POST with antiforgery, Manage; sends the weekly summary right away (even with regular sending off), notification with the result |
 
+### Metrics history (`History` feature)
+
+Search Console keeps data for 16 months. The feature stores the daily site totals permanently so that longer periods can
+be compared.
+
+**Data:** a `SearchConsoleDailyMetric` document per day and property (`Property`, `Date`, `Clicks`, `Impressions`,
+`Position`, `UpdatedUtc`), index `SearchConsoleDailyMetricIndex` (`Property` 255, `Date`), migration 1 with the
+`IDX_SearchConsoleDailyMetric_Date` index. The property is `SiteUrl` from the settings; histories of different properties
+are not mixed and the old one stays in the database after a property change. The state is a single
+`SearchConsoleHistoryState` document (last success, attempt, error, property). Data is never deleted.
+
+**Monthly snapshots:** a `SearchConsoleMonthlySnapshot` document per property, month and dimension (`page`, `query`) with
+at most `MaxRows` (500) rows with the most clicks (`Key`, `Clicks`, `Impressions`, `Position`) and an `IsTruncated` flag;
+index `SearchConsoleMonthlySnapshotIndex` (`Property`, `Month`, `Dimension`, migration 2 with the
+`IDX_SearchConsoleMonthlySnapshot_Month` index). After the daily data, `SyncSnapshotsAsync` stores the missing snapshots
+of finished months that lie entirely within the 16-month range and end no later than the last day with final data (the
+first synchronization makes about 30 queries); each snapshot is saved right away. An API error during snapshots keeps
+the daily data, stores `LastError` and the snapshots are completed next time.
+
+**Synchronization** (`SearchConsoleHistoryService.SyncAsync`, lock `SearchConsoleHistoryCoordinator`, a manual one waits
+at most 30 s): one `QueryRowsAsync` query with the `date` dimension, Web type, `dataState = final`, ending at
+`SearchConsoleDateRange.ForLastDays(1).End` (today − 3 days). Without stored data it starts `BackfillMonths` (16) months
+back, otherwise `RefreshDays` (7) days before the last stored day; existing days are overwritten. An API error is stored
+as a localized message (`IGoogleSearchConsoleErrorLocalizer`) in `LastError`. `HistoryBackgroundTask` (`20 * * * *`)
+synchronizes when Search Console is configured and `SyncInterval` (20 h) has passed since the last attempt, or the
+property changed.
+
+**Sums** (`Aggregate`): by month or year, sum of clicks and impressions, CTR = clicks / impressions, position weighted by
+impressions; `IsPartial` when the period does not have data for all days.
+
+**Administration** – `HistoryController` (`[Admin]`, `History` feature), menu **Tools → Analytics → Google Search
+Console → History** (`HistoryAdminMenu`, position 4.5):
+
+| Action | Description |
+| --- | --- |
+| `Index(dimension, month, compare)` | stored range, state, years and months with the year-over-year change, monthly charts of clicks and impressions (`pagespeed-charts.js`, unit `count`), comparison of the snapshots of two months (`yyyy-MM`; by default the newest and the same month a year earlier, otherwise the previous stored one; 50 rows by clicks in the main month) (View) |
+| `Sync` | POST with antiforgery, Manage; loads the new days right away, notification with the count |
+
+**Period comparison:** `AdminController.Comparison` calls `ApplyHistoryAsync` after loading the data. When the compared
+period starts more than 16 months ago (`ComparisonStartsBeforeRetention`), the type is Web, without the brand filter and
+the History feature is enabled (the service optionally from `RequestServices`), it replaces `Previous` with the sum of
+the stored days (`TryGetTotalsAsync`, only when all days of the period are stored; position weighted by impressions)
+and sets `PreviousFromHistory` (a blue message instead of the warning). The tables of queries and pages do not change.
+
 ### Country and device names
 
 Search Console returns devices as `DESKTOP`/`MOBILE`/`TABLET` and countries as lowercase ISO 3166-1 alpha-3 codes
@@ -902,7 +953,7 @@ The template therefore renders `<span data-gsc-region="CZ">Czechia</span>` and `
 | `PV.GoogleSearchConsoleModule.ContentPanel` | `js/content-panel.js` | – |
 | `PV.GoogleSearchConsoleModule.Audit` | `js/audit.js` | – |
 | `PV.GoogleSearchConsoleModule.PageSpeed` | `js/pagespeed.js` | – |
-| `PV.GoogleSearchConsoleModule.PageSpeedCharts` | `js/pagespeed-charts.js` | ChartJs |
+| `PV.GoogleSearchConsoleModule.PageSpeedCharts` | `js/pagespeed-charts.js` (page speed, SEO score and history charts) | ChartJs |
 | `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
 
 Templates include them through `<script asp-name="…" at="Foot">` and `<style asp-name="…">`. The names are constants in
@@ -915,14 +966,14 @@ moving to another Chart.js version, replace the local file, the CDN URL and the 
 
 | Permission | UI name | Protects |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission, starting and stopping the page speed measurement, recalculating and changing the status of SEO tasks, sending the summary manually |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps, page speed overview, comparison and detail, SEO tasks and their export; implied by Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission, starting and stopping the page speed measurement, recalculating and changing the status of SEO tasks, sending the summary manually, updating the history |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps, page speed overview, comparison and detail, SEO tasks and their export, history; implied by Manage |
 
 Both are granted to the Administrator stereotype. `View` is implied by `Manage` (`ImpliedBy`): whoever may manage the
 settings may also see the data. The Settings page is additionally guarded by Orchard Core's own settings-group
 permission; `ManageGoogleSearchConsole` alone is not enough to open it.
 
-Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / Indexing / Page speed / SEO tasks** (the last four only with the Audit, Indexing, PageSpeed or SeoTasks feature) and **Settings → Integrations → Google Search Console**
+Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / History / SEO audit / Indexing / Page speed / SEO tasks** (History and the last four only with the History, Audit, Indexing, PageSpeed or SeoTasks feature) and **Settings → Integrations → Google Search Console**
 (icon from `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Known limitations and decisions
@@ -990,6 +1041,10 @@ Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunit
   a resolution is verified only after a new audit, check or measurement. Traffic is matched by page address only
   (without canonicalization); addresses with a different form in GSC get zero. The score is the module's own indicative
   metric, not a Google value. A failed automatic e-mail is retried only after a week; meanwhile it can be sent manually.
+- The metrics history has the daily site totals for the Web type and monthly snapshots of only the top 500 pages and
+  queries (no countries, devices or brand filter), and starts at most 16 months before the feature was first enabled;
+  Google does not provide older data. A snapshot is taken once after the month ends and is not updated later. The
+  synchronization lock is in process memory.
 - UI texts are English `msgid`s with a Czech translation, but feature names and descriptions, permission descriptions
   and log messages are in Czech.
 
@@ -1028,7 +1083,9 @@ Czech translation: `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. To use 
   sources, severities and statuses of tasks), `…SeoTasks.SeoTaskSettingsDisplayDriver`, `…Views.SeoTaskSettings.Edit`,
   `…SeoTasks.Services.SeoTaskReportService` (e-mail texts), `…SeoTasks.Services.SeoTaskCsvExporter` (CSV header) – SEO
   tasks; the menu item is in `…AdminMenu`, the widget kind in `…Widgets.GoogleSearchConsoleWidgetPartDisplayDriver`,
-  `…Views.GoogleSearchConsoleWidgetPart.Edit` and `…Views.GoogleSearchConsoleWidget`.
+  `…Views.GoogleSearchConsoleWidgetPart.Edit` and `…Views.GoogleSearchConsoleWidget`,
+- `…Controllers.HistoryController`, `…Views.History.Index` – metrics history; the menu item is in `…AdminMenu`, the
+  message about totals from the history in `…Views.Admin.Comparison`.
 
 The same text used in two types or views needs two entries in the `.po` file (one per context).
 
@@ -1124,3 +1181,14 @@ The module runs inside a host application (section 0). There are no test project
     (long names truncated, no horizontal scrollbar), the **SEO tasks** button; before the first recalculation the
     message "have not been calculated yet". SeoTasks feature disabled: the kind is missing in the widget editor, a stored
     widget shows a message.
+21. Enable the "Google Search Console – historie metrik" feature. **Tools → Analytics → Google Search Console →
+    History**: **Update now** (notification with the number of days, about 480 at the first update), stored range,
+    table by year (asterisk for an incomplete year), monthly charts, table of months with the year-over-year change
+    (first year "—"). A second update loads only the last ~10 days. Foreign property: red message "The last update
+    failed". Property change in the settings: empty history, filled after an update; switching back shows the
+    original history.
+22. History, snapshots and comparison: after **Update now** the "Pages and queries by month" card with the Pages /
+    Queries tabs, month selection, table with the change and the "new" / "dropped out" labels. A second update does not
+    reload the snapshots. The **Comparison** tab: year over year with 365 days – a yellow warning until the history
+    covers the whole last year's period; with covered history a blue message and last year's totals from the history.
+    With the brand filter or the Images type the warning stays.

@@ -33,7 +33,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 4. V administraci zapněte v **Konfigurace → Funkce** feature „Google Search Console Dashboard“, případně i
    „Google Search Console – widgety dashboardu“, „Google Search Console – panel v editoru obsahu“,
    „Google Search Console – SEO audit webu“, „Google Search Console – indexace“,
-   „Google Search Console – rychlost stránek“ a „Google Search Console – SEO úkoly“.
+   „Google Search Console – rychlost stránek“, „Google Search Console – SEO úkoly“ a
+   „Google Search Console – historie metrik“.
 5. Volitelně: pro českou administraci zkopírujte `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` do složky
    `Localization/cs/` hostitelské aplikace.
 6. Nastavení v Googlu a v administraci popisuje [NAVOD.md](NAVOD.md).
@@ -55,6 +56,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 | Feature `PV.GoogleSearchConsoleModule.PageSpeed` | „Google Search Console – rychlost stránek“. Měření vybraných stránek přes PageSpeed Insights API v5 (Core Web Vitals z CrUX a Lighthouse), vývoj za 25 týdnů z CrUX History API, srovnání stránek, historie, plán na pozadí. |
 | Závislosti | `PV.GoogleSearchConsoleModule` |
 | Feature `PV.GoogleSearchConsoleModule.SeoTasks` | „Google Search Console – SEO úkoly“. Úkoly z problémů auditu, indexace a rychlosti seřazené podle dopadu (závažnost × návštěvnost z GSC), sledování vyřešení, souhrnné SEO skóre a jeho historie, týdenní e-mail se souhrnem, export do CSV. Zdroje a `IEmailService` (OrchardCore.Email) jsou volitelné služby. |
+| Závislosti | `PV.GoogleSearchConsoleModule` |
+| Feature `PV.GoogleSearchConsoleModule.History` | „Google Search Console – historie metrik“. Denní souhrnné metriky webu a měsíční snímky nejlepších stránek a dotazů (typ Web, finální data) uložené natrvalo, přehled po měsících a letech s meziroční změnou, srovnání dvou měsíců, souhrn srovnávaného období starší než 16 měsíců na záložce Srovnání. |
 | Závislosti | `PV.GoogleSearchConsoleModule` |
 | Licence | MIT, bez licenčního klíče |
 | NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` pro týdenní souhrn), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
@@ -152,6 +155,11 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 | `SeoTasks/Services/` | výpočty (`SeoTaskScoring`, `SeoTaskCodes`), sběr problémů a návštěvnosti (`SeoTaskCollector`, `SeoTaskProblem`, `SeoTaskCollection`), přepočet, dotazy a změna stavu (`SeoTaskService`, `SeoTaskCoordinator`), texty (`SeoTaskTexts`), týdenní e-mail (`SeoTaskReportService`), export (`SeoTaskCsvExporter`) |
 | `Controllers/SeoTasksController.cs`, `Views/SeoTasks/Index.cshtml` | souhrnná stránka SEO úkolů, přepočet, změna stavu, export CSV, ruční odeslání souhrnu |
 | `Views/SeoTaskSettings.Edit.cshtml` | sekce SEO úkolů (týdenní e-mail) na stránce nastavení |
+| `History/` | feature historie metrik: `HistoryStartup` (+ `HistoryConstants`), `HistoryMigrations`, `HistoryBackgroundTask`, `HistoryAdminMenu` |
+| `History/Models/` | `SearchConsoleDailyMetric`, `SearchConsoleHistoryState`, `SearchConsoleMonthlySnapshot` (+ `SearchConsoleSnapshotRow`) |
+| `History/Indexes/SearchConsoleDailyMetricIndex.cs` | `SearchConsoleDailyMetricIndex`, `SearchConsoleMonthlySnapshotIndex` a jejich providery |
+| `History/Services/SearchConsoleHistoryService.cs` | synchronizace, načtení a součty po měsících a letech (`SearchConsoleHistoryService`, `SearchConsoleHistoryCoordinator`, `SearchConsoleHistoryPeriod`) |
+| `Controllers/HistoryController.cs`, `Views/History/Index.cshtml` | stránka historie, ruční aktualizace |
 | `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
 | `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
 | `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
@@ -765,6 +773,49 @@ počtu stránek. Data serializuje `JsonSerializer` (escapuje `<`, `>`, `&`).
 Hodnocení a formátování metrik je v `PageSpeedTexts` (prahy Googlu: LCP 2,5/4 s, INP 200/500 ms, CLS 0,1/0,25,
 FCP 1,8/3 s, TTFB 0,8/1,8 s; TBT 200/600 ms podle Lighthouse; skóre 90/50).
 
+### Historie metrik (feature `History`)
+
+Search Console uchovává data 16 měsíců. Feature ukládá denní souhrn webu natrvalo, aby šlo srovnávat delší období.
+
+**Data:** dokument `SearchConsoleDailyMetric` na den a property (`Property`, `Date`, `Clicks`, `Impressions`,
+`Position`, `UpdatedUtc`), index `SearchConsoleDailyMetricIndex` (`Property` 255, `Date`), migrace 1 s indexem
+`IDX_SearchConsoleDailyMetric_Date`. Property je `SiteUrl` z nastavení; historie různých property se nemíchá a po změně
+property zůstane stará v databázi. Stav je jediný dokument `SearchConsoleHistoryState` (poslední úspěch, pokus, chyba,
+property). Data se nemažou.
+
+**Měsíční snímky:** dokument `SearchConsoleMonthlySnapshot` na property, měsíc a dimenzi (`page`, `query`) s nejvýše
+`MaxRows` (500) řádky s nejvíce kliknutími (`Key`, `Clicks`, `Impressions`, `Position`) a příznakem `IsTruncated`; index
+`SearchConsoleMonthlySnapshotIndex` (`Property`, `Month`, `Dimension`, migrace 2 s indexem
+`IDX_SearchConsoleMonthlySnapshot_Month`). Po denních datech `SyncSnapshotsAsync` uloží chybějící snímky ukončených
+měsíců, které celé leží v dosahu 16 měsíců a končí nejpozději posledním dnem s finálními daty (první synchronizace
+asi 30 dotazů); každý snímek se uloží hned. Chyba API při snímcích nechá denní data uložená, zapíše `LastError`
+a snímky se doplní příště.
+
+**Synchronizace** (`SearchConsoleHistoryService.SyncAsync`, zámek `SearchConsoleHistoryCoordinator`, ruční čeká
+nejvýše 30 s): jeden dotaz `QueryRowsAsync` s dimenzí `date`, typ Web, `dataState = final`, konec
+`SearchConsoleDateRange.ForLastDays(1).End` (dnes − 3 dny). Bez uložených dat začíná `BackfillMonths` (16) měsíců
+zpátky, jinak `RefreshDays` (7) dní před posledním uloženým dnem; existující dny se přepíšou. Chyba API se uloží jako
+lokalizovaná hláška (`IGoogleSearchConsoleErrorLocalizer`) do `LastError`. `HistoryBackgroundTask` (`20 * * * *`)
+synchronizuje, když je Search Console nastavená a od posledního pokusu uplynulo `SyncInterval` (20 h), nebo se změnila
+property.
+
+**Souhrny** (`Aggregate`): po měsících nebo letech součet kliknutí a zobrazení, CTR = kliknutí / zobrazení, pozice
+vážená zobrazeními; `IsPartial`, když období nemá data za všechny dny.
+
+**Administrace** – `HistoryController` (`[Admin]`, feature `History`), menu **Nástroje → Analytika → Google Search
+Console → Historie** (`HistoryAdminMenu`, pozice 4.5):
+
+| Akce | Popis |
+| --- | --- |
+| `Index(dimension, month, compare)` | uložený rozsah, stav, roky a měsíce s meziroční změnou, grafy kliknutí a zobrazení po měsících (`pagespeed-charts.js`, jednotka `count`), srovnání snímků dvou měsíců (`yyyy-MM`; výchozí nejnovější a stejný měsíc o rok dříve, jinak předchozí uložený; 50 řádků podle kliknutí v hlavním měsíci) (View) |
+| `Sync` | POST s antiforgery, Manage; hned načte nové dny, notifikace s počtem |
+
+**Srovnání období:** `AdminController.Comparison` po načtení dat volá `ApplyHistoryAsync`. Když srovnávané období začíná
+před 16 měsíci (`ComparisonStartsBeforeRetention`), typ je Web, bez filtru značky a feature History je zapnutá (služba
+volitelně z `RequestServices`), nahradí `Previous` součtem uložených dní (`TryGetTotalsAsync`, jen když jsou uložené
+všechny dny období; pozice vážená zobrazeními) a nastaví `PreviousFromHistory` (modrá hláška místo varování). Tabulky
+dotazů a stránek se nemění.
+
 ### Názvy zemí a zařízení
 
 Search Console vrací zařízení jako `DESKTOP`/`MOBILE`/`TABLET` a země jako ISO 3166-1 alpha-3 malými písmeny (`cze`).
@@ -832,7 +883,7 @@ uplynulo aspoň 6 dní; i neúspěšný pokus se tedy opakuje až za týden (ru�
 volitelná `ILocalizationService`) a HTML skládá s inline styly a `HtmlEncoder`. Obsah: skóre a složky, změna skóre
 proti bodu historie z doby před 7 dny, počty otevřených úkolů, nové otevřené úkoly za 7 dní (`FirstSeenUtc`) a 10
 otevřených s největším dopadem, srovnání návštěvnosti `ISearchConsoleAnalysisService.GetComparisonAsync` (7 dní,
-předchozí období, 5 stránek s poklesem prokliků; bez Search Console se vynechá, chyba API jen poznámka). Odkaz do
+předchozí období, 5 stránek s poklesem kliknutí; bez Search Console se vynechá, chyba API jen poznámka). Odkaz do
 administrace se skládá ze `ISite.BaseUrl` a `AdminOptions.AdminUrlPrefix` (bez BaseUrl chybí). `IEmailService` je
 volitelná služba (OrchardCore.Email); bez ní se e-mail neodešle a nastavení i souhrnná stránka to ukážou. Výsledek
 a chyba se zapíšou do `SeoTaskState.LastEmailUtc`, `LastEmailError`.
@@ -862,7 +913,7 @@ Console → SEO úkoly** (`SeoTasksAdminMenu`, pozice 8):
 | `PV.GoogleSearchConsoleModule.ContentPanel` | `js/content-panel.js` | – |
 | `PV.GoogleSearchConsoleModule.Audit` | `js/audit.js` | – |
 | `PV.GoogleSearchConsoleModule.PageSpeed` | `js/pagespeed.js` | – |
-| `PV.GoogleSearchConsoleModule.PageSpeedCharts` | `js/pagespeed-charts.js` | ChartJs |
+| `PV.GoogleSearchConsoleModule.PageSpeedCharts` | `js/pagespeed-charts.js` (grafy rychlosti, SEO skóre a historie) | ChartJs |
 | `PV.GoogleSearchConsoleModule.Styles` | `css/search-console.css` | – |
 
 Šablony je vkládají přes `<script asp-name="…" at="Foot">` a `<style asp-name="…">`. Názvy jsou konstanty
@@ -875,13 +926,13 @@ neminifikuje. Při přechodu na jinou verzi Chart.js vyměnit lokální soubor, 
 
 | Oprávnění | Název v UI | Chrání |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti, přepočet a změna stavu SEO úkolů, ruční odeslání souhrnu |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace, sitemapy, přehled a detail rychlosti stránek, SEO úkoly a jejich export; implikuje ho Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti, přepočet a změna stavu SEO úkolů, ruční odeslání souhrnu, aktualizace historie |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace, sitemapy, přehled a detail rychlosti stránek, SEO úkoly a jejich export, historie; implikuje ho Manage |
 
 Obě má stereotyp Administrator. `View` je implikované oprávněním `Manage` (`ImpliedBy`): kdo smí nastavení spravovat, smí vidět i data. Stránku Nastavení
 navíc hlídá OrchardCore vlastním oprávněním skupin nastavení, samotné `ManageGoogleSearchConsole` na ni nestačí.
 
-Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Indexace / Rychlost stránek / SEO úkoly** (poslední čtyři jen s feature Audit, Indexing, PageSpeed, resp. SeoTasks) a **Nastavení → Integrace → Google Search Console**
+Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Historie / SEO audit / Indexace / Rychlost stránek / SEO úkoly** (Historie a poslední čtyři jen s feature History, Audit, Indexing, PageSpeed, resp. SeoTasks) a **Nastavení → Integrace → Google Search Console**
 (ikona z `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Známá omezení a rozhodnutí
@@ -942,6 +993,9 @@ Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příle
   Skóre je orientační vlastní metrika modulu, ne hodnota Googlu.
 - Týdenní e-mail se plánuje jen na jednom serveru (zámek v paměti); na více serverech může přijít víckrát. Neúspěšný
   automatický pokus se opakuje až za týden, mezitím jde souhrn odeslat ručně.
+- Historie metrik obsahuje denní souhrn webu pro typ Web a měsíční snímky jen 500 nejlepších stránek a dotazů (bez zemí,
+  zařízení a filtru značky) a začíná nejvýše 16 měsíců před prvním zapnutím; starší data Google nevydá. Snímek se
+  pořizuje jednou po skončení měsíce a později se neaktualizuje. Zámek synchronizace je v paměti procesu.
 - Zprávy v logu jsou česky.
 
 ## 11. Lokalizace
@@ -977,7 +1031,9 @@ například:
 - `…Controllers.SeoTasksController`, `…Views.SeoTasks.Index`, `…SeoTasks.Services.SeoTaskTexts` (názvy, doporučení,
   zdroje, závažnosti a stavy úkolů), `…SeoTasks.SeoTaskSettingsDisplayDriver`, `…Views.SeoTaskSettings.Edit`,
   `…SeoTasks.Services.SeoTaskReportService` (texty e-mailu), `…SeoTasks.Services.SeoTaskCsvExporter` (záhlaví CSV)
-  – SEO úkoly; položka menu v `…AdminMenu`.
+  – SEO úkoly; položka menu v `…AdminMenu`,
+- `…Controllers.HistoryController`, `…Views.History.Index` – historie metrik; položka menu v `…AdminMenu`, hláška
+  o souhrnu z historie ve `…Views.Admin.Comparison`.
 
 Stejný text použitý ve dvou typech nebo views potřebuje v `.po` dvě položky (jednu pro každý kontext).
 
@@ -1067,3 +1123,14 @@ Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou,
 20. Widget s druhem „SEO skóre a úkoly“: skóre se složkami, počty chyb, varování a upozornění, 5 úkolů (dlouhé názvy
     zkrácené, bez vodorovného posuvníku), tlačítko **SEO úkoly**; před prvním přepočtem hláška „ještě nejsou spočítané“.
     Vypnutá feature SeoTasks: druh v editoru widgetu chybí, uložený widget ukáže hlášku.
+21. Zapnout feature „Google Search Console – historie metrik“. **Nástroje → Analytika → Google Search Console →
+    Historie**: **Aktualizovat teď** (notifikace s počtem dní, první aktualizace asi 480 dní), uložený rozsah, tabulka
+    po letech (hvězdička u neúplného roku), grafy po měsících, tabulka měsíců s meziroční změnou (první rok „—“).
+    Druhá aktualizace načte jen posledních ~10 dní. Cizí property: červená hláška „Poslední aktualizace selhala“.
+    Změna property v nastavení: prázdná historie a po aktualizaci nová; návrat k původní property ukáže původní historii.
+22. Historie, snímky a srovnání: po **Aktualizovat teď** (u existující historie i po aktualizaci modulu) karta „Stránky
+    a dotazy po měsících“ se záložkami Stránky / Dotazy, výběr měsíců, tabulka se změnou a štítky „nové“ / „vypadlo“.
+    Druhá aktualizace snímky znovu nenačítá. Záložka **Srovnání**: meziročně s obdobím 365 dní – dokud historie
+    nepokrývá celé loňské období, žluté varování; s pokrytou historií modrá hláška a loňské souhrny z historie
+    (ověřit na webu s historií delší než 16 měsíců, případně ručně vloženými dny). S filtrem značky nebo typem Obrázky
+    zůstane varování.

@@ -1,0 +1,330 @@
+@model PV.GoogleSearchConsoleModule.Controllers.HistoryIndexViewModel
+@using System.Globalization
+@using System.Text.Json
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.History.Services
+@using PV.GoogleSearchConsoleModule.Models
+@*
+    Historie metrik (HistoryController.Index): uložené denní metriky sečtené po letech a měsících s meziroční změnou
+    a grafy vývoje kliknutí a zobrazení, srovnání stránek nebo dotazů dvou měsíců z měsíčních snímků.
+    Grafy kreslí pagespeed-charts.js.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    ViewData["Title"] = T["Search history"].Value;
+    var state = Model.State;
+    var monthsByStart = Model.Months.ToDictionary(m => m.Start);
+    var yearsByStart = Model.Years.ToDictionary(y => y.Start);
+
+    string? Chart(string label, Func<SearchConsoleHistoryPeriod, double> value, string color)
+        => Model.Months.Count < 2
+            ? null
+            : JsonSerializer.Serialize(new
+            {
+                kind = "line",
+                unit = "count",
+                yMax = (double?)null,
+                labels = Model.Months.Select(m => m.Start.ToString("MM/yyyy", CultureInfo.CurrentCulture)),
+                datasets = new[]
+                {
+                    new { label, data = Model.Months.Select(m => (double?)value(m)).ToList(), color, colors = (string[]?)null, threshold = false },
+                },
+            });
+
+    var clicksChart = Chart(T["Clicks"].Value, m => m.Clicks, "#4285f4");
+    var impressionsChart = Chart(T["Impressions"].Value, m => m.Impressions, "#5e35b1");
+    var isQuery = Model.Dimension == SearchConsoleDimensions.Query;
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+@if (clicksChart != null)
+{
+    <script asp-name="@ResourceManagementOptionsConfiguration.PageSpeedChartsResourceName" at="Foot"></script>
+}
+
+@functions {
+    /// <summary>Meziroční změna v procentech s barvou, nebo pomlčka bez srovnatelného období.</summary>
+    private Microsoft.AspNetCore.Html.IHtmlContent Change(long current, long? previous)
+    {
+        if (previous is not > 0)
+        {
+            return new Microsoft.AspNetCore.Html.HtmlString("<span class=\"text-body-secondary\">—</span>");
+        }
+
+        var change = (current - previous.Value) * 100.0 / previous.Value;
+        var css = change > 0 ? "text-success" : change < 0 ? "text-danger" : "text-body-secondary";
+        var text = change.ToString("+0;-0;0", CultureInfo.CurrentCulture) + " %";
+        return new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"{css}\">{System.Net.WebUtility.HtmlEncode(text)}</span>");
+    }
+}
+
+<div class="search-console-dashboard">
+    <h1>@T["Search history"]</h1>
+    <p class="text-body-secondary">
+        @T["Search Console keeps data for only 16 months. The module stores the daily totals of the website (web search) permanently, so you can compare years and see the long-term trend. The first update loads the last 16 months; older data cannot be obtained from Google."]
+    </p>
+
+    @if (!Model.IsConfigured)
+    {
+        <div class="alert alert-warning">@T["Google Search Console is not configured. The stored history is shown, but no new days are added."]</div>
+    }
+    @if (state.LastError != null)
+    {
+        <div class="alert alert-danger">@T["The last update failed: {0}", state.LastError]</div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <div>
+                @if (Model.FirstDate is { } first && Model.LastDate is { } last)
+                {
+                    <div>@T["Stored: {0} – {1} ({2} days)", first.ToString("d", CultureInfo.CurrentCulture), last.ToString("d", CultureInfo.CurrentCulture), Model.DayCount]</div>
+                }
+                else
+                {
+                    <div>@T["No history is stored yet. It is loaded automatically within an hour, or with the Update now button."]</div>
+                }
+                <div class="small text-body-secondary">
+                    @if (state.LastSyncUtc is { } synced)
+                    {
+                        @T["Last update: {0}. The history is updated once a day.", synced.ToLocalTime().ToString("g")]
+                    }
+                    else
+                    {
+                        @T["Not updated yet."]
+                    }
+                </div>
+            </div>
+            @if (Model.CanManage)
+            {
+                <form method="post" asp-action="Sync" asp-controller="History" asp-route-area="@Area" class="ms-auto">
+                    <button type="submit" class="btn btn-primary">@T["Update now"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (Model.Years.Count > 0)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">@T["By year"]</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Year"]</th>
+                                <th class="text-end">@T["Clicks"]</th>
+                                <th class="text-end">@T["Change"]</th>
+                                <th class="text-end">@T["Impressions"]</th>
+                                <th class="text-end">@T["Change"]</th>
+                                <th class="text-end">@T["CTR"]</th>
+                                <th class="text-end">@T["Position"]</th>
+                                <th class="text-end">@T["Days with data"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var year in Model.Years.Reverse())
+                            {
+                                var previous = yearsByStart.GetValueOrDefault(year.Start.AddYears(-1));
+                                // Neúplné roky se srovnávají jen orientačně (jiný počet dní s daty).
+                                <tr>
+                                    <td>@year.Start.Year@(year.IsPartial ? "*" : "")</td>
+                                    <td class="text-end">@year.Clicks.ToString("N0")</td>
+                                    <td class="text-end">@Change(year.Clicks, previous?.Clicks)</td>
+                                    <td class="text-end">@year.Impressions.ToString("N0")</td>
+                                    <td class="text-end">@Change(year.Impressions, previous?.Impressions)</td>
+                                    <td class="text-end">@(year.Ctr?.ToString("P2") ?? "—")</td>
+                                    <td class="text-end">@(year.Position?.ToString("F1") ?? "—")</td>
+                                    <td class="text-end">@year.Days</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-body-secondary mt-2 mb-0">@T["* The period does not have data for all days (the first or the current year, or a gap); compare the values with care."]</p>
+            </div>
+        </div>
+    }
+
+    @if (clicksChart != null && impressionsChart != null)
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h6">@T["Clicks by month"]</h2>
+                        <div class="gsc-chart-container">
+                            <canvas data-gsc-pagespeed-chart="gsc-history-clicks"></canvas>
+                        </div>
+                        @* JsonSerializer escapuje <, > a &, takže obsah nemůže ukončit element script. *@
+                        <script type="application/json" id="gsc-history-clicks">@Html.Raw(clicksChart)</script>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h6">@T["Impressions by month"]</h2>
+                        <div class="gsc-chart-container">
+                            <canvas data-gsc-pagespeed-chart="gsc-history-impressions"></canvas>
+                        </div>
+                        <script type="application/json" id="gsc-history-impressions">@Html.Raw(impressionsChart)</script>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.Months.Count > 0)
+    {
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6">@T["By month"]</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Month"]</th>
+                                <th class="text-end">@T["Clicks"]</th>
+                                <th class="text-end" title="@T["Compared with the same month a year earlier"]">@T["Year over year"]</th>
+                                <th class="text-end">@T["Impressions"]</th>
+                                <th class="text-end" title="@T["Compared with the same month a year earlier"]">@T["Year over year"]</th>
+                                <th class="text-end">@T["CTR"]</th>
+                                <th class="text-end">@T["Position"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var month in Model.Months.Reverse())
+                            {
+                                var previous = monthsByStart.GetValueOrDefault(month.Start.AddYears(-1));
+                                <tr>
+                                    <td>@month.Start.ToString("MMMM yyyy", CultureInfo.CurrentCulture)@(month.IsPartial ? "*" : "")</td>
+                                    <td class="text-end">@month.Clicks.ToString("N0")</td>
+                                    <td class="text-end">@Change(month.Clicks, previous?.Clicks)</td>
+                                    <td class="text-end">@month.Impressions.ToString("N0")</td>
+                                    <td class="text-end">@Change(month.Impressions, previous?.Impressions)</td>
+                                    <td class="text-end">@(month.Ctr?.ToString("P2") ?? "—")</td>
+                                    <td class="text-end">@(month.Position?.ToString("F1") ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h2 class="h6">@T["Pages and queries by month"]</h2>
+            <p class="small text-body-secondary">@T["For every finished month the module stores the {0} pages and {0} queries with the most clicks. Compare any two months, including months older than 16 months.", PV.GoogleSearchConsoleModule.History.Models.SearchConsoleMonthlySnapshot.MaxRows]</p>
+
+            <ul class="nav nav-tabs gap-2 mb-3">
+                <li class="nav-item">
+                    <a class="nav-link @(isQuery ? "" : "active")" href="@Url.Action("Index", "History", new { area = Area, dimension = SearchConsoleDimensions.Page })">@T["Pages"]</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(isQuery ? "active" : "")" href="@Url.Action("Index", "History", new { area = Area, dimension = SearchConsoleDimensions.Query })">@T["Queries"]</a>
+                </li>
+            </ul>
+
+            @if (Model.Month is not { } selectedMonth)
+            {
+                <p class="mb-0 text-body-secondary">@T["No monthly snapshot is stored yet. Snapshots are stored for finished months during the next update."]</p>
+            }
+            else
+            {
+                <form method="get" asp-action="Index" asp-controller="History" asp-route-area="@Area" class="row g-2 align-items-end mb-3">
+                    <input type="hidden" name="dimension" value="@Model.Dimension" />
+                    <div class="col-auto">
+                        <label for="gsc-history-month" class="form-label">@T["Month"]</label>
+                        <select id="gsc-history-month" name="month" class="form-select">
+                            @foreach (var m in Model.SnapshotMonths)
+                            {
+                                <option value="@m.ToString("yyyy-MM", CultureInfo.InvariantCulture)" selected="@(m == selectedMonth)">@m.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <label for="gsc-history-compare" class="form-label">@T["Compared with"]</label>
+                        <select id="gsc-history-compare" name="compare" class="form-select">
+                            @foreach (var m in Model.SnapshotMonths)
+                            {
+                                <option value="@m.ToString("yyyy-MM", CultureInfo.InvariantCulture)" selected="@(m == Model.CompareMonth)">@m.ToString("MMMM yyyy", CultureInfo.CurrentCulture)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">@T["Apply"]</button>
+                    </div>
+                </form>
+
+                @if (Model.CompareMonth == null)
+                {
+                    <p class="small text-body-secondary">@T["Only one month is stored, so there is nothing to compare with yet."]</p>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>@(isQuery ? T["Query"] : T["Page"])</th>
+                                <th class="text-end">@T["Clicks"] @selectedMonth.ToString("MM/yyyy", CultureInfo.CurrentCulture)</th>
+                                @if (Model.CompareMonth is { } cm)
+                                {
+                                    <th class="text-end">@T["Clicks"] @cm.ToString("MM/yyyy", CultureInfo.CurrentCulture)</th>
+                                    <th class="text-end">@T["Change"]</th>
+                                }
+                                <th class="text-end">@T["Impressions"]</th>
+                                <th class="text-end">@T["Position"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.SnapshotRows)
+                            {
+                                <tr>
+                                    <td class="gsc-truncate text-break" title="@row.Key">
+                                        @if (isQuery)
+                                        {
+                                            @row.Key
+                                        }
+                                        else
+                                        {
+                                            <a href="@row.Key" target="_blank" rel="noopener noreferrer">@row.Key</a>
+                                        }
+                                    </td>
+                                    <td class="text-end">@(row.Current?.Clicks.ToString("N0") ?? "—")</td>
+                                    @if (Model.CompareMonth != null)
+                                    {
+                                        <td class="text-end">@(row.Previous?.Clicks.ToString("N0") ?? "—")</td>
+                                        <td class="text-end">
+                                            @if (row.Current == null)
+                                            {
+                                                <span class="badge text-bg-danger" title="@T["Not among the stored pages or queries of the month"]">@T["dropped out"]</span>
+                                            }
+                                            else if (row.Previous == null)
+                                            {
+                                                <span class="badge text-bg-success" title="@T["Not among the stored pages or queries of the compared month"]">@T["new"]</span>
+                                            }
+                                            else
+                                            {
+                                                @Change(row.Current.Clicks, row.Previous.Clicks)
+                                            }
+                                        </td>
+                                    }
+                                    <td class="text-end">@(row.Current?.Impressions.ToString("N0") ?? "—")</td>
+                                    <td class="text-end">@(row.Current?.Position.ToString("F1") ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.SnapshotTruncated)
+                {
+                    <p class="small text-body-secondary mt-2 mb-0">@T["The site has more pages or queries than the snapshot stores. \"New\" and \"dropped out\" can also mean that the item was just below the stored limit in the other month."]</p>
+                }
+            }
+        </div>
+    </div>
+</div>

@@ -73,3 +73,12 @@
     Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
     Category = "SEO"
 )]
+
+// Historie metrik: denní souhrnné metriky webu uložené natrvalo (déle než 16 měsíců Search Console).
+[assembly: Feature(
+    Id = "PV.GoogleSearchConsoleModule.History",
+    Name = "Google Search Console – historie metrik",
+    Description = "Ukládá denní souhrnné metriky webu a měsíční snímky nejlepších stránek a dotazů natrvalo (Search Console je uchovává jen 16 měsíců), ukazuje vývoj po měsících a letech s meziročním srovnáním a doplňuje srovnání období staršího než 16 měsíců.",
+    Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
+    Category = "SEO"
+)]

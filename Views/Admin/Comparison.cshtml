@@ -47,7 +47,11 @@
         {
             <partial name="_FilterNotice" model="new SearchConsoleFilterNoticeViewModel(Model.Brand, false, null)" />
 
-            @if (Model.ComparisonStartsBeforeRetention)
+            @if (Model.PreviousFromHistory)
+            {
+                <div class="alert alert-info small">@T["Part of the comparison period is older than 16 months. The totals of the compared period come from the stored history; the tables of queries and pages only have the data Search Console still keeps."]</div>
+            }
+            else if (Model.ComparisonStartsBeforeRetention)
             {
                 <div class="alert alert-warning small">@T["Part of the comparison period is older than 16 months. Search Console no longer has data for it, so the comparison is distorted. Choose a shorter period."]</div>
             }

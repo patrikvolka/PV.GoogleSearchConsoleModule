@@ -14,7 +14,8 @@ The **Google Search Console Dashboard** module shows right in the admin how your
 - how a crawler sees the site and what to fix on its pages: broken pages and links, titles, descriptions, headings, structured data and a site score (SEO audit),
 - which published pages Google has in its index and why the others are not (indexing),
 - how fast selected pages load for real visitors and in the Lighthouse test (page speed),
-- what to fix first: problems from all checks in one list sorted by impact, and an overall SEO score of the site (SEO tasks).
+- what to fix first: problems from all checks in one list sorted by impact, and an overall SEO score of the site (SEO tasks),
+- how the search traffic develops over a longer horizon than the 16 months Google keeps (history).
 
 Optionally, it can also show this data as widgets on the admin home page and right in the editor of the page you are editing.
 
@@ -28,10 +29,10 @@ Technical details for developers are in [README.md](README.md).
 
 You will need:
 
-- access to the site admin with the **Administrator** role (or the permissions described in section 16),
+- access to the site admin with the **Administrator** role (or the permissions described in section 17),
 - the website verified in **Google Search Console**, with **Owner** permission there, so that you can grant access to the website,
 - a Google account with access to **Google Cloud Console**,
-- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit), for the indexing check **Google Search Console – indexace** (indexing) for measuring speed **Google Search Console – rychlost stránek** (page speed) and for the combined task list **Google Search Console – SEO úkoly** (SEO tasks).
+- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit), for the indexing check **Google Search Console – indexace** (indexing) for measuring speed **Google Search Console – rychlost stránek** (page speed) for the combined task list **Google Search Console – SEO úkoly** (SEO tasks) and for the long-term history **Google Search Console – historie metrik** (metrics history).
 
 The module is free (MIT license) and needs no license key.
 
@@ -89,7 +90,7 @@ After saving, the key is stored **encrypted** and is never shown again. Instead 
 ### Testing and saving
 
 - **Test Connection** tries the values currently in the form. You do not have to save them first. The result appears as a pop-up message, like other admin messages.
-- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 17).
+- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 18).
 - If a field is filled in incorrectly, a red error appears under it and **nothing is saved**. In that case paste the key again; for security reasons it is not returned to the form.
 - The **View dashboard** button opens the data overview.
 
@@ -165,7 +166,7 @@ Opportunities are not available for **Discover** and **Google News**, because Go
 Open **Tools → Analytics → Google Search Console → Comparison**, or the **Comparison** tab. In **Compare with**, choose:
 
 - **Previous period:** a period of the same length right before the selected one (for example the last 28 days against the 28 days before them). Useful for spotting a drop quickly.
-- **Same period a year ago:** removes the effect of the season (Christmas, holidays). Search Console keeps data for only 16 months, so for longer periods (for example 365 days) last year's data is missing. The page warns about it; then choose a shorter period.
+- **Same period a year ago:** removes the effect of the season (Christmas, holidays). Search Console keeps data for only 16 months, so for longer periods (for example 365 days) last year's data is missing. The page warns about it; then choose a shorter period. With the **Google Search Console – historie metrik** feature enabled (section 14), the totals of last year's period are taken from the stored history if the module has it for all days (web search only, without the brand filter). The tables of queries and pages stay incomplete, though.
 
 The comparison uses complete data only, so **Include fresh data** is not offered here. The search type and the brand query choice work the same as on the dashboard.
 
@@ -238,7 +239,7 @@ When **indexing** (section 11) is enabled too, the panel shows the **Indexing in
 
 When **page speed** (section 12) is enabled too and the page is among the measured pages, the panel shows the **Page speed** section: for mobile and desktop the performance score, the Core Web Vitals assessment and the LCP, INP and CLS values (without data from real visitors, lab values marked **lab:**), when the page was measured, and the error of the last measurement, if any. The **Page speed detail** button opens the details in a new window. Pages that are not measured have no such section.
 
-Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 16).
+Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 17).
 
 ## 10. Website SEO audit
 
@@ -575,7 +576,42 @@ The settings are in **Settings → Integrations → Google Search Console**, in 
 
 The **Send summary e-mail** button on the SEO tasks page sends the summary right away, even when regular sending is off. Useful for trying it out. Below the buttons you can see when the e-mail was last sent and the error of the last sending, if any.
 
-## 14. Widgets on the admin home page
+## 14. Search history
+
+Search Console keeps data for only 16 months. You cannot get older numbers from Google any more, so without your own history you cannot compare, for example, this year with the year before last.
+
+With the **Google Search Console – historie metrik** (metrics history) feature enabled, the module stores the daily totals of the website (clicks, impressions and average position in web search) in the database permanently. You find the history in **Tools → Analytics → Google Search Console → History**.
+
+### How the history is filled
+
+- The first update loads the last 16 months, i.e. everything Google still has. Enable the feature as early as possible: the history grows only from then on.
+- Together with the daily data, monthly snapshots of pages and queries (see below) are stored for every finished month of the last 16 months.
+- Then the history is updated automatically once a day with the new days. The last 7 days are loaded again, because Google may still adjust them.
+- The **Update now** button starts the update right away.
+- The data is always 3 days older than today, as in the dashboard (section 4).
+- When you change the property in the settings, the history of the new property is stored separately. The history of the original property stays in the database and shows again when you switch back to it.
+
+### What the page shows
+
+- **By year:** clicks, impressions, CTR and position for each year and the change against the previous year.
+- **Clicks by month** and **Impressions by month:** charts over the whole stored history.
+- **By month:** a table of months from the newest with the change against the same month a year earlier (**Year over year**).
+
+An asterisk at a year or month means the period does not have data for all days (the first stored or the current year or month). Compare such values with care.
+
+### Pages and queries by month
+
+For every finished month the module stores the 500 pages and 500 queries with the most clicks. At the bottom of the History page you can compare any two stored months, including months older than 16 months:
+
+1. Use the **Pages** and **Queries** tabs to choose what to compare.
+2. Choose the **Month** and **Compared with**. By default it is the latest stored month and the same month a year earlier (if that is not stored yet, the previous month).
+3. Click **Apply**.
+
+The table shows the 50 pages or queries with the most clicks in the main month, the clicks in both months and the change. The **new** label means the item was not among the stored ones in the compared month; **dropped out** means it is missing in the main month. On large sites this may also mean the item was just below the 500 limit.
+
+The snapshot of the current month is stored only after the month ends (the data is 3 days delayed).
+
+## 15. Widgets on the admin home page
 
 With the **Google Search Console – widgety dashboardu** feature enabled, you can also show the data on the admin home page (Admin Dashboard).
 
@@ -593,9 +629,9 @@ With the **Google Search Console – widgety dashboardu** feature enabled, you c
 
 You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period; in the page speed widget, the **Page speed** button opens its overview, and in the SEO tasks widget, the **SEO tasks** button opens their list.
 
-If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 17). Users who may manage the module also see a **Settings** link next to the message.
+If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 18). Users who may manage the module also see a **Settings** link next to the message.
 
-## 15. Key security
+## 16. Key security
 
 - The service account key is stored encrypted in the site database and is never shown in the admin.
 - The service account needs only read permission in Search Console (**Restricted**). Give it the **Full** permission only if you want to submit sitemaps from the module. Do not give it the Owner role.
@@ -603,18 +639,18 @@ If the widget shows a message instead of data, the message describes the cause: 
 - The PageSpeed Insights API key is stored encrypted too and is not shown in the admin. If it leaks, delete it in Google Cloud Console, create a new one and paste it into the settings.
 - If someone may have seen the key (e.g. it was in a shared folder), create a new key for the service account in Google Cloud Console, paste it into the settings and delete the old key in Google Cloud Console.
 
-## 16. Who may use the module
+## 17. Who may use the module
 
 The **Administrator** role has access automatically. Grant permissions to other roles in **Security → Roles**:
 
 | Permission | What it allows |
 | --- | --- |
-| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps, the page speed overview and detail, SEO tasks and the score, the CSV export of tasks |
-| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps, starting and stopping the page speed measurement, recalculating SEO tasks, changing their status and sending the summary manually; includes viewing the dashboard and widgets |
+| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps, the page speed overview and detail, SEO tasks and the score, the CSV export of tasks, the search history |
+| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps, starting and stopping the page speed measurement, recalculating SEO tasks, changing their status and sending the summary manually, updating the history; includes viewing the dashboard and widgets |
 
 The settings page is additionally guarded by Orchard Core: if a role with the *manage* permission cannot open it, also give it the permission to manage site settings. For the home page widgets, the role needs access to the admin home page and permission to view content of the **Google Search Console** type.
 
-## 17. Common problems
+## 18. Common problems
 
 | Message or problem | Solution |
 | --- | --- |
@@ -629,7 +665,7 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | **Google Search Console is temporarily unavailable** | An outage on Google's side or a network problem. Try again later. |
 | The dashboard shows zeros | The site did not appear in search during the selected period, or the property is new and Google has no data for it yet (collection starts when the site is verified in Search Console). |
 | The numbers differ from Search Console | The dashboard ends 3 days before today and remembers data for an hour (section 4). Compare the same period. Small differences in CTR and position can come from rounding. |
-| The comparison shows a big drop and a warning about 16 months | The compared period is older than Search Console keeps data. Choose a shorter period (section 6). |
+| The comparison shows a big drop and a warning about 16 months | The compared period is older than Search Console keeps data. Choose a shorter period (section 6), or enable the metrics history (section 14): once it covers the whole compared period, the totals are taken from it. |
 | **The brand regular expression …** (error in the settings) | The expression contains an error or a construct Search Console does not support (e.g. `(?=`). Use simple variants separated by `\|`. |
 | The **Queries** select is not shown | The **Brand queries** field is not filled in the settings (section 3). |
 | Cannibalization is empty | No query has at least two pages with 10 % of impressions, or the period is short. Try a longer period. |
@@ -638,7 +674,7 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The panel has no data although the page is in search | Check that the property in the settings matches the site address (section 3). After the page address changes, Google knows only the old address for a while; data for the new one comes gradually. |
 | Opportunities are empty | The site had few impressions in the selected period (a query or page needs at least 20), or no queries or pages meet the conditions. Try a longer period, e.g. 90 days. |
 | Country names are in English | The browser has JavaScript disabled or is very old. Localized names are provided by the browser. |
-| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 15). Paste the key again. |
+| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 16). Paste the key again. |
 | The **SEO audit** menu item is missing | The **Google Search Console – SEO audit webu** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
 | **The start address is not set.** | Fill in the **Start address** in the audit settings, or the base URL of the site in **Settings → General** (section 10). |
 | The **Run audit now** button is missing | Only users with the **Spravovat Google Search Console** (manage) permission can start the audit. |
@@ -683,3 +719,8 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The e-mail has no link to the admin | The base URL of the site is not set in **Settings → General**. |
 | SEO tasks say they are not sorted by traffic | The module is not connected to Search Console (section 3), or the traffic was not loaded during the last recalculation (the previous values are used then). |
 | The **SEO score and tasks** widget says **The SEO tasks feature is not enabled.** | Enable the **Google Search Console – SEO úkoly** feature, or switch the widget to other data. |
+| The **History** menu item is missing | The **Google Search Console – historie metrik** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
+| The history starts only 16 months back | Google does not keep older data and the module cannot get it. The history grows from the moment the feature is enabled. |
+| **The last update failed: …** | The same cause as for the dashboard (property, key, quota – see above). After fixing it, click **Update now**. |
+| The history disappeared after changing the property | The history is stored for each property separately. The new property has its own history, filled with the last 16 months at the first update. |
+| The History page has no comparison of pages and queries | Snapshots are stored only for finished months during a history update. Click **Update now**. |

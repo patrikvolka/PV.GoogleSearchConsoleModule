@@ -1,7 +1,7 @@
 /*
- * Rychlost stránek: grafy v detailu stránky a ve srovnání stránek (Chart.js).
+ * Rychlost stránek a historie metrik: grafy v detailu stránky, ve srovnání stránek a v historii (Chart.js).
  * Každý <canvas data-gsc-pagespeed-chart="ID"> má data v <script type="application/json" id="ID">:
- *   { kind: 'line' | 'bar', unit: 'ms' | 'cls' | 'score', labels: [...], yMax: číslo nebo null,
+ *   { kind: 'line' | 'bar', unit: 'ms' | 'cls' | 'score' | 'count', labels: [...], yMax: číslo nebo null,
  *     datasets: [{ label, data, color, colors, threshold }] }
  * Datové řady s threshold: true jsou vodorovné čáry prahů (přerušované, bez bodů, bez tooltipu).
  * Sloupcový graf je vodorovný (dlouhé názvy stránek) a výška kontejneru se řídí počtem stránek.

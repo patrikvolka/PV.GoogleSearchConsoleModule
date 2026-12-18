@@ -38,6 +38,12 @@ namespace PV.GoogleSearchConsoleModule.Models
         public bool ComparisonStartsBeforeRetention { get; set; }
 
         /// <summary>
+        /// Souhrn srovnávaného období (<see cref="Previous"/>) pochází z uložené historie metrik (feature Historie),
+        /// protože Search Console už data nemá. Tabulky dotazů a stránek zůstávají neúplné.
+        /// </summary>
+        public bool PreviousFromHistory { get; set; }
+
+        /// <summary>
         /// Některý seznam dotazů nebo stránek byl oříznutý na analyzovaný počet řádků; „nové“ a „ztracené“ pak mohou
         /// být jen řádky, které v druhém období vypadly z oříznutého seznamu.
         /// </summary>
