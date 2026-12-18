@@ -24,7 +24,7 @@
 [assembly: Feature(
     Id = "PV.GoogleSearchConsoleModule.DashboardWidgets",
     Name = "Google Search Console – widgety dashboardu",
-    Description = "Widget „Google Search Console“ pro úvodní stránku administrace (Admin Dashboard): přehled výkonu, nejčastější dotazy, nejlepší stránky, země a zařízení, s funkcí Rychlost stránek i rychlost měřených stránek.",
+    Description = "Widget „Google Search Console“ pro úvodní stránku administrace (Admin Dashboard): přehled výkonu, nejčastější dotazy, nejlepší stránky, země a zařízení, s funkcí Rychlost stránek i rychlost měřených stránek a s funkcí SEO úkoly SEO skóre a otevřené úkoly.",
     Dependencies = new[] { "PV.GoogleSearchConsoleModule", "OrchardCore.AdminDashboard", "OrchardCore.Contents" },
     Category = "SEO"
 )]
@@ -61,6 +61,15 @@
     Id = "PV.GoogleSearchConsoleModule.PageSpeed",
     Name = "Google Search Console – rychlost stránek",
     Description = "Měří vybrané stránky přes PageSpeed Insights API: Core Web Vitals skutečných návštěvníků, skóre Lighthouse (výkon, přístupnost, osvědčené postupy, SEO) a příležitosti ke zrychlení, s historií, vývojem za 25 týdnů (CrUX History API), srovnáním stránek a pravidelným měřením.",
+    Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
+    Category = "SEO"
+)]
+
+// SEO úkoly: problémy ze SEO auditu, indexace a rychlosti seřazené podle dopadu a souhrnné SEO skóre.
+[assembly: Feature(
+    Id = "PV.GoogleSearchConsoleModule.SeoTasks",
+    Name = "Google Search Console – SEO úkoly",
+    Description = "Sloučí problémy ze SEO auditu, indexace a rychlosti stránek do úkolů seřazených podle dopadu (závažnost × návštěvnost stránky), sleduje jejich vyřešení, počítá souhrnné SEO skóre, posílá týdenní souhrn e-mailem (vyžaduje OrchardCore Email) a exportuje úkoly do CSV.",
     Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
     Category = "SEO"
 )]

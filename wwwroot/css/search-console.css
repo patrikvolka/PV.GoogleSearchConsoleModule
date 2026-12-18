@@ -57,6 +57,16 @@
     text-overflow: ellipsis;
 }
 
+/* SEO úkoly ve widgetu: úzký sloupec se zkratkou závažnosti, text úkolu se zkracuje. */
+.gsc-widget-tasks {
+    table-layout: fixed;
+    font-size: .875rem;
+}
+
+.gsc-widget-tasks td:first-child {
+    width: 2rem;
+}
+
 /* Panel v editoru obsahu: menší metriky v rámečku, tabulka dotazů se vejde i do úzkého sloupce. */
 .gsc-panel-metric {
     padding: .5rem .75rem;

@@ -4318,10 +4318,6 @@ msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
 msgid "Page speed (score and Core Web Vitals of the measured pages)"
 msgstr "Rychlost stránek (skóre a Core Web Vitals měřených stránek)"
 
-msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
-msgid "Page speed does not use the period; it shows the last measurement."
-msgstr "Rychlost stránek období nepoužívá, ukazuje poslední měření."
-
 # Views.GoogleSearchConsoleWidget
 
 msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
@@ -4343,3 +4339,639 @@ msgstr "Core Web Vitals skutečných návštěvníků"
 msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
 msgid "Page speed"
 msgstr "Rychlost stránek"
+
+# ---- SEO úkoly ----
+
+# Controllers.SeoTasksController
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.SeoTasksController"
+msgid "The SEO tasks are being recalculated right now. Try again in a moment."
+msgstr "SEO úkoly se právě přepočítávají. Zkuste to za chvíli znovu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.SeoTasksController"
+msgid "The SEO tasks have been recalculated: {0} new, {1} reopened, {2} resolved."
+msgstr "SEO úkoly jsou přepočítané: {0} nových, {1} znovu otevřených, {2} vyřešených."
+
+# SeoTasks.Services.SeoTaskTexts
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Page is not in the Google index"
+msgstr "Stránka není v indexu Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Indexing inspection failed"
+msgstr "Kontrola indexace selhala"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Poor Core Web Vitals ({0})"
+msgstr "Špatné Core Web Vitals ({0})"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Core Web Vitals need improvement ({0})"
+msgstr "Core Web Vitals potřebují zlepšit ({0})"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Slow page in the lab test ({0})"
+msgstr "Pomalá stránka v laboratorním testu ({0})"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Page speed needs improvement in the lab test ({0})"
+msgstr "Rychlost stránky v laboratorním testu potřebuje zlepšit ({0})"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Performance score {0}"
+msgstr "Skóre výkonu {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Open the indexing detail to see why Google did not index the page. If the page should be in search, fix the cause and request indexing in Search Console."
+msgstr "V detailu indexace zjistíte, proč Google stránku nezaindexoval. Pokud má být stránka ve vyhledávání, odstraňte příčinu a požádejte v Search Console o indexování."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "The module could not inspect the page. Check that the address belongs to the Search Console property."
+msgstr "Modul stránku nemohl zkontrolovat. Ověřte, že adresa patří do služby v Search Console."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Real visitors experience a slow page. Open the page speed detail and start with the largest opportunities."
+msgstr "Skuteční návštěvníci vnímají stránku jako pomalou. Otevřete detail rychlosti a začněte doporučeními s největší úsporou."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Google does not have enough data from real visitors; the lab test shows a slow page. Open the page speed detail and start with the largest opportunities."
+msgstr "Google nemá dost dat od skutečných návštěvníků, laboratorní test ale ukazuje pomalou stránku. Otevřete detail rychlosti a začněte doporučeními s největší úsporou."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Indexing"
+msgstr "Indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Error"
+msgstr "Chyba"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Warning"
+msgstr "Varování"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Notice"
+msgstr "Upozornění"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Resolved"
+msgstr "Vyřešeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Ignored"
+msgstr "Ignorováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "Open"
+msgstr "Otevřené"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "desktop"
+msgstr "počítač"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskTexts"
+msgid "mobile"
+msgstr "mobil"
+
+# AdminMenu
+
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "SEO tasks"
+msgstr "SEO úkoly"
+
+# Views.SeoTasks.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "SEO tasks"
+msgstr "SEO úkoly"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "SEO score"
+msgstr "SEO skóre"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Audit from {0}"
+msgstr "Audit z {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The SEO audit feature is not enabled."
+msgstr "Funkce SEO audit není zapnutá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "No evaluated audit yet."
+msgstr "Zatím není vyhodnocený žádný audit."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Pages in the Google index"
+msgstr "Stránky v indexu Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "{0} inspected pages"
+msgstr "zkontrolovaných stránek: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The indexing feature is not enabled."
+msgstr "Funkce Indexace není zapnutá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "No inspected pages yet."
+msgstr "Zatím nejsou zkontrolované žádné stránky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "{0} measurements"
+msgstr "měření: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The page speed feature is not enabled."
+msgstr "Funkce Rychlost stránek není zapnutá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "No measured pages yet."
+msgstr "Zatím nejsou změřené žádné stránky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Problems from the SEO audit, indexing and page speed in one list, sorted by impact: the severity of the problem multiplied by the search traffic of the page. Fixed problems are checked at the next recalculation."
+msgstr "Problémy ze SEO auditu, indexace a rychlosti stránek v jednom seznamu, seřazené podle dopadu: závažnost problému násobená návštěvností stránky z vyhledávání. Opravené problémy se ověří při dalším přepočtu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Recalculated: {0}"
+msgstr "Přepočítáno: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Not calculated yet."
+msgstr "Zatím nepřepočítáno."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Recalculate now"
+msgstr "Přepočítat teď"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Score components"
+msgstr "Složky skóre"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "weight {0} %"
+msgstr "váha {0} %"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The SEO score is the weighted average of the available components; the weights of missing components are shared by the others. Score: 90–100 good, 50–89 needs improvement, below 50 poor."
+msgstr "SEO skóre je vážený průměr dostupných složek, váhu chybějících složek si rozdělí ostatní. Skóre 90–100 je dobré, 50–89 potřebuje zlepšit, pod 50 je špatné."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "SEO score over time"
+msgstr "Vývoj SEO skóre"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The search traffic of the pages could not be loaded from Search Console during the last recalculation; the previous values are used."
+msgstr "Při posledním přepočtu se ze Search Console nenačetla návštěvnost stránek, používají se předchozí hodnoty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Google Search Console is not configured, so the tasks are sorted by severity only."
+msgstr "Google Search Console není nastavená, úkoly jsou proto seřazené jen podle závažnosti."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "resolved"
+msgstr "vyřešeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "ignored"
+msgstr "ignorováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Status"
+msgstr "Stav"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Open"
+msgstr "Otevřené"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Resolved"
+msgstr "Vyřešeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Ignored"
+msgstr "Ignorováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "All"
+msgstr "Vše"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Source"
+msgstr "Zdroj"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Severity"
+msgstr "Závažnost"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Page or address contains"
+msgstr "Stránka nebo adresa obsahuje"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Apply"
+msgstr "Použít"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The tasks have not been calculated yet. They are calculated automatically within an hour, or with the Recalculate now button."
+msgstr "Úkoly ještě nejsou spočítané. Spočítají se automaticky do hodiny, nebo tlačítkem Přepočítat teď."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "No tasks match the filter."
+msgstr "Filtru neodpovídá žádný úkol."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Problem"
+msgstr "Problém"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Clicks and impressions in search over the last {0} days"
+msgstr "Prokliky a zobrazení ve vyhledávání za posledních {0} dní"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Clicks / impressions"
+msgstr "Prokliky / zobrazení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Since"
+msgstr "Od"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The task was marked as resolved, but the problem is still there."
+msgstr "Úkol byl označený jako vyřešený, ale problém trvá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "reopened"
+msgstr "znovu otevřeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Resolved automatically {0}: the problem was not found at the recalculation."
+msgstr "Vyřešeno automaticky {0}: při přepočtu se problém nenašel."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Marked as resolved {0}; it is checked at the next recalculation."
+msgstr "Označeno jako vyřešené {0}, ověří se při dalším přepočtu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Detail"
+msgstr "Detail"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Ignore"
+msgstr "Ignorovat"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Reopen"
+msgstr "Znovu otevřít"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "{0} tasks, page {1} of {2}"
+msgstr "Úkolů: {0}, stránka {1} z {2}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Previous"
+msgstr "Předchozí"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Next"
+msgstr "Další"
+
+# ---- SEO úkoly: týdenní e-mail a export ----
+
+# Controllers.SeoTasksController
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.SeoTasksController"
+msgid "The SEO summary has been sent."
+msgstr "SEO souhrn byl odeslán."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.SeoTasksController"
+msgid "Enter the recipients of the summary in the module settings first."
+msgstr "Nejdřív v nastavení modulu zadejte příjemce souhrnu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.SeoTasksController"
+msgid "The Email feature of OrchardCore is not enabled."
+msgstr "Funkce Email v OrchardCore není zapnutá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.SeoTasksController"
+msgid "The SEO summary could not be sent: {0}"
+msgstr "SEO souhrn se nepodařilo odeslat: {0}"
+
+# Views.SeoTasks.Index
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Sends the weekly summary to the recipients from the settings now."
+msgstr "Hned odešle týdenní souhrn příjemcům z nastavení."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Send summary e-mail"
+msgstr "Odeslat souhrn e-mailem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Weekly e-mail is on."
+msgstr "Týdenní e-mail je zapnutý."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Last sent: {0}"
+msgstr "Naposledy odesláno: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Weekly e-mail is off."
+msgstr "Týdenní e-mail je vypnutý."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Settings"
+msgstr "Nastavení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "The last e-mail was not sent: {0}"
+msgstr "Poslední e-mail se neodeslal: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTasks.Index"
+msgid "Export CSV"
+msgstr "Export CSV"
+
+# SeoTasks.SeoTaskSettingsDisplayDriver
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.SeoTaskSettingsDisplayDriver"
+msgid "\"{0}\" is not a valid e-mail address."
+msgstr "„{0}“ není platná e-mailová adresa."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.SeoTaskSettingsDisplayDriver"
+msgid "Enter at most {0} recipients."
+msgstr "Zadejte nejvýše {0} příjemců."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.SeoTaskSettingsDisplayDriver"
+msgid "Enter at least one recipient of the weekly e-mail."
+msgstr "Zadejte aspoň jednoho příjemce týdenního e-mailu."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.SeoTaskSettingsDisplayDriver"
+msgid "Choose a day of the week."
+msgstr "Vyberte den v týdnu."
+
+# SeoTasks.Services.SeoTaskReportService
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "SEO summary of {0}: score {1}, {2} open tasks"
+msgstr "SEO souhrn webu {0}: skóre {1}, otevřených úkolů {2}"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "The e-mail service did not send the message."
+msgstr "Služba e-mailu zprávu neodeslala."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Weekly SEO summary"
+msgstr "Týdenní SEO souhrn"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "SEO score"
+msgstr "SEO skóre"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Pages in the Google index"
+msgstr "Stránky v indexu Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Open tasks: {0} (errors {1}, warnings {2}, notices {3}). New in the last {4} days: {5}."
+msgstr "Otevřené úkoly: {0} (chyby {1}, varování {2}, upozornění {3}). Nové za posledních {4} dní: {5}."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "The SEO tasks have not been calculated yet."
+msgstr "SEO úkoly ještě nejsou spočítané."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "New problems in the last {0} days"
+msgstr "Nové problémy za posledních {0} dní"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Most important open tasks"
+msgstr "Nejdůležitější otevřené úkoly"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Open the SEO tasks"
+msgstr "Otevřít SEO úkoly"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "This e-mail is sent by the Google Search Console module. You can turn it off in the module settings."
+msgstr "Tento e-mail posílá modul Google Search Console. Vypnout ho můžete v nastavení modulu."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "{0} since last week"
+msgstr "{0} od minulého týdne"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "{0} impressions"
+msgstr "zobrazení: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "The search traffic could not be loaded from Search Console."
+msgstr "Návštěvnost ze Search Console se nepodařilo načíst."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Search traffic {0} – {1} compared with the previous {2} days"
+msgstr "Návštěvnost z vyhledávání {0} – {1} proti předchozím {2} dnům"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Clicks: {0} ({1}), impressions: {2} ({3})."
+msgstr "Prokliky: {0} ({1}), zobrazení: {2} ({3})."
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "Pages with the largest drop in clicks:"
+msgstr "Stránky s největším poklesem prokliků:"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskReportService"
+msgid "{0} clicks"
+msgstr "prokliky: {0}"
+
+# SeoTasks.Services.SeoTaskCsvExporter
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Severity"
+msgstr "Závažnost"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Source"
+msgstr "Zdroj"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Problem"
+msgstr "Problém"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Detail"
+msgstr "Podrobnosti"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Recommendation"
+msgstr "Doporučení"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Address"
+msgstr "Adresa"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Clicks"
+msgstr "Prokliky"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Impressions"
+msgstr "Zobrazení"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Impact"
+msgstr "Dopad"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Status"
+msgstr "Stav"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Since"
+msgstr "Od"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Resolved"
+msgstr "Vyřešeno"
+
+msgctxt "PV.GoogleSearchConsoleModule.SeoTasks.Services.SeoTaskCsvExporter"
+msgid "Changed by"
+msgstr "Změnil"
+
+# Views.SeoTaskSettings.Edit
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "SEO tasks"
+msgstr "SEO úkoly"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "The weekly e-mail needs the Email feature of OrchardCore enabled and configured (Configuration → Features, then Settings → Email)."
+msgstr "Týdenní e-mail potřebuje zapnutou a nastavenou funkci Email v OrchardCore (Konfigurace → Funkce, pak Nastavení → E-mail)."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "Send a weekly e-mail with the SEO summary"
+msgstr "Posílat týdenní e-mail se SEO souhrnem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "The SEO score and its change, new problems, the most important open tasks and the search traffic of the last 7 days compared with the previous 7 days."
+msgstr "SEO skóre a jeho změna, nové problémy, nejdůležitější otevřené úkoly a návštěvnost z vyhledávání za posledních 7 dní proti předchozím 7 dnům."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "Recipients"
+msgstr "Příjemci"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "E-mail addresses separated by a comma, semicolon or new line; at most {0}."
+msgstr "E-mailové adresy oddělené čárkou, středníkem nebo novým řádkem, nejvýše {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "Day of sending"
+msgstr "Den odeslání"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "The e-mail is sent after {0}:00 in the time zone of the website; the SEO tasks are recalculated just before."
+msgstr "E-mail se odešle po {0}:00 v časovém pásmu webu, těsně předtím se SEO úkoly přepočítají."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "Last sent: {0}"
+msgstr "Naposledy odesláno: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "The last e-mail was not sent: {0}"
+msgstr "Poslední e-mail se neodeslal: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.SeoTaskSettings.Edit"
+msgid "Open SEO tasks"
+msgstr "Otevřít SEO úkoly"
+
+# ---- SEO úkoly: widget ----
+
+# Widgets.GoogleSearchConsoleWidgetPartDisplayDriver
+
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "The SEO tasks feature is not enabled."
+msgstr "Funkce SEO úkoly není zapnutá."
+
+msgctxt "PV.GoogleSearchConsoleModule.Widgets.GoogleSearchConsoleWidgetPartDisplayDriver"
+msgid "SEO score and tasks"
+msgstr "SEO skóre a úkoly"
+
+# Views.GoogleSearchConsoleWidgetPart.Edit
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "SEO score and tasks (score, open tasks by severity, most important tasks)"
+msgstr "SEO skóre a úkoly (skóre, otevřené úkoly podle závažnosti, nejdůležitější úkoly)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidgetPart.Edit"
+msgid "Page speed and SEO tasks do not use the period; they show the last measurement or recalculation."
+msgstr "Rychlost stránek a SEO úkoly období nepoužívají, ukazují poslední měření nebo přepočet."
+
+# Views.GoogleSearchConsoleWidget
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "SEO tasks"
+msgstr "SEO úkoly"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "SEO score"
+msgstr "SEO skóre"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "Pages in the Google index"
+msgstr "Stránky v indexu Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "errors"
+msgstr "chyby"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "warnings"
+msgstr "varování"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "notices"
+msgstr "upozornění"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "The SEO tasks have not been calculated yet."
+msgstr "SEO úkoly ještě nejsou spočítané."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleWidget"
+msgid "No open tasks."
+msgstr "Žádné otevřené úkoly."

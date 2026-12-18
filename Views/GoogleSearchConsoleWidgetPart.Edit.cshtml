@@ -16,6 +16,10 @@
         {
             <option value="@GoogleSearchConsoleWidgetKind.PageSpeed">@T["Page speed (score and Core Web Vitals of the measured pages)"]</option>
         }
+        @if (Model.SeoTasksAvailable || Model.Kind == GoogleSearchConsoleWidgetKind.SeoTasks)
+        {
+            <option value="@GoogleSearchConsoleWidgetKind.SeoTasks">@T["SEO score and tasks (score, open tasks by severity, most important tasks)"]</option>
+        }
     </select>
 </div>
 
@@ -28,5 +32,5 @@
             <option value="@days">@T["Last {0} days", days]</option>
         }
     </select>
-    <span class="hint">@T["The period ends a few days before today, because the most recent data in Search Console is not complete yet."] @T["Page speed does not use the period; it shows the last measurement."]</span>
+    <span class="hint">@T["The period ends a few days before today, because the most recent data in Search Console is not complete yet."] @T["Page speed and SEO tasks do not use the period; they show the last measurement or recalculation."]</span>
 </div>

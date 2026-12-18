@@ -8,6 +8,8 @@ using OrchardCore.ContentManagement.Display.ContentDisplay;
 using OrchardCore.ContentManagement.Display.Models;
 using OrchardCore.DisplayManagement.Views;
 using PV.GoogleSearchConsoleModule.PageSpeed.Services;
+using PV.GoogleSearchConsoleModule.SeoTasks.Models;
+using PV.GoogleSearchConsoleModule.SeoTasks.Services;
 using PV.GoogleSearchConsoleModule.Services;
 
 namespace PV.GoogleSearchConsoleModule.Widgets
@@ -27,6 +29,9 @@ namespace PV.GoogleSearchConsoleModule.Widgets
 
         /// <summary>Název shape widgetu (šablona <c>Views/GoogleSearchConsoleWidget.cshtml</c>).</summary>
         private const string WidgetShapeType = "GoogleSearchConsoleWidget";
+
+        /// <summary>Kolik otevřených SEO úkolů widget vypisuje.</summary>
+        private const int SeoTaskCount = 5;
 
         private readonly IGoogleSearchConsoleService _searchConsoleService;
         private readonly IGoogleSearchConsoleSettingsService _settingsService;
@@ -94,6 +99,9 @@ namespace PV.GoogleSearchConsoleModule.Widgets
                     shape.Days = model.Days;
                     shape.Data = model.Data;
                     shape.PageSpeedRows = model.PageSpeedRows;
+                    shape.SeoState = model.SeoState;
+                    shape.SeoCounts = model.SeoCounts;
+                    shape.SeoTasks = model.SeoTasks;
                     shape.Message = model.Message;
                     shape.MessageLevel = model.MessageLevel;
                     shape.ShowSettingsLink = model.ShowSettingsLink;
@@ -109,6 +117,7 @@ namespace PV.GoogleSearchConsoleModule.Widgets
                 model.Kind = part.Kind;
                 model.Days = NormalizeDays(part.Days);
                 model.PageSpeedAvailable = GetPageSpeedQueries() != null;
+                model.SeoTasksAvailable = GetService<SeoTaskService>() != null;
             });
         }
 
@@ -131,6 +140,26 @@ namespace PV.GoogleSearchConsoleModule.Widgets
         /// <param name="user">Aktuální uživatel.</param>
         private async Task FillDataAsync(GoogleSearchConsoleWidgetViewModel model, ClaimsPrincipal user)
         {
+            // SEO úkoly nepotřebují Search Console, jen zapnutou feature.
+            if (model.Kind == GoogleSearchConsoleWidgetKind.SeoTasks)
+            {
+                if (GetService<SeoTaskService>() is { } tasks && GetService<SeoTaskTexts>() is { } texts)
+                {
+                    model.SeoState = await tasks.LoadStateAsync();
+                    model.SeoCounts = await tasks.GetCountsAsync();
+                    var (top, _) = await tasks.GetTasksAsync(new SeoTaskFilter(SeoTaskStatus.Open, null, null, null), 0, SeoTaskCount);
+                    model.SeoTasks = top
+                        .Select(x => new SeoTaskWidgetRow(x.Severity, texts.GetSeverityName(x.Severity), texts.GetName(x), x.Url, x.PageTitle))
+                        .ToList();
+                }
+                else
+                {
+                    SetMessage(model, S["The SEO tasks feature is not enabled."], GoogleSearchConsoleWidgetMessageLevel.Warning);
+                }
+
+                return;
+            }
+
             // Rychlost stránek nepotřebuje Search Console, jen zapnutou feature.
             if (model.Kind == GoogleSearchConsoleWidgetKind.PageSpeed)
             {
@@ -171,7 +200,15 @@ namespace PV.GoogleSearchConsoleModule.Widgets
         /// </summary>
         /// <returns>Služba, nebo <c>null</c>, když feature není zapnutá.</returns>
         private PageSpeedQueryService? GetPageSpeedQueries()
-            => _httpContextAccessor.HttpContext?.RequestServices.GetService<PageSpeedQueryService>();
+            => GetService<PageSpeedQueryService>();
+
+        /// <summary>
+        /// Služba volitelné feature z requestu.
+        /// </summary>
+        /// <typeparam name="T">Typ služby.</typeparam>
+        /// <returns>Služba, nebo <c>null</c>, když feature není zapnutá.</returns>
+        private T? GetService<T>() where T : class
+            => _httpContextAccessor.HttpContext?.RequestServices.GetService<T>();
 
         /// <summary>
         /// Ponechá jen období nabízená v editoru; jiná hodnota znamená období z nastavení.
@@ -205,6 +242,7 @@ namespace PV.GoogleSearchConsoleModule.Widgets
             GoogleSearchConsoleWidgetKind.TopCountries => S["Search by country"],
             GoogleSearchConsoleWidgetKind.Devices => S["Search by device"],
             GoogleSearchConsoleWidgetKind.PageSpeed => S["Page speed"],
+            GoogleSearchConsoleWidgetKind.SeoTasks => S["SEO score and tasks"],
             _ => S["Search performance"],
         };
     }

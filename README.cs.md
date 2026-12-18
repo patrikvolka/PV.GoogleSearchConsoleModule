@@ -32,8 +32,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 3. Sestavte a spusťte aplikaci.
 4. V administraci zapněte v **Konfigurace → Funkce** feature „Google Search Console Dashboard“, případně i
    „Google Search Console – widgety dashboardu“, „Google Search Console – panel v editoru obsahu“,
-   „Google Search Console – SEO audit webu“, „Google Search Console – indexace“ a
-   „Google Search Console – rychlost stránek“.
+   „Google Search Console – SEO audit webu“, „Google Search Console – indexace“,
+   „Google Search Console – rychlost stránek“ a „Google Search Console – SEO úkoly“.
 5. Volitelně: pro českou administraci zkopírujte `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` do složky
    `Localization/cs/` hostitelské aplikace.
 6. Nastavení v Googlu a v administraci popisuje [NAVOD.md](NAVOD.md).
@@ -54,8 +54,10 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 | Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents`, `OrchardCore.Autoroute` |
 | Feature `PV.GoogleSearchConsoleModule.PageSpeed` | „Google Search Console – rychlost stránek“. Měření vybraných stránek přes PageSpeed Insights API v5 (Core Web Vitals z CrUX a Lighthouse), vývoj za 25 týdnů z CrUX History API, srovnání stránek, historie, plán na pozadí. |
 | Závislosti | `PV.GoogleSearchConsoleModule` |
+| Feature `PV.GoogleSearchConsoleModule.SeoTasks` | „Google Search Console – SEO úkoly“. Úkoly z problémů auditu, indexace a rychlosti seřazené podle dopadu (závažnost × návštěvnost z GSC), sledování vyřešení, souhrnné SEO skóre a jeho historie, týdenní e-mail se souhrnem, export do CSV. Zdroje a `IEmailService` (OrchardCore.Email) jsou volitelné služby. |
+| Závislosti | `PV.GoogleSearchConsoleModule` |
 | Licence | MIT, bez licenčního klíče |
-| NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
+| NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` pro týdenní souhrn), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
 
 Verze modulu odpovídá verzi OrchardCore, pro kterou je určený (`<Version>` v csproj, `Version` v `Manifest.cs`,
 `ModuleVersion` u resources).
@@ -144,6 +146,12 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 | `PageSpeed/Services/` | klienti API (`PageSpeedClient`, `PageSpeedException`, `PageSpeedCruxClient`), šifrování klíče (`PageSpeedApiKeyProtector`), seznam stránek (`PageSpeedPages`), běh (`PageSpeedCoordinator`, `PageSpeedLauncher`, `PageSpeedRunner`), dotazy (`PageSpeedQueryService`), prahy, formátování a texty (`PageSpeedTexts`) |
 | `Controllers/PageSpeedController.cs` | přehled, srovnání a detail rychlosti, spuštění, zastavení, průběh |
 | `Views/PageSpeedSettings.Edit.cshtml`, `Views/PageSpeed/Index.cshtml`, `Views/PageSpeed/Compare.cshtml`, `Views/PageSpeed/Detail.cshtml`, `Views/PageSpeed/_Tabs.cshtml` | sekce rychlosti na stránce nastavení, přehled, srovnání stránek, detail stránky, záložky Přehled / Srovnání stránek |
+| `SeoTasks/` | feature SEO úkolů: `SeoTasksStartup` (+ `SeoTasksConstants`), `SeoTaskMigrations`, `SeoTaskBackgroundTask`, `SeoTaskSettingsDisplayDriver`, `SeoTasksAdminMenu` |
+| `SeoTasks/Models/` | `SeoTask` (+ `SeoTaskSource`, `SeoTaskSeverity`, `SeoTaskStatus`), `SeoTaskState` (+ `SeoScorePoint`), `SeoTaskSettings` (+ view model) |
+| `SeoTasks/Indexes/SeoTaskIndex.cs` | `SeoTaskIndex` a provider |
+| `SeoTasks/Services/` | výpočty (`SeoTaskScoring`, `SeoTaskCodes`), sběr problémů a návštěvnosti (`SeoTaskCollector`, `SeoTaskProblem`, `SeoTaskCollection`), přepočet, dotazy a změna stavu (`SeoTaskService`, `SeoTaskCoordinator`), texty (`SeoTaskTexts`), týdenní e-mail (`SeoTaskReportService`), export (`SeoTaskCsvExporter`) |
+| `Controllers/SeoTasksController.cs`, `Views/SeoTasks/Index.cshtml` | souhrnná stránka SEO úkolů, přepočet, změna stavu, export CSV, ruční odeslání souhrnu |
+| `Views/SeoTaskSettings.Edit.cshtml` | sekce SEO úkolů (týdenní e-mail) na stránce nastavení |
 | `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
 | `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
 | `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
@@ -416,7 +424,11 @@ Výsledek se zobrazí jako toast se stejným markupem, jaký TheAdmin používá
   z `GetDashboardDataAsync(days)`, tabulky ukazují prvních 8 řádků. `PageSpeed` (5) bere měřené stránky
   z `PageSpeedQueryService.GetOverviewAsync` (služba volitelně z `RequestServices`; bez feature PageSpeed hláška),
   nepotřebuje konfiguraci Search Console ani období; editor ho nabízí jen se zapnutou feature (`PageSpeedAvailable`)
-  nebo když je už uložený. Tlačítko pod ním vede na přehled rychlosti.
+  nebo když je už uložený. Tlačítko pod ním vede na přehled rychlosti. `SeoTasks` (6) bere stav, počty a 5 otevřených
+  úkolů s největším dopadem ze `SeoTaskService` (volitelně z `RequestServices`, bez feature SeoTasks hláška); názvy
+  připravuje driver přes `SeoTaskTexts` do `SeoTaskWidgetRow`, protože šablona nesmí `SeoTaskTexts` injektovat (bez
+  feature by se nevykreslila). Editor ho nabízí jen se zapnutou feature (`SeoTasksAvailable`), tlačítko vede na SEO
+  úkoly. Tabulka úkolů má vlastní třídu `.gsc-widget-tasks`.
 - Období: `null` (podle nastavení) nebo 7, 28, 90, 180, 365 dní (`DayOptions`). Jiná uložená hodnota se bere jako `null`.
 - Tlačítko „Přehled Google Search Console“ otevře dashboard se stejným obdobím (`Index?days=`).
 - Rámeček widgetu nemá padding kontejneru: nepoužívat `.row` (záporné okraje → vodorovný posuvník), tabulky mají
@@ -766,6 +778,79 @@ Search Console vrací zařízení jako `DESKTOP`/`MOBILE`/`TABLET` a země jako 
 vypíše `<span data-gsc-region="CZ">Czechia</span>` a `region-names.js` text nahradí přes `Intl.DisplayNames` podle
 `<html lang>`. Bez JavaScriptu zůstane anglický název.
 
+### SEO úkoly (feature `SeoTasks`)
+
+Spojuje výsledky ostatních feature do úkolů. Zdroje se získávají přes `IServiceProvider.GetService` (`SeoAuditQueryService`,
+`SeoAuditRuleTexts`, `IndexingQueryService`, `PageSpeedQueryService`), takže feature nemá na Audit, Indexing ani PageSpeed
+závislost v manifestu a vypnutý zdroj se prostě nepoužije.
+
+**Data:** dokument `SeoTask` na jeden problém × jednu stránku (a u rychlosti × zařízení), index `SeoTaskIndex`
+(`Key` 64, `Source`, `Code` 100, `Severity`, `Status`, `Impact`, `Url` 2048, `PageTitle` 500, `FirstSeenUtc`), migrace 1
+s indexy `IDX_SeoTask_Key` a `IDX_SeoTask_Status`. Klíč je SHA-256 z `zdroj|kód|zařízení|adresa malými písmeny`
+(`SeoTaskScoring.MakeKey`). Jediný dokument `SeoTaskState` drží čas přepočtu, skóre a jeho složky, příznaky návštěvnosti
+a historii skóre (jeden bod za den, nejvýše 180).
+
+**Sběr** (`SeoTaskCollector.CollectAsync`):
+
+| Zdroj | Problémy | Závažnost |
+| --- | --- | --- |
+| Audit | nálezy posledního vyhodnoceného běhu (`ForEachPageBatchAsync`), kód = `Id` pravidla | Error / Warning / Notice podle pravidla |
+| Indexing | stránky `NotIndexed` (`indexing-not-indexed`) a `Failed` (`indexing-inspection-failed`), po dávkách 500 | Warning / Notice |
+| PageSpeed | poslední úspěšné měření stránky a zařízení: CWV návštěvníků SLOW / AVERAGE (`speed-cwv-poor`, `speed-cwv-needs-improvement`); bez dat návštěvníků skóre výkonu < 50 / 50–89 (`speed-lab-poor`, `speed-lab-needs-improvement`) | Error / Warning, resp. Warning / Notice |
+
+Návštěvnost: `QueryRowsAsync` s dimenzí `page` za `TrafficDays` = 28 dní (nejvýše 25 000 řádků), párování přes
+`SeoTaskScoring.TrafficKey` (host bez `www`, dekódovaná cesta bez koncového lomítka, dotaz, malá písmena). Bez nastavené
+Search Console `null` (řazení jen podle závažnosti), při `GoogleSearchConsoleException` se ponechají předchozí hodnoty
+úkolů a nastaví `SeoTaskState.TrafficFailed`.
+
+**Dopad** = váha závažnosti (Error 10, Warning 4, Notice 1) × (1 + log10(1 + zobrazení)) × 10, zaokrouhleno
+(`SeoTaskScoring.GetImpact`). **Skóre** (`Combine`) = vážený průměr dostupných složek: audit 40 (skóre posledního
+vyhodnoceného běhu), indexace 30 (procento stránek v indexu ze zkontrolovaných), rychlost 30 (průměr přes stránky
+a zařízení: CWV FAST 100, AVERAGE 50, SLOW 0, jinak skóre výkonu Lighthouse). Chybějící složky se vynechají.
+
+**Přepočet** (`SeoTaskService.RefreshAsync`, zámek `SeoTaskCoordinator`; ruční přepočet čeká nejvýše 30 s, jinak
+hláška „právě se přepočítávají“):
+
+- porovnávají se jen zdroje, které se v tomto přepočtu sebraly (`CollectedSources`); úkoly vypnutého zdroje zůstanou beze změny,
+- nový problém → `Open`; problém u `Resolved` úkolu → `Open` (`Reopened = true`, pokud ho vyřešil uživatel); `Open` úkol
+  bez problému → `Resolved` s `AutoResolved = true`; `Ignored` se nemění (jen aktualizuje údaje problému a návštěvnost),
+- `Resolved` úkoly bez problému starší než `ResolvedRetention` (180 dní) se smažou.
+
+`SeoTaskBackgroundTask` (`45 * * * *`) přepočítá, když od posledního přepočtu uplynulo `RefreshInterval` (6 h),
+nebo když je čas na týdenní e-mail (pak po přepočtu e-mail odešle). Přepočet nespouští audit, kontrolu indexace
+ani měření, jen čte jejich poslední výsledky.
+
+**Nastavení** (`SeoTaskSettings` v site settings, editor `SeoTaskSettingsDisplayDriver` ve skupině
+`googlesearchconsole`, tvar `SeoTaskSettings_Edit` v `Content:25`, oprávnění Manage): `WeeklyEmailEnabled`,
+`Recipients` (adresy oddělené čárkou, středníkem nebo řádkem, `ParseRecipients` přes `MailAddress.TryCreate`, jen holá
+adresa s tečkou v doméně, nejvýše `MaxRecipients` = 20; při zapnutém e-mailu aspoň jedna), `DayOfWeek` (výchozí pondělí).
+
+**Týdenní e-mail** (`SeoTaskReportService`): `IsDueAsync` = zapnuto, aspoň jeden příjemce, místní čas webu
+(`ILocalClock`) je nastavený den po `SendHour` (7:00) a od posledního pokusu (`SeoTaskState.LastEmailAttemptUtc`)
+uplynulo aspoň 6 dní; i neúspěšný pokus se tedy opakuje až za týden (ruční odeslání ne). `SendAsync` drží zámek
+`SeoTaskCoordinator` (stav ukládá přepočet i odeslání), texty vykresluje ve výchozí kultuře webu (`CultureScope`,
+volitelná `ILocalizationService`) a HTML skládá s inline styly a `HtmlEncoder`. Obsah: skóre a složky, změna skóre
+proti bodu historie z doby před 7 dny, počty otevřených úkolů, nové otevřené úkoly za 7 dní (`FirstSeenUtc`) a 10
+otevřených s největším dopadem, srovnání návštěvnosti `ISearchConsoleAnalysisService.GetComparisonAsync` (7 dní,
+předchozí období, 5 stránek s poklesem prokliků; bez Search Console se vynechá, chyba API jen poznámka). Odkaz do
+administrace se skládá ze `ISite.BaseUrl` a `AdminOptions.AdminUrlPrefix` (bez BaseUrl chybí). `IEmailService` je
+volitelná služba (OrchardCore.Email); bez ní se e-mail neodešle a nastavení i souhrnná stránka to ukážou. Výsledek
+a chyba se zapíšou do `SeoTaskState.LastEmailUtc`, `LastEmailError`.
+
+**Export** (`SeoTaskCsvExporter`): úkoly podle filtru po dávkách 500 seřazené podle dopadu; středník, UTF-8 s BOM,
+data ve tvaru `yyyy-MM-dd HH:mm` (UTC), buňky začínající `=`, `+`, `-`, `@` se zneškodní apostrofem.
+
+**Administrace** – `SeoTasksController` (`[Admin]`, feature `SeoTasks`), menu **Nástroje → Analytika → Google Search
+Console → SEO úkoly** (`SeoTasksAdminMenu`, pozice 8):
+
+| Akce | Popis |
+| --- | --- |
+| `Index(status, source, severity, q, p)` | skóre a složky, graf vývoje skóre (`pagespeed-charts.js`), počty, filtr (`status` = open / resolved / ignored / all), seznam po 50 seřazený podle `Impact` sestupně s odkazy na detail ve zdrojové feature (jen když je zapnutá) (View) |
+| `Refresh` | POST s antiforgery, Manage; přepočet a notifikace s počty nových, znovu otevřených a vyřešených |
+| `SetStatus(id, newStatus, …)` | POST s antiforgery, Manage; Open / Resolved / Ignored, uloží kdo a kdy; vrátí se se stejným filtrem a stránkou |
+| `Export(status, source, severity, q)` | CSV úkolů podle filtru (View) |
+| `SendReport` | POST s antiforgery, Manage; hned odešle týdenní souhrn (i při vypnutém pravidelném odesílání), notifikace s výsledkem |
+
 ## 8. Skripty, styly a Resource Manager
 
 | Prostředek | Soubor | Závislost |
@@ -790,13 +875,13 @@ neminifikuje. Při přechodu na jinou verzi Chart.js vyměnit lokální soubor, 
 
 | Oprávnění | Název v UI | Chrání |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace, sitemapy, přehled a detail rychlosti stránek; implikuje ho Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti, přepočet a změna stavu SEO úkolů, ruční odeslání souhrnu |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace, sitemapy, přehled a detail rychlosti stránek, SEO úkoly a jejich export; implikuje ho Manage |
 
 Obě má stereotyp Administrator. `View` je implikované oprávněním `Manage` (`ImpliedBy`): kdo smí nastavení spravovat, smí vidět i data. Stránku Nastavení
 navíc hlídá OrchardCore vlastním oprávněním skupin nastavení, samotné `ManageGoogleSearchConsole` na ni nestačí.
 
-Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Indexace / Rychlost stránek** (poslední tři jen s feature Audit, Indexing, resp. PageSpeed) a **Nastavení → Integrace → Google Search Console**
+Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Indexace / Rychlost stránek / SEO úkoly** (poslední čtyři jen s feature Audit, Indexing, PageSpeed, resp. SeoTasks) a **Nastavení → Integrace → Google Search Console**
 (ikona z `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Známá omezení a rozhodnutí
@@ -851,6 +936,12 @@ Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příle
   stránkách stejnou příčinu.
 - Texty příležitostí (`Opportunities`) dodává Google v jazyce `locale`; neukládají se jejich podrobnosti (seznam
   souborů), jen název, souhrn a úspora.
+- SEO úkoly: zámek přepočtu je v paměti procesu (`SeoTaskCoordinator`), na více serverech se přepočty mohou překrývat.
+  Úkoly odrážejí jen poslední výsledky zdrojů; vyřešení se ověří až po novém auditu, kontrole nebo měření.
+  Návštěvnost se páruje jen podle adresy stránky (bez kanonizace), adresy s jiným tvarem v GSC dostanou nulu.
+  Skóre je orientační vlastní metrika modulu, ne hodnota Googlu.
+- Týdenní e-mail se plánuje jen na jednom serveru (zámek v paměti); na více serverech může přijít víckrát. Neúspěšný
+  automatický pokus se opakuje až za týden, mezitím jde souhrn odeslat ručně.
 - Zprávy v logu jsou česky.
 
 ## 11. Lokalizace
@@ -882,7 +973,11 @@ například:
   `…Views.PageSpeed.Index`, `…Views.PageSpeed.Detail`, `…Views.PageSpeed.Compare`, `…Views.PageSpeed._Tabs`,
   `…PageSpeed.Services.PageSpeedTexts` (zařízení, hodnocení, chyby PageSpeed Insights i CrUX), `…Views.Shared._PageSpeedStatus`
   – rychlost stránek; nadpis „Page speed“ v `…Views.ContentPanel.Index`, druh widgetu v `…Widgets.GoogleSearchConsoleWidgetPartDisplayDriver`,
-  `…Views.GoogleSearchConsoleWidgetPart.Edit` a `…Views.GoogleSearchConsoleWidget`; položka menu v `…AdminMenu`.
+  `…Views.GoogleSearchConsoleWidgetPart.Edit` a `…Views.GoogleSearchConsoleWidget`; položka menu v `…AdminMenu`,
+- `…Controllers.SeoTasksController`, `…Views.SeoTasks.Index`, `…SeoTasks.Services.SeoTaskTexts` (názvy, doporučení,
+  zdroje, závažnosti a stavy úkolů), `…SeoTasks.SeoTaskSettingsDisplayDriver`, `…Views.SeoTaskSettings.Edit`,
+  `…SeoTasks.Services.SeoTaskReportService` (texty e-mailu), `…SeoTasks.Services.SeoTaskCsvExporter` (záhlaví CSV)
+  – SEO úkoly; položka menu v `…AdminMenu`.
 
 Stejný text použitý ve dvou typech nebo views potřebuje v `.po` dvě položky (jednu pro každý kontext).
 
@@ -957,3 +1052,18 @@ Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou,
     s `www` nebo lomítkem na konci v nastavení) → sekce „Rychlost stránek“, detail v novém okně; neměřená stránka bez
     sekce. Widget s druhem „Rychlost stránek“: tabulka stránek se skóre a tečkou CWV, funguje i s nenakonfigurovaným
     Search Console. Vypnutá feature PageSpeed: druh v editoru widgetu chybí, uložený widget ukáže hlášku.
+18. Zapnout feature „Google Search Console – SEO úkoly“. **Nástroje → Analytika → Google Search Console → SEO úkoly**:
+    **Přepočítat teď** (notifikace s počty), skóre se složkami (vypnutá feature: „není zapnutá“), úkoly ze zapnutých
+    zdrojů seřazené podle dopadu, počty a filtr, odkaz **Detail** do zdroje. **Vyřešeno** u úkolu, jehož problém trvá:
+    po přepočtu znovu otevřený se štítkem „znovu otevřeno“. Oprava problému (např. doplněný popis) + nový audit +
+    přepočet: úkol „vyřešeno automaticky“. **Ignorovat**: úkol zmizí z otevřených a přepočet ho nemění. Bez Search
+    Console modrá hláška o řazení podle závažnosti. Graf vývoje skóre od druhého dne.
+19. SEO úkoly, export a e-mail: **Export CSV** s filtrem (Excel: sloupce, diakritika). Bez funkce Email: žlutá hláška
+    v nastavení, tlačítko **Odeslat souhrn e-mailem** chybí. Se zapnutou a nastavenou funkcí Email: v nastavení sekce
+    SEO úkoly (neplatná adresa → chyba u pole, zapnutý e-mail bez příjemců → chyba), **Odeslat souhrn e-mailem**
+    (notifikace, e-mail se skóre, úkoly, návštěvností a odkazem; čeština podle výchozí kultury webu). Špatný SMTP:
+    červená notifikace s chybou a chyba pod tlačítky i v nastavení. Automatické odeslání: den odeslání = dnes, po 7:00
+    nejpozději do hodiny.
+20. Widget s druhem „SEO skóre a úkoly“: skóre se složkami, počty chyb, varování a upozornění, 5 úkolů (dlouhé názvy
+    zkrácené, bez vodorovného posuvníku), tlačítko **SEO úkoly**; před prvním přepočtem hláška „ještě nejsou spočítané“.
+    Vypnutá feature SeoTasks: druh v editoru widgetu chybí, uložený widget ukáže hlášku.

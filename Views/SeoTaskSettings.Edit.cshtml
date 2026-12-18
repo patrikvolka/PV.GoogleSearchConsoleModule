@@ -1,0 +1,59 @@
+@model PV.GoogleSearchConsoleModule.SeoTasks.Models.SeoTaskSettingsViewModel
+@using System.Globalization
+@using PV.GoogleSearchConsoleModule.SeoTasks.Models
+@*
+    Editor nastavení SEO úkolů (SeoTaskSettingsDisplayDriver) pod nastavením Google Search Console: týdenní e-mail
+    se souhrnem.
+*@
+@{
+    // Pondělí první, jak je zvykem v Česku; názvy dnů podle jazyka administrace.
+    var days = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+    var dayNames = CultureInfo.CurrentUICulture.DateTimeFormat;
+}
+
+<div class="mt-5">
+    <h3 class="h5 border-bottom pb-2 mb-3">@T["SEO tasks"]</h3>
+
+    @if (!Model.EmailAvailable)
+    {
+        <div class="alert alert-warning py-2">@T["The weekly e-mail needs the Email feature of OrchardCore enabled and configured (Configuration → Features, then Settings → Email)."]</div>
+    }
+
+    <div class="form-check mb-3">
+        @Html.CheckBoxFor(m => m.WeeklyEmailEnabled, new { @class = "form-check-input" })
+        <label asp-for="WeeklyEmailEnabled" class="form-check-label">@T["Send a weekly e-mail with the SEO summary"]</label>
+        <div class="form-text">@T["The SEO score and its change, new problems, the most important open tasks and the search traffic of the last 7 days compared with the previous 7 days."]</div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Recipients" class="form-label">@T["Recipients"]</label>
+        @Html.TextAreaFor(m => m.Recipients, 2, 80, new { @class = "form-control", spellcheck = "false", placeholder = "seo@example.com, marketing@example.com" })
+        @Html.ValidationMessageFor(m => m.Recipients, "", new { @class = "text-danger" })
+        <div class="form-text">@T["E-mail addresses separated by a comma, semicolon or new line; at most {0}.", SeoTaskSettings.MaxRecipients]</div>
+    </div>
+
+    <div class="row g-3 mb-2">
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="DayOfWeek" class="form-label">@T["Day of sending"]</label>
+            <select asp-for="DayOfWeek" class="form-select">
+                @foreach (var day in days)
+                {
+                    <option value="@day" selected="@(day == Model.DayOfWeek)">@dayNames.GetDayName(day)</option>
+                }
+            </select>
+            @Html.ValidationMessageFor(m => m.DayOfWeek, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-text mb-3">@T["The e-mail is sent after {0}:00 in the time zone of the website; the SEO tasks are recalculated just before.", SeoTaskSettings.SendHour]</div>
+
+    @if (Model.LastEmailUtc is { } sent)
+    {
+        <p class="small text-body-secondary">@T["Last sent: {0}", sent.ToLocalTime().ToString("g")]</p>
+    }
+    @if (Model.LastEmailError != null)
+    {
+        <div class="alert alert-danger py-2">@T["The last e-mail was not sent: {0}", Model.LastEmailError]</div>
+    }
+
+    <a href="@Url.Action("Index", "SeoTasks", new { area = "PV.GoogleSearchConsoleModule" })" class="btn btn-outline-primary">@T["Open SEO tasks"]</a>
+</div>

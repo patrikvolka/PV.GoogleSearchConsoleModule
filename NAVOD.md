@@ -13,7 +13,8 @@ Modul **Google Search Console Dashboard** zobrazuje přímo v administraci, jak 
 - podrobnosti o jedné stránce nebo jednom dotazu,
 - jak web vidí robot a co na stránkách opravit: nefunkční stránky a odkazy, titulky, popisy, nadpisy, strukturovaná data a skóre webu (SEO audit),
 - které publikované stránky má Google v indexu a proč ostatní ne (indexace),
-- jak rychle se vybrané stránky načítají skutečným návštěvníkům a v testu Lighthouse (rychlost stránek).
+- jak rychle se vybrané stránky načítají skutečným návštěvníkům a v testu Lighthouse (rychlost stránek),
+- co opravit nejdřív: problémy ze všech kontrol v jednom seznamu seřazeném podle dopadu a souhrnné SEO skóre webu (SEO úkoly).
 
 Volitelně umí tato data ukázat i jako widgety na úvodní stránce administrace a přímo v editoru stránky, kterou právě upravujete.
 
@@ -27,10 +28,10 @@ Technické podrobnosti pro vývojáře jsou v [README.cs.md](README.cs.md).
 
 Budete potřebovat:
 
-- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 15),
+- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 16),
 - web ověřený v **Google Search Console** a v něm oprávnění **Vlastník**, abyste mohli přidat přístup pro web,
 - Google účet s přístupem do **Google Cloud Console**,
-- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu**, pro procházení webu **Google Search Console – SEO audit webu**, pro kontrolu indexace **Google Search Console – indexace** a pro měření rychlosti **Google Search Console – rychlost stránek**.
+- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu**, pro procházení webu **Google Search Console – SEO audit webu**, pro kontrolu indexace **Google Search Console – indexace** pro měření rychlosti **Google Search Console – rychlost stránek** a pro souhrnný seznam úkolů **Google Search Console – SEO úkoly**.
 
 Modul je zdarma (licence MIT) a nevyžaduje licenční klíč.
 
@@ -88,7 +89,7 @@ Po uložení se klíč uloží **šifrovaně** a už se nikdy nezobrazí. Místo
 ### Otestování a uložení
 
 - **Otestovat připojení** vyzkouší hodnoty, které jsou právě ve formuláři. Nemusíte je nejdřív ukládat. Výsledek se zobrazí jako vyskakovací zpráva, stejně jako ostatní zprávy administrace.
-- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 16).
+- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 17).
 - Když je některé pole vyplněné špatně, zobrazí se pod ním červená chyba a **nic se neuloží**. Klíč v takovém případě vložte znovu, z bezpečnostních důvodů se do formuláře nevrací.
 - Tlačítko **Zobrazit přehled** otevře přehled dat.
 
@@ -237,7 +238,7 @@ Když je zapnutá i **indexace** (kapitola 11), panel ukáže sekci **Indexace v
 
 Když je zapnutá i **rychlost stránek** (kapitola 12) a stránka je mezi měřenými stránkami, panel ukáže sekci **Rychlost stránek**: pro mobil i počítač skóre výkonu, hodnocení Core Web Vitals a hodnoty LCP, INP a CLS (bez dat skutečných návštěvníků laboratorní hodnoty s označením **laboratoř:**), kdy byla stránka změřena, a případnou chybu posledního měření. Tlačítko **Detail rychlosti** otevře podrobnosti v novém okně. U stránek, které se neměří, sekce chybí.
 
-Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 15).
+Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 16).
 
 ## 10. SEO audit webu
 
@@ -495,7 +496,86 @@ Záložka **Srovnání stránek** ukazuje všechny měřené stránky vedle sebe
 
 Když je jedna šablona výrazně pomalejší než ostatní, začněte jejím detailem a doporučeními v něm.
 
-## 13. Widgety na úvodní stránce administrace
+## 13. SEO úkoly
+
+Se zapnutou funkcí **Google Search Console – SEO úkoly** modul spojí problémy ze SEO auditu (kapitola 10), indexace (kapitola 11) a rychlosti stránek (kapitola 12) do jednoho seznamu úkolů. Seznam najdete v **Nástroje → Analytika → Google Search Console → SEO úkoly**.
+
+Úkoly berou jen z funkcí, které máte zapnuté. Bez žádné z nich zůstane seznam prázdný.
+
+### Co je úkol
+
+Úkol je jeden problém na jedné stránce, například „Chybí meta popis“ na stránce Kontakt nebo „Stránka není v indexu Googlu“. Úkoly vznikají takto:
+
+- **SEO audit:** každý nález posledního vyhodnoceného auditu.
+- **Indexace:** stránka, kterou Google nemá v indexu (varování), a stránka, kterou se nepodařilo zkontrolovat (upozornění).
+- **Rychlost stránek:** stránka se špatnými Core Web Vitals u skutečných návštěvníků (chyba) nebo s hodnotami, které potřebují zlepšit (varování). Když Google nemá data návštěvníků, rozhoduje skóre výkonu z laboratorního testu: pod 50 je varování, 50–89 upozornění. Mobil a počítač jsou samostatné úkoly.
+
+### Řazení podle dopadu
+
+Úkoly jsou seřazené podle **dopadu**: závažnost problému (chyba, varování, upozornění) násobená návštěvností stránky z vyhledávání za posledních 28 dní. Chyba na stránce, kterou lidé ve vyhledávání vidí tisíckrát měsíčně, je proto výš než stejná chyba na stránce, kterou nikdo nenajde. Sloupec **Prokliky / zobrazení** ukazuje návštěvnost, ze které se dopad počítá.
+
+Návštěvnost se bere ze Search Console. Když modul není připojený k Search Console, úkoly jsou seřazené jen podle závažnosti.
+
+### SEO skóre
+
+Karta **SEO skóre** nahoře ukazuje jedno číslo 0–100 za celý web. Skládá se ze tří částí:
+
+- **SEO audit** (váha 40 %): skóre posledního vyhodnoceného auditu,
+- **Stránky v indexu Googlu** (váha 30 %): podíl zkontrolovaných stránek, které Google má v indexu,
+- **Rychlost stránek** (váha 30 %): průměr měřených stránek. Dobré Core Web Vitals znamenají 100 bodů, „potřebuje zlepšit“ 50 a špatné 0. Bez dat návštěvníků se použije laboratorní skóre výkonu.
+
+Když některá část chybí (funkce je vypnutá nebo zatím nemá data), skóre se spočítá ze zbývajících částí. Skóre 90–100 je dobré, 50–89 potřebuje zlepšit, pod 50 je špatné. Graf **Vývoj SEO skóre** ukazuje jednu hodnotu za den za posledních 180 dní.
+
+### Přepočet
+
+Úkoly a skóre se přepočítávají automaticky každých 6 hodin. Tlačítko **Přepočítat teď** je přepočítá hned, třeba po novém auditu nebo měření rychlosti.
+
+Při přepočtu modul porovná úkoly s aktuálními výsledky kontrol:
+
+- nový problém se přidá jako otevřený úkol,
+- otevřený úkol, jehož problém už kontrola nenašla, se označí jako **vyřešený automaticky**,
+- vyřešený úkol, jehož problém se znovu objevil, se znovu otevře. Když jste ho označili jako vyřešený ručně, dostane štítek **znovu otevřeno**.
+
+Přepočet jen sbírá výsledky. Sám nespouští audit, kontrolu indexace ani měření rychlosti. Opravený problém proto zmizí až po dalším auditu, kontrole nebo měření a následném přepočtu.
+
+### Práce s úkoly
+
+Nad seznamem jsou počty otevřených úkolů podle závažnosti a zdroje. Kliknutím na počet se seznam vyfiltruje. Filtr umí i stav (**Otevřené**, **Vyřešeno**, **Ignorováno**, **Vše**), zdroj, závažnost a hledání v názvu nebo adrese stránky.
+
+U každého úkolu je popis problému, doporučení a tlačítka:
+
+- **Detail** otevře detail v auditu, indexaci nebo rychlosti stránek,
+- **Vyřešeno** označí úkol jako vyřešený. Při dalším přepočtu se ověří; pokud problém trvá, úkol se znovu otevře,
+- **Ignorovat** úkol skryje ze seznamu otevřených úkolů a přepočet ho už nemění. Hodí se pro záměrné stavy, například `noindex` na stránce, která ve vyhledávání být nemá,
+- **Znovu otevřít** vrátí vyřešený nebo ignorovaný úkol mezi otevřené.
+
+Vyřešené úkoly, jejichž problém se 180 dní neobjevil, se smažou.
+
+### Export do CSV
+
+Tlačítko **Export CSV** vpravo vedle filtru stáhne úkoly podle aktuálního filtru jako soubor pro Excel: závažnost, zdroj, problém, podrobnosti, doporučení, stránku a adresu, prokliky a zobrazení, dopad, stav, datum zjištění a vyřešení a kdo stav změnil. Hodí se například pro předání úkolů kodérovi nebo copywriterovi.
+
+### Týdenní e-mail
+
+Modul umí jednou týdně poslat e-mail se souhrnem:
+
+- SEO skóre, jeho složky a změna proti minulému týdnu,
+- počty otevřených úkolů a nové problémy za posledních 7 dní,
+- nejdůležitější otevřené úkoly,
+- návštěvnost z vyhledávání za posledních 7 dní proti předchozím 7 dnům a stránky s největším poklesem prokliků (jen s připojenou Search Console),
+- odkaz na SEO úkoly v administraci (jen s vyplněnou základní URL webu v **Nastavení → Obecné**).
+
+E-mail odesílá OrchardCore, proto musí být zapnutá funkce **Email** (**Konfigurace → Funkce**) a v **Nastavení → E-mail** nastavený způsob odesílání (například SMTP).
+
+Nastavení je v **Nastavení → Integrace → Google Search Console**, v sekci **SEO úkoly**:
+
+- **Posílat týdenní e-mail se SEO souhrnem:** zapne pravidelné odesílání.
+- **Příjemci:** e-mailové adresy oddělené čárkou, středníkem nebo novým řádkem, nejvýše 20.
+- **Den odeslání:** e-mail přijde ve zvolený den po 7:00 v časovém pásmu webu. Těsně před odesláním se úkoly přepočítají.
+
+Tlačítko **Odeslat souhrn e-mailem** na stránce SEO úkolů pošle souhrn hned, i když je pravidelné odesílání vypnuté. Hodí se k vyzkoušení. Pod tlačítky je vidět, kdy se e-mail naposledy odeslal, a případná chyba posledního odeslání.
+
+## 14. Widgety na úvodní stránce administrace
 
 Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete data zobrazit i na úvodní stránce administrace (Admin Dashboard).
 
@@ -508,13 +588,14 @@ Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete da
    - **Vyhledávání podle zemí**,
    - **Vyhledávání podle zařízení**,
    - **Rychlost stránek** (jen se zapnutou funkcí **Google Search Console – rychlost stránek**): měřené stránky se skóre výkonu pro mobil a počítač a barevnou tečkou s hodnocením Core Web Vitals skutečných návštěvníků. Nepotřebuje připojení k Search Console.
-4. Zvolte **Období**: **Podle nastavení modulu**, nebo posledních 7, 28, 90, 180 či 365 dní. Rychlost stránek období nepoužívá, ukazuje poslední měření. Widget uložte.
+   - **SEO skóre a úkoly** (jen se zapnutou funkcí **Google Search Console – SEO úkoly**): souhrnné SEO skóre a jeho složky, počty otevřených chyb, varování a upozornění a pět úkolů s největším dopadem (kapitola 13). Nepotřebuje připojení k Search Console.
+4. Zvolte **Období**: **Podle nastavení modulu**, nebo posledních 7, 28, 90, 180 či 365 dní. Rychlost stránek a SEO úkoly období nepoužívají, ukazují poslední měření, resp. přepočet. Widget uložte.
 
-Widget můžete přidat víckrát, například jeden s výkonem a druhý s nejčastějšími dotazy. Velikost a pořadí widgetů nastavíte v režimu úprav dashboardu. Štítek vpravo nahoře ukazuje délku období (po najetí myší i přesná data). Tlačítko **Přehled Google Search Console** otevře celý přehled se stejným obdobím, u widgetu rychlosti tlačítko **Rychlost stránek** její přehled.
+Widget můžete přidat víckrát, například jeden s výkonem a druhý s nejčastějšími dotazy. Velikost a pořadí widgetů nastavíte v režimu úprav dashboardu. Štítek vpravo nahoře ukazuje délku období (po najetí myší i přesná data). Tlačítko **Přehled Google Search Console** otevře celý přehled se stejným obdobím, u widgetu rychlosti tlačítko **Rychlost stránek** její přehled a u widgetu SEO úkolů tlačítko **SEO úkoly** jejich seznam.
 
-Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 16). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
+Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 17). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
 
-## 14. Bezpečnost klíče
+## 15. Bezpečnost klíče
 
 - Klíč servisního účtu je v databázi webu uložený šifrovaně a v administraci se nikdy nezobrazuje.
 - Servisní účet potřebuje v Search Console jen oprávnění ke čtení (**Omezené**). Oprávnění **Úplné** mu dejte, jen pokud chcete z modulu odesílat sitemapy. Nedávejte mu roli Vlastník.
@@ -522,18 +603,18 @@ Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovan�
 - API klíč pro PageSpeed Insights je také uložený šifrovaně a v administraci se nezobrazuje. Když unikne, smažte ho v Google Cloud Console, vytvořte nový a vložte ho do nastavení.
 - Když klíč někdo mohl vidět (třeba ležel ve sdílené složce), vytvořte v Google Cloud Console u servisního účtu nový klíč, vložte ho do nastavení a starý klíč v Google Cloud Console smažte.
 
-## 15. Kdo smí modul používat
+## 16. Kdo smí modul používat
 
 Role **Administrator** má přístup automaticky. Jiné roli oprávnění přidělíte v **Zabezpečení → Role**:
 
 | Oprávnění | Co povoluje |
 | --- | --- |
-| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy, přehled a detail rychlosti stránek |
-| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti; zahrnuje i zobrazení přehledu a widgetů |
+| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy, přehled a detail rychlosti stránek, SEO úkoly a skóre, export úkolů do CSV |
+| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap, spuštění a zastavení měření rychlosti, přepočet SEO úkolů, změna jejich stavu a ruční odeslání souhrnu; zahrnuje i zobrazení přehledu a widgetů |
 
 Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *Spravovat* neotevře, přidejte jí také oprávnění ke správě nastavení webu. Pro widgety na úvodní stránce potřebuje role přístup k úvodní stránce administrace a oprávnění zobrazit obsah typu **Google Search Console**.
 
-## 16. Časté problémy
+## 17. Časté problémy
 
 | Hláška nebo problém | Řešení |
 | --- | --- |
@@ -557,7 +638,7 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Panel píše, že položka není publikovaná | Google zná jen publikované stránky. Po publikování se data objeví, až Google stránku najde (obvykle za několik dní až týdnů). |
 | Panel nemá žádná data, i když stránka ve vyhledávání je | Zkontrolujte, že property v nastavení odpovídá adrese webu (kapitola 3). Po změně adresy stránky Google zná zatím jen starou adresu, data pro novou přibudou postupně. |
 | Názvy zemí jsou anglicky | Prohlížeč má vypnutý JavaScript nebo je velmi starý. České názvy doplňuje prohlížeč. |
-| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 14). Vložte klíč znovu. |
+| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 15). Vložte klíč znovu. |
 | Položka **SEO audit** v menu chybí | Není zapnutá funkce **Google Search Console – SEO audit webu**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
 | **Výchozí adresa není nastavená** | V nastavení auditu vyplňte **Výchozí adresu**, nebo v **Nastavení → Obecné** základní URL webu (kapitola 10). |
 | Tlačítko **Spustit audit** chybí | Audit může spouštět jen uživatel s oprávněním **Spravovat Google Search Console**. |
@@ -592,3 +673,12 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Widget **Rychlost stránek** píše **Funkce Rychlost stránek není zapnutá** | Zapněte funkci **Google Search Console – rychlost stránek**, nebo widget přepněte na jiná data. |
 | U stránky chybí data skutečných návštěvníků | Stránka nemá dost návštěv z Chromu. Google pak ukáže jen hodnoty celého webu, u malých webů ani ty. Laboratorní test funguje vždy. |
 | Skóre se mezi měřeními liší, i když se nic nezměnilo | Je to normální, laboratorní test kolísá o několik bodů. Sledujte vývoj v historii měření. |
+| Položka **SEO úkoly** v menu chybí | Není zapnutá funkce **Google Search Console – SEO úkoly**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
+| SEO úkoly jsou prázdné | Úkoly se poprvé spočítají do hodiny po zapnutí funkce, nebo tlačítkem **Přepočítat teď**. Berou se jen ze zapnutých funkcí (SEO audit, indexace, rychlost stránek), které už mají výsledky. |
+| Opravený problém je pořád mezi úkoly | Přepočet jen čte výsledky kontrol. Spusťte znovu audit, kontrolu indexace nebo měření rychlosti a pak **Přepočítat teď**. |
+| Úkol označený jako vyřešený se znovu otevřel | Při přepočtu kontrola problém pořád našla. Pokud jde o záměrný stav, použijte **Ignorovat**. |
+| Tlačítko **Odeslat souhrn e-mailem** chybí, nebo nastavení píše, že týdenní e-mail potřebuje funkci Email | Zapněte v **Konfigurace → Funkce** funkci **Email** a v **Nastavení → E-mail** nastavte odesílání. |
+| **SEO souhrn se nepodařilo odeslat: …** | Chybu vrátila služba e-mailu OrchardCore (například špatný SMTP server nebo heslo). Zkontrolujte **Nastavení → E-mail** a vyzkoušejte odeslání testovacího e-mailu tam. |
+| Týdenní e-mail nechodí | Zkontrolujte, že je zaškrtnuté **Posílat týdenní e-mail se SEO souhrnem** a vyplnění příjemci. E-mail se posílá ve zvolený den po 7:00 (úloha běží jednou za hodinu). Podívejte se i do nevyžádané pošty. |
+| V e-mailu chybí odkaz do administrace | V **Nastavení → Obecné** není vyplněná základní URL webu. |
+| SEO úkoly píšou, že nejsou seřazené podle návštěvnosti | Modul není připojený k Search Console (kapitola 3), nebo se návštěvnost při posledním přepočtu nenačetla (pak se použijí předchozí hodnoty). |

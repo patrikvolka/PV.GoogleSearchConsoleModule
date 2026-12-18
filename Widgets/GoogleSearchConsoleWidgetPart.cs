@@ -24,6 +24,9 @@ namespace PV.GoogleSearchConsoleModule.Widgets
 
         /// <summary>Rychlost měřených stránek (feature Rychlost stránek, nepotřebuje Search Console).</summary>
         PageSpeed = 5,
+
+        /// <summary>SEO skóre a otevřené úkoly (feature SEO úkoly, nepotřebuje Search Console).</summary>
+        SeoTasks = 6,
     }
 
     /// <summary>

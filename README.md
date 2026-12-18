@@ -37,8 +37,9 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 3. Build and run the application.
 4. In the admin, enable the feature "Google Search Console Dashboard" in **Configuration → Features**, and optionally
    "Google Search Console – widgety dashboardu" (dashboard widgets), "Google Search Console – panel v editoru obsahu"
-   (content editor panel), "Google Search Console – SEO audit webu" (website SEO audit) and
-   "Google Search Console – indexace" (indexing).
+   (content editor panel), "Google Search Console – SEO audit webu" (website SEO audit),
+   "Google Search Console – indexace" (indexing), "Google Search Console – rychlost stránek" (page speed) and
+   "Google Search Console – SEO úkoly" (SEO tasks).
 5. Optional: for the Czech admin UI, copy `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` to the
    `Localization/cs/` folder of your host application.
 6. The Google-side setup and the admin settings are described in [GUIDE.md](GUIDE.md).
@@ -59,8 +60,10 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 | Dependencies | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents`, `OrchardCore.Autoroute` |
 | Feature `PV.GoogleSearchConsoleModule.PageSpeed` | "Google Search Console – rychlost stránek". Measures selected pages with the PageSpeed Insights API v5 (Core Web Vitals from CrUX and Lighthouse), the 25-week trend from the CrUX History API, page comparison, history, background schedule. |
 | Dependencies | `PV.GoogleSearchConsoleModule` |
+| Feature `PV.GoogleSearchConsoleModule.SeoTasks` | "Google Search Console – SEO úkoly". Tasks from the problems of the audit, indexing and page speed sorted by impact (severity × search traffic from GSC), tracking of their resolution, an overall SEO score and its history, a weekly summary e-mail, CSV export. The sources and `IEmailService` (OrchardCore.Email) are optional services. |
+| Dependencies | `PV.GoogleSearchConsoleModule` |
 | License | MIT, no license key |
-| NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
+| NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` for the weekly summary), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
 
 The module version matches the Orchard Core version it targets (`<Version>` in the csproj, `Version` in
 `Manifest.cs`, `ModuleVersion` of the resources).
@@ -149,6 +152,12 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 | `Controllers/PageSpeedController.cs` | page speed overview, comparison and detail, start, stop, progress |
 | `Views/PageSpeedSettings.Edit.cshtml`, `Views/PageSpeed/Index.cshtml`, `Views/PageSpeed/Compare.cshtml`, `Views/PageSpeed/Detail.cshtml`, `Views/PageSpeed/_Tabs.cshtml` | page speed section on the settings page, overview, page comparison, page detail, Overview / Page comparison tabs |
 | `Views/Shared/_PageSpeedStatus.cshtml` | speed of one measured page (editor panel) |
+| `SeoTasks/` | SEO tasks feature: `SeoTasksStartup` (+ `SeoTasksConstants`), `SeoTaskMigrations`, `SeoTaskBackgroundTask`, `SeoTaskSettingsDisplayDriver`, `SeoTasksAdminMenu` |
+| `SeoTasks/Models/` | `SeoTask` (+ `SeoTaskSource`, `SeoTaskSeverity`, `SeoTaskStatus`), `SeoTaskState` (+ `SeoScorePoint`), `SeoTaskSettings` (+ view model) |
+| `SeoTasks/Indexes/SeoTaskIndex.cs` | `SeoTaskIndex` and its provider |
+| `SeoTasks/Services/` | calculations (`SeoTaskScoring`, `SeoTaskCodes`), collecting problems and traffic (`SeoTaskCollector`, `SeoTaskProblem`, `SeoTaskCollection`), recalculation, queries and status changes (`SeoTaskService`, `SeoTaskCoordinator`), texts (`SeoTaskTexts`), weekly e-mail (`SeoTaskReportService`), export (`SeoTaskCsvExporter`) |
+| `Controllers/SeoTasksController.cs`, `Views/SeoTasks/Index.cshtml` | SEO tasks summary page, recalculation, status changes, CSV export, sending the summary manually |
+| `Views/SeoTaskSettings.Edit.cshtml` | SEO tasks section (weekly e-mail) on the settings page |
 | `Views/Admin/_OverviewChart.cshtml` | trend chart (dashboard and detail) |
 | `Views/Admin/_Toolbar.cshtml` | tabs and filter (period, search type, brand, fresh data, comparison mode) |
 | `Views/Admin/_FilterNotice.cshtml` | notices about the brand filter and fresh data |
@@ -435,6 +444,11 @@ without a prefix. The result is shown as a toast with the same markup TheAdmin u
   `PageSpeedQueryService.GetOverviewAsync` (the service optionally from `RequestServices`; without the PageSpeed
   feature a message), needs neither the Search Console configuration nor a period; the editor offers it only with the
   feature enabled (`PageSpeedAvailable`) or when it is already stored. Its button leads to the page speed overview.
+  `SeoTasks` (6) takes the state, counts and the 5 open tasks with the largest impact from `SeoTaskService` (optionally
+  from `RequestServices`; without the SeoTasks feature a message); the driver prepares the names with `SeoTaskTexts`
+  into `SeoTaskWidgetRow`, because the template must not inject `SeoTaskTexts` (it would fail without the feature). The
+  editor offers it only with the feature enabled (`SeoTasksAvailable`); its button leads to the SEO tasks. The task
+  table has its own `.gsc-widget-tasks` class.
 - Period: `null` (from the settings) or 7, 28, 90, 180, 365 days (`DayOptions`). Any other stored value is treated as `null`.
 - The "Google Search Console overview" button opens the dashboard with the same period (`Index?days=`).
 - The widget frame has no container padding: do not use `.row` (negative margins → horizontal scrollbar); tables use
@@ -790,6 +804,80 @@ the number of pages. The data is serialized by `JsonSerializer` (escapes `<`, `>
 Assessment and formatting of the metrics is in `PageSpeedTexts` (Google's thresholds: LCP 2.5/4 s, INP 200/500 ms,
 CLS 0.1/0.25, FCP 1.8/3 s, TTFB 0.8/1.8 s; TBT 200/600 ms per Lighthouse; score 90/50).
 
+### SEO tasks (`SeoTasks` feature)
+
+Combines the results of the other features into tasks. The sources are resolved with `IServiceProvider.GetService`
+(`SeoAuditQueryService`, `SeoAuditRuleTexts`, `IndexingQueryService`, `PageSpeedQueryService`), so the feature has no
+manifest dependency on Audit, Indexing or PageSpeed and a disabled source is simply skipped.
+
+**Data:** a `SeoTask` document per problem × page (and × device for page speed), index `SeoTaskIndex` (`Key` 64,
+`Source`, `Code` 100, `Severity`, `Status`, `Impact`, `Url` 2048, `PageTitle` 500, `FirstSeenUtc`), migration 1 with the
+`IDX_SeoTask_Key` and `IDX_SeoTask_Status` indexes. The key is SHA-256 of `source|code|device|lower-case address`
+(`SeoTaskScoring.MakeKey`). A single `SeoTaskState` document holds the recalculation time, the score and its parts, the
+traffic flags, the score history (one point per day, at most 180) and the result of the last e-mail.
+
+**Collecting** (`SeoTaskCollector.CollectAsync`):
+
+| Source | Problems | Severity |
+| --- | --- | --- |
+| Audit | findings of the latest evaluated run (`ForEachPageBatchAsync`), code = rule `Id` | Error / Warning / Notice by rule |
+| Indexing | `NotIndexed` (`indexing-not-indexed`) and `Failed` (`indexing-inspection-failed`) pages, in batches of 500 | Warning / Notice |
+| PageSpeed | the latest successful measurement per page and device: visitors' CWV SLOW / AVERAGE (`speed-cwv-poor`, `speed-cwv-needs-improvement`); without visitor data a performance score < 50 / 50–89 (`speed-lab-poor`, `speed-lab-needs-improvement`) | Error / Warning, or Warning / Notice |
+
+Traffic: `QueryRowsAsync` with the `page` dimension over `TrafficDays` = 28 days (at most 25,000 rows), matched with
+`SeoTaskScoring.TrafficKey` (host without `www`, unescaped path without a trailing slash, query, lower case). Without
+Search Console configured `null` (sorting by severity only); on `GoogleSearchConsoleException` the previous values of the
+tasks are kept and `SeoTaskState.TrafficFailed` is set.
+
+**Impact** = severity weight (Error 10, Warning 4, Notice 1) × (1 + log10(1 + impressions)) × 10, rounded
+(`SeoTaskScoring.GetImpact`). **Score** (`Combine`) = weighted average of the available parts: audit 40 (score of the
+latest evaluated run), indexing 30 (percentage of inspected pages in the index), speed 30 (average over pages and
+devices: CWV FAST 100, AVERAGE 50, SLOW 0, otherwise the Lighthouse performance score). Missing parts are left out.
+
+**Recalculation** (`SeoTaskService.RefreshAsync`, lock `SeoTaskCoordinator`; a manual recalculation waits at most 30 s,
+otherwise the message "being recalculated right now"):
+
+- only the sources collected in this recalculation are compared (`CollectedSources`); tasks of a disabled source stay unchanged,
+- new problem → `Open`; problem of a `Resolved` task → `Open` (`Reopened = true` if a user resolved it); an `Open` task
+  without its problem → `Resolved` with `AutoResolved = true`; `Ignored` keeps its status (only the problem data and traffic are updated),
+- `Resolved` tasks without their problem older than `ResolvedRetention` (180 days) are deleted.
+
+`SeoTaskBackgroundTask` (`45 * * * *`) recalculates when `RefreshInterval` (6 h) has passed since the last
+recalculation, or when the weekly e-mail is due (then it sends the e-mail after the recalculation). The recalculation
+does not start the audit, the indexing check or the measurement; it only reads their latest results.
+
+**Settings** (`SeoTaskSettings` in site settings, editor `SeoTaskSettingsDisplayDriver` in the `googlesearchconsole`
+group, shape `SeoTaskSettings_Edit` in `Content:25`, Manage permission): `WeeklyEmailEnabled`, `Recipients` (addresses
+separated by a comma, semicolon or line, `ParseRecipients` via `MailAddress.TryCreate`, only a bare address with a dot in
+the domain, at most `MaxRecipients` = 20; at least one when the e-mail is on), `DayOfWeek` (Monday by default).
+
+**Weekly e-mail** (`SeoTaskReportService`): `IsDueAsync` = enabled, at least one recipient, the local time of the site
+(`ILocalClock`) is the chosen day after `SendHour` (7:00) and at least 6 days have passed since the last attempt
+(`SeoTaskState.LastEmailAttemptUtc`); even a failed attempt is therefore repeated only after a week (a manual sending
+is not limited). `SendAsync` holds the `SeoTaskCoordinator` lock (both the recalculation and the sending save the
+state), renders the texts in the default culture of the site (`CultureScope`, optional `ILocalizationService`) and builds
+HTML with inline styles and `HtmlEncoder`. Content: the score and its parts, the score change against the history point
+from 7 days ago, the numbers of open tasks, new open tasks of the last 7 days (`FirstSeenUtc`) and the 10 open tasks with
+the largest impact, the traffic comparison `ISearchConsoleAnalysisService.GetComparisonAsync` (7 days, previous period,
+5 pages with a drop in clicks; skipped without Search Console, an API error is only a note). The link to the admin is
+built from `ISite.BaseUrl` and `AdminOptions.AdminUrlPrefix` (missing without BaseUrl). `IEmailService` is an optional
+service (OrchardCore.Email); without it no e-mail is sent and the settings and the summary page say so. The result and
+error are stored in `SeoTaskState.LastEmailUtc` and `LastEmailError`.
+
+**Export** (`SeoTaskCsvExporter`): tasks matching the filter in batches of 500 sorted by impact; semicolon, UTF-8 with
+BOM, dates as `yyyy-MM-dd HH:mm` (UTC), cells starting with `=`, `+`, `-`, `@` are neutralized with an apostrophe.
+
+**Administration** – `SeoTasksController` (`[Admin]`, `SeoTasks` feature), menu **Tools → Analytics → Google Search
+Console → SEO tasks** (`SeoTasksAdminMenu`, position 8):
+
+| Action | Description |
+| --- | --- |
+| `Index(status, source, severity, q, p)` | score and its parts, score trend chart (`pagespeed-charts.js`), counts, filter (`status` = open / resolved / ignored / all), list of 50 per page sorted by `Impact` descending with links to the detail in the source feature (only when it is enabled) (View) |
+| `Refresh` | POST with antiforgery, Manage; recalculation and a notification with the numbers of new, reopened and resolved tasks |
+| `SetStatus(id, newStatus, …)` | POST with antiforgery, Manage; Open / Resolved / Ignored, stores who and when; returns with the same filter and page |
+| `Export(status, source, severity, q)` | CSV of the tasks matching the filter (View) |
+| `SendReport` | POST with antiforgery, Manage; sends the weekly summary right away (even with regular sending off), notification with the result |
+
 ### Country and device names
 
 Search Console returns devices as `DESKTOP`/`MOBILE`/`TABLET` and countries as lowercase ISO 3166-1 alpha-3 codes
@@ -827,14 +915,14 @@ moving to another Chart.js version, replace the local file, the CDN URL and the 
 
 | Permission | UI name | Protects |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission, starting and stopping the page speed measurement |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps, page speed overview, comparison and detail; implied by Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission, starting and stopping the page speed measurement, recalculating and changing the status of SEO tasks, sending the summary manually |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps, page speed overview, comparison and detail, SEO tasks and their export; implied by Manage |
 
 Both are granted to the Administrator stereotype. `View` is implied by `Manage` (`ImpliedBy`): whoever may manage the
 settings may also see the data. The Settings page is additionally guarded by Orchard Core's own settings-group
 permission; `ManageGoogleSearchConsole` alone is not enough to open it.
 
-Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / Indexing / Page speed** (the last three only with the Audit, Indexing or PageSpeed feature) and **Settings → Integrations → Google Search Console**
+Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / Indexing / Page speed / SEO tasks** (the last four only with the Audit, Indexing, PageSpeed or SeoTasks feature) and **Settings → Integrations → Google Search Console**
 (icon from `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Known limitations and decisions
@@ -897,6 +985,11 @@ Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunit
   same cause on all pages.
 - Opportunity texts come from Google in the `locale` language; their details (list of files) are not stored, only the
   title, summary and saving.
+- SEO tasks: the recalculation lock is in process memory (`SeoTaskCoordinator`); on several servers recalculations may
+  overlap and the weekly e-mail may arrive more than once. Tasks reflect only the latest results of the sources;
+  a resolution is verified only after a new audit, check or measurement. Traffic is matched by page address only
+  (without canonicalization); addresses with a different form in GSC get zero. The score is the module's own indicative
+  metric, not a Google value. A failed automatic e-mail is retried only after a week; meanwhile it can be sent manually.
 - UI texts are English `msgid`s with a Czech translation, but feature names and descriptions, permission descriptions
   and log messages are in Czech.
 
@@ -930,6 +1023,11 @@ Czech translation: `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. To use 
   `…PageSpeed.Services.PageSpeedTexts` (devices, assessments, PageSpeed Insights and CrUX errors),
   `…Views.Shared._PageSpeedStatus` – page speed; the menu item is in `…AdminMenu`, the heading "Page speed" in
   `…Views.ContentPanel.Index`, the widget kind in `…Widgets.GoogleSearchConsoleWidgetPartDisplayDriver`,
+  `…Views.GoogleSearchConsoleWidgetPart.Edit` and `…Views.GoogleSearchConsoleWidget`,
+- `…Controllers.SeoTasksController`, `…Views.SeoTasks.Index`, `…SeoTasks.Services.SeoTaskTexts` (names, recommendations,
+  sources, severities and statuses of tasks), `…SeoTasks.SeoTaskSettingsDisplayDriver`, `…Views.SeoTaskSettings.Edit`,
+  `…SeoTasks.Services.SeoTaskReportService` (e-mail texts), `…SeoTasks.Services.SeoTaskCsvExporter` (CSV header) – SEO
+  tasks; the menu item is in `…AdminMenu`, the widget kind in `…Widgets.GoogleSearchConsoleWidgetPartDisplayDriver`,
   `…Views.GoogleSearchConsoleWidgetPart.Edit` and `…Views.GoogleSearchConsoleWidget`.
 
 The same text used in two types or views needs two entries in the `.po` file (one per context).
@@ -1009,3 +1107,20 @@ The module runs inside a host application (section 0). There are no test project
     is not measured has no section. Widget with the "Page speed" kind: table of pages with scores and the CWV dot, works
     even with Search Console not configured. PageSpeed feature disabled: the kind is missing in the widget editor, a
     stored widget shows a message.
+18. Enable the "Google Search Console – SEO úkoly" feature. **Tools → Analytics → Google Search Console → SEO tasks**:
+    **Recalculate now** (notification with counts), the score with its parts (a disabled feature: "not enabled"),
+    tasks from the enabled sources sorted by impact, counts and filter, the **Detail** link to the source. **Resolved**
+    on a task whose problem persists: reopened with the "reopened" label after the recalculation. Fixing a problem (e.g.
+    a description added) + a new audit + recalculation: the task is "resolved automatically". **Ignore**: the task
+    disappears from the open ones and the recalculation does not change it. Without Search Console a blue message about
+    sorting by severity. The score trend chart from the second day.
+19. SEO tasks, export and e-mail: **Export CSV** with a filter (Excel: columns, diacritics). Without the Email feature: a
+    yellow message in the settings, the **Send summary e-mail** button is missing. With the Email feature enabled and set
+    up: the SEO tasks section in the settings (an invalid address → field error, the e-mail on without recipients →
+    error), **Send summary e-mail** (notification, an e-mail with the score, tasks, traffic and link; language by the
+    default culture of the site). Wrong SMTP: a red notification with the error, and the error below the buttons and in
+    the settings. Automatic sending: day of sending = today, after 7:00 within an hour at the latest.
+20. Widget with the "SEO score and tasks" kind: score with its parts, numbers of errors, warnings and notices, 5 tasks
+    (long names truncated, no horizontal scrollbar), the **SEO tasks** button; before the first recalculation the
+    message "have not been calculated yet". SeoTasks feature disabled: the kind is missing in the widget editor, a stored
+    widget shows a message.

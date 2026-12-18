@@ -13,7 +13,8 @@ The **Google Search Console Dashboard** module shows right in the admin how your
 - details of a single page or a single query,
 - how a crawler sees the site and what to fix on its pages: broken pages and links, titles, descriptions, headings, structured data and a site score (SEO audit),
 - which published pages Google has in its index and why the others are not (indexing),
-- how fast selected pages load for real visitors and in the Lighthouse test (page speed).
+- how fast selected pages load for real visitors and in the Lighthouse test (page speed),
+- what to fix first: problems from all checks in one list sorted by impact, and an overall SEO score of the site (SEO tasks).
 
 Optionally, it can also show this data as widgets on the admin home page and right in the editor of the page you are editing.
 
@@ -27,10 +28,10 @@ Technical details for developers are in [README.md](README.md).
 
 You will need:
 
-- access to the site admin with the **Administrator** role (or the permissions described in section 15),
+- access to the site admin with the **Administrator** role (or the permissions described in section 16),
 - the website verified in **Google Search Console**, with **Owner** permission there, so that you can grant access to the website,
 - a Google account with access to **Google Cloud Console**,
-- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit), for the indexing check **Google Search Console – indexace** (indexing) and for measuring speed **Google Search Console – rychlost stránek** (page speed).
+- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit), for the indexing check **Google Search Console – indexace** (indexing) for measuring speed **Google Search Console – rychlost stránek** (page speed) and for the combined task list **Google Search Console – SEO úkoly** (SEO tasks).
 
 The module is free (MIT license) and needs no license key.
 
@@ -88,7 +89,7 @@ After saving, the key is stored **encrypted** and is never shown again. Instead 
 ### Testing and saving
 
 - **Test Connection** tries the values currently in the form. You do not have to save them first. The result appears as a pop-up message, like other admin messages.
-- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 16).
+- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 17).
 - If a field is filled in incorrectly, a red error appears under it and **nothing is saved**. In that case paste the key again; for security reasons it is not returned to the form.
 - The **View dashboard** button opens the data overview.
 
@@ -237,7 +238,7 @@ When **indexing** (section 11) is enabled too, the panel shows the **Indexing in
 
 When **page speed** (section 12) is enabled too and the page is among the measured pages, the panel shows the **Page speed** section: for mobile and desktop the performance score, the Core Web Vitals assessment and the LCP, INP and CLS values (without data from real visitors, lab values marked **lab:**), when the page was measured, and the error of the last measurement, if any. The **Page speed detail** button opens the details in a new window. Pages that are not measured have no such section.
 
-Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 15).
+Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 16).
 
 ## 10. Website SEO audit
 
@@ -495,7 +496,86 @@ The **Page comparison** tab shows all measured pages side by side. The **Mobile*
 
 When one template is much slower than the others, start with its detail and the suggestions in it.
 
-## 13. Widgets on the admin home page
+## 13. SEO tasks
+
+With the **Google Search Console – SEO úkoly** (SEO tasks) feature enabled, the module combines the problems from the SEO audit (section 10), indexing (section 11) and page speed (section 12) into one list of tasks. You find it in **Tools → Analytics → Google Search Console → SEO tasks**.
+
+Tasks come only from the features you have enabled. Without any of them the list stays empty.
+
+### What a task is
+
+A task is one problem on one page, for example "Missing meta description" on the Contact page, or "Page is not in the Google index". Tasks are created like this:
+
+- **SEO audit:** every finding of the latest evaluated audit.
+- **Indexing:** a page Google does not have in its index (warning), and a page that could not be inspected (notice).
+- **Page speed:** a page with poor Core Web Vitals for real visitors (error) or with values that need improvement (warning). When Google has no data from real visitors, the performance score of the lab test decides: below 50 is a warning, 50–89 a notice. Mobile and desktop are separate tasks.
+
+### Sorting by impact
+
+Tasks are sorted by **impact**: the severity of the problem (error, warning, notice) multiplied by the search traffic of the page over the last 28 days. An error on a page that people see a thousand times a month in search is therefore higher than the same error on a page nobody finds. The **Clicks / impressions** column shows the traffic the impact is calculated from.
+
+The traffic comes from Search Console. When the module is not connected to Search Console, the tasks are sorted by severity only.
+
+### SEO score
+
+The **SEO score** card at the top shows one number 0–100 for the whole site. It has three parts:
+
+- **SEO audit** (weight 40 %): the score of the latest evaluated audit,
+- **Pages in the Google index** (weight 30 %): the share of inspected pages that Google has in its index,
+- **Page speed** (weight 30 %): the average of the measured pages. Good Core Web Vitals mean 100 points, "needs improvement" 50 and poor 0. Without data from real visitors, the lab performance score is used.
+
+When a part is missing (the feature is off or has no data yet), the score is calculated from the remaining parts. A score of 90–100 is good, 50–89 needs improvement, below 50 is poor. The **SEO score over time** chart shows one value per day for the last 180 days.
+
+### Recalculation
+
+Tasks and the score are recalculated automatically every 6 hours. The **Recalculate now** button recalculates them right away, e.g. after a new audit or speed measurement.
+
+During the recalculation the module compares the tasks with the current results of the checks:
+
+- a new problem is added as an open task,
+- an open task whose problem the check no longer found is marked as **resolved automatically**,
+- a resolved task whose problem appeared again is reopened. If you marked it as resolved manually, it gets the **reopened** label.
+
+The recalculation only collects results. It does not start the audit, the indexing check or the speed measurement itself. A fixed problem therefore disappears only after the next audit, check or measurement and the following recalculation.
+
+### Working with tasks
+
+Above the list are the numbers of open tasks by severity and source. Clicking a number filters the list. The filter also offers the status (**Open**, **Resolved**, **Ignored**, **All**), source, severity and search in the name or address of the page.
+
+Each task has a description of the problem, a recommendation and buttons:
+
+- **Detail** opens the detail in the audit, indexing or page speed,
+- **Resolved** marks the task as resolved. It is verified at the next recalculation; if the problem persists, the task is reopened,
+- **Ignore** hides the task from the open tasks and the recalculation no longer changes it. Use it for intentional states, e.g. `noindex` on a page that should not be in search,
+- **Reopen** returns a resolved or ignored task to the open ones.
+
+Resolved tasks whose problem has not appeared for 180 days are deleted.
+
+### CSV export
+
+The **Export CSV** button to the right of the filter downloads the tasks matching the current filter as a file for Excel: severity, source, problem, detail, recommendation, page and address, clicks and impressions, impact, status, the date found and resolved and who changed the status. Useful e.g. for handing tasks over to a developer or copywriter.
+
+### Weekly e-mail
+
+The module can send an e-mail with a summary once a week:
+
+- the SEO score, its parts and the change since last week,
+- the numbers of open tasks and the new problems of the last 7 days,
+- the most important open tasks,
+- the search traffic of the last 7 days compared with the previous 7 days and the pages with the largest drop in clicks (only with Search Console connected),
+- a link to the SEO tasks in the admin (only with the base URL of the site set in **Settings → General**).
+
+The e-mail is sent by Orchard Core, so the **Email** feature must be enabled (**Configuration → Features**) and a sending method (e.g. SMTP) set in **Settings → Email**.
+
+The settings are in **Settings → Integrations → Google Search Console**, in the **SEO tasks** section:
+
+- **Send a weekly e-mail with the SEO summary:** turns on regular sending.
+- **Recipients:** e-mail addresses separated by a comma, semicolon or new line, at most 20.
+- **Day of sending:** the e-mail arrives on the chosen day after 7:00 in the time zone of the site. The tasks are recalculated just before sending.
+
+The **Send summary e-mail** button on the SEO tasks page sends the summary right away, even when regular sending is off. Useful for trying it out. Below the buttons you can see when the e-mail was last sent and the error of the last sending, if any.
+
+## 14. Widgets on the admin home page
 
 With the **Google Search Console – widgety dashboardu** feature enabled, you can also show the data on the admin home page (Admin Dashboard).
 
@@ -508,13 +588,14 @@ With the **Google Search Console – widgety dashboardu** feature enabled, you c
    - **Search by country**,
    - **Search by device**,
    - **Page speed (score and Core Web Vitals of the measured pages)** (only with the **Google Search Console – rychlost stránek** feature enabled): the measured pages with the performance score for mobile and desktop and a colored dot with the Core Web Vitals assessment of real visitors. It does not need the connection to Search Console.
-4. Choose the **Time period**: **As in the module settings**, or the last 7, 28, 90, 180 or 365 days. Page speed does not use the period; it shows the last measurement. Save the widget.
+   - **SEO score and tasks (score, open tasks by severity, most important tasks)** (only with the **Google Search Console – SEO úkoly** feature enabled): the overall SEO score and its parts, the numbers of open errors, warnings and notices and the five tasks with the largest impact (section 13). It does not need the connection to Search Console.
+4. Choose the **Time period**: **As in the module settings**, or the last 7, 28, 90, 180 or 365 days. Page speed and SEO tasks do not use the period; they show the last measurement or recalculation. Save the widget.
 
-You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period; in the page speed widget, the **Page speed** button opens its overview.
+You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period; in the page speed widget, the **Page speed** button opens its overview, and in the SEO tasks widget, the **SEO tasks** button opens their list.
 
-If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 16). Users who may manage the module also see a **Settings** link next to the message.
+If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 17). Users who may manage the module also see a **Settings** link next to the message.
 
-## 14. Key security
+## 15. Key security
 
 - The service account key is stored encrypted in the site database and is never shown in the admin.
 - The service account needs only read permission in Search Console (**Restricted**). Give it the **Full** permission only if you want to submit sitemaps from the module. Do not give it the Owner role.
@@ -522,18 +603,18 @@ If the widget shows a message instead of data, the message describes the cause: 
 - The PageSpeed Insights API key is stored encrypted too and is not shown in the admin. If it leaks, delete it in Google Cloud Console, create a new one and paste it into the settings.
 - If someone may have seen the key (e.g. it was in a shared folder), create a new key for the service account in Google Cloud Console, paste it into the settings and delete the old key in Google Cloud Console.
 
-## 15. Who may use the module
+## 16. Who may use the module
 
 The **Administrator** role has access automatically. Grant permissions to other roles in **Security → Roles**:
 
 | Permission | What it allows |
 | --- | --- |
-| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps, the page speed overview and detail |
-| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps, starting and stopping the page speed measurement; includes viewing the dashboard and widgets |
+| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps, the page speed overview and detail, SEO tasks and the score, the CSV export of tasks |
+| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps, starting and stopping the page speed measurement, recalculating SEO tasks, changing their status and sending the summary manually; includes viewing the dashboard and widgets |
 
 The settings page is additionally guarded by Orchard Core: if a role with the *manage* permission cannot open it, also give it the permission to manage site settings. For the home page widgets, the role needs access to the admin home page and permission to view content of the **Google Search Console** type.
 
-## 16. Common problems
+## 17. Common problems
 
 | Message or problem | Solution |
 | --- | --- |
@@ -557,7 +638,7 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The panel has no data although the page is in search | Check that the property in the settings matches the site address (section 3). After the page address changes, Google knows only the old address for a while; data for the new one comes gradually. |
 | Opportunities are empty | The site had few impressions in the selected period (a query or page needs at least 20), or no queries or pages meet the conditions. Try a longer period, e.g. 90 days. |
 | Country names are in English | The browser has JavaScript disabled or is very old. Localized names are provided by the browser. |
-| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 14). Paste the key again. |
+| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 15). Paste the key again. |
 | The **SEO audit** menu item is missing | The **Google Search Console – SEO audit webu** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
 | **The start address is not set.** | Fill in the **Start address** in the audit settings, or the base URL of the site in **Settings → General** (section 10). |
 | The **Run audit now** button is missing | Only users with the **Spravovat Google Search Console** (manage) permission can start the audit. |
@@ -592,3 +673,13 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The **Page speed** widget says **The Page speed feature is not enabled.** | Enable the **Google Search Console – rychlost stránek** feature, or switch the widget to other data. |
 | A page has no data from real visitors | The page does not have enough visits from Chrome. Google then shows only the values of the whole website; for small websites not even those. The lab test always works. |
 | The score differs between measurements although nothing changed | This is normal; the lab test varies by a few points. Follow the trend in the measurement history. |
+| The **SEO tasks** menu item is missing | The **Google Search Console – SEO úkoly** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
+| SEO tasks are empty | The tasks are first calculated within an hour after the feature is enabled, or with the **Recalculate now** button. They come only from enabled features (SEO audit, indexing, page speed) that already have results. |
+| A fixed problem is still among the tasks | The recalculation only reads the results of the checks. Run the audit, the indexing check or the speed measurement again and then **Recalculate now**. |
+| A task marked as resolved was reopened | The check still found the problem during the recalculation. If the state is intentional, use **Ignore**. |
+| The **Send summary e-mail** button is missing, or the settings say the weekly e-mail needs the Email feature | Enable the **Email** feature in **Configuration → Features** and set up sending in **Settings → Email**. |
+| **The SEO summary could not be sent: …** | The Orchard Core e-mail service returned the error (e.g. a wrong SMTP server or password). Check **Settings → Email** and try sending a test e-mail there. |
+| The weekly e-mail does not arrive | Check that **Send a weekly e-mail with the SEO summary** is ticked and recipients are filled in. The e-mail is sent on the chosen day after 7:00 (the task runs once an hour). Also check the spam folder. |
+| The e-mail has no link to the admin | The base URL of the site is not set in **Settings → General**. |
+| SEO tasks say they are not sorted by traffic | The module is not connected to Search Console (section 3), or the traffic was not loaded during the last recalculation (the previous values are used then). |
+| The **SEO score and tasks** widget says **The SEO tasks feature is not enabled.** | Enable the **Google Search Console – SEO úkoly** feature, or switch the widget to other data. |
