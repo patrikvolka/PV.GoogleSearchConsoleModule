@@ -59,6 +59,7 @@
 
 <div class="search-console-dashboard">
     <h1>@T["SEO audit results"]</h1>
+    <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.Audit)" />
     <p class="lead mb-1">@run.StartedUtc.ToLocalTime().ToString("g") – <a href="@run.StartUrl" target="_blank" rel="noopener noreferrer">@run.StartUrl</a></p>
     <p class="text-body-secondary small">
         @T["Pages: {0}, errors: {1}, blocked by robots.txt: {2}, addresses in the sitemap: {3}.", run.PagesCrawled, run.PagesWithErrors, run.PagesBlocked, run.SitemapUrls]

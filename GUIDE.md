@@ -98,7 +98,9 @@ After saving, the key is stored **encrypted** and is never shown again. Instead 
 
 Open **Tools → Analytics → Google Search Console → Dashboard**.
 
-At the top there are the tabs **Overview**, **Opportunities** (section 5), **Comparison** (section 6) and **Cannibalization** (section 7), and below them the filter:
+At the top there is a row of tabs, the same on all Google Search Console pages: **Overview**, **Opportunities** (section 5), **Comparison** (section 6) and **Cannibalization** (section 7). They are followed by the tabs of the other parts, but only when their feature is enabled: **History** (section 14), **SEO audit** (section 10), **Indexing** (section 11), **Page speed** (section 12) and **SEO tasks** (section 13). The tabs take you to all parts without the menu. Pages with their own tabs (for example Indexing: Pages / Sitemaps) show them below the page description.
+
+On the first four tabs there is a filter below the row of tabs:
 
 - **Period:** the last 7, 28, 90, 180, 365 or 480 days. The default period follows the module settings.
 - **Search type:** **Web** (regular search, default), **Image**, **Video**, **News** (the News tab in Google Search), **Discover** (recommended articles in the Google app and on mobile) and **Google News** (news.google.com).
@@ -107,7 +109,7 @@ At the top there are the tabs **Overview**, **Opportunities** (section 5), **Com
 
 > When brand or non-brand queries are selected, Google does not count anonymized queries (rare queries it does not disclose for privacy reasons). The totals are therefore lower than for all queries, and brand plus non-brand do not add up to the overall total.
 
-Click **Apply** after a change. When you switch tabs, the selected period and search type stay.
+Click **Apply** after a change. When you switch between the first four tabs, the selected period and search type stay. The other parts (History, SEO audit and so on) do not use this filter.
 
 For **Discover** and **Google News**, Google reports neither search queries nor a position. The query table is therefore empty with an explanation, and "—" is shown instead of the position.
 

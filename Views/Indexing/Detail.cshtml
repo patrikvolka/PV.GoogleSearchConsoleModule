@@ -21,6 +21,7 @@
 
 <div class="search-console-dashboard">
     <h1>@T["Indexing detail"]</h1>
+    <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.Indexing)" />
     <p class="lead mb-1">@(string.IsNullOrEmpty(pageRow.DisplayText) ? pageRow.ContentItemId : pageRow.DisplayText)</p>
     <p class="text-break mb-2"><a href="@pageRow.Url" target="_blank" rel="noopener noreferrer">@pageRow.Url</a></p>
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">

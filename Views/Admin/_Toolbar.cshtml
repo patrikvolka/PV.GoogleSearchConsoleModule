@@ -4,7 +4,7 @@
 @inject SearchConsoleDisplayNames DisplayNames
 @inject IGoogleSearchConsoleSettingsService SettingsService
 @*
-    Záložky stránek Google Search Console a filtr (GET formulář, bez JavaScriptu): období, typ vyhledávání,
+    Společný řádek záložek (_SectionTabs) a filtr (GET formulář, bez JavaScriptu): období, typ vyhledávání,
     filtr značky (jen s regulárním výrazem značky v nastavení), čerstvá data (ne na Srovnání) a režim srovnání
     (jen na Srovnání). Na detailu stránky nebo dotazu není žádná záložka aktivní a formulář nese stránku či dotaz
     ve skrytém poli. Odkazy záložek přenáší období, typ vyhledávání a filtr značky, čerstvá data a režim srovnání
@@ -14,26 +14,9 @@
     var settings = await SettingsService.GetSettingsAsync();
     var brandAvailable = !string.IsNullOrEmpty(settings.BrandRegex);
     var routeValues = Model.GetRouteValues();
-    var tabs = new[]
-    {
-        (Tab: SearchConsoleTab.Overview, Name: T["Overview"]),
-        (Tab: SearchConsoleTab.Opportunities, Name: T["Opportunities"]),
-        (Tab: SearchConsoleTab.Comparison, Name: T["Comparison"]),
-        (Tab: SearchConsoleTab.Cannibalization, Name: T["Cannibalization"]),
-    };
 }
 
-@* gap-2: mezery mezi oušky záložek (konvence administrace modulů PV). *@
-<ul class="nav nav-tabs gap-2 mb-3">
-    @foreach (var tab in tabs)
-    {
-        var active = tab.Tab == Model.ActiveTab;
-        <li class="nav-item">
-            <a class="nav-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)"
-               href="@Url.Action(SearchConsoleToolbarViewModel.GetAction(tab.Tab), "Admin", routeValues)">@tab.Name</a>
-        </li>
-    }
-</ul>
+<partial name="_SectionTabs" model="new SearchConsoleSectionTabsViewModel(SearchConsoleSectionTabsViewModel.FromTab(Model.ActiveTab), routeValues)" />
 
 <form method="get" action="@Url.Action(SearchConsoleToolbarViewModel.GetAction(Model.ActiveTab), "Admin", new { area = "PV.GoogleSearchConsoleModule" })" class="row g-2 align-items-end mb-3">
     @if (Model.ActiveTab == SearchConsoleTab.Detail && !string.IsNullOrEmpty(Model.DetailKey))

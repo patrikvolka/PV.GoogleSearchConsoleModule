@@ -606,16 +606,6 @@ msgstr "Příležitosti"
 
 #: Views.Admin._Toolbar
 msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
-msgid "Overview"
-msgstr "Přehled"
-
-#: Views.Admin._Toolbar
-msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
-msgid "Opportunities"
-msgstr "Příležitosti"
-
-#: Views.Admin._Toolbar
-msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
 msgid "Period"
 msgstr "Období"
 
@@ -788,11 +778,6 @@ msgstr "Ve vybraném období nejsou žádné stránky s nízkým CTR."
 
 #: AdminMenu
 msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
-msgid "Comparison"
-msgstr "Srovnání"
-
-#: Views.Admin._Toolbar
-msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
 msgid "Comparison"
 msgstr "Srovnání"
 
@@ -1040,11 +1025,6 @@ msgstr "Po vyplnění nabízí přehledy filtr značkových a neznačkových dot
 
 #: AdminMenu
 msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
-msgid "Cannibalization"
-msgstr "Kanibalizace"
-
-#: Views.Admin._Toolbar
-msgctxt "PV.GoogleSearchConsoleModule.Views.Admin._Toolbar"
 msgid "Cannibalization"
 msgstr "Kanibalizace"
 
@@ -5169,3 +5149,50 @@ msgstr "Web má víc stránek nebo dotazů, než snímek ukládá. „Nové“ a
 msgctxt "PV.GoogleSearchConsoleModule.Views.Admin.Comparison"
 msgid "Part of the comparison period is older than 16 months. The totals of the compared period come from the stored history; the tables of queries and pages only have the data Search Console still keeps."
 msgstr "Část srovnávaného období je starší než 16 měsíců. Souhrnná čísla srovnávaného období pocházejí z uložené historie, tabulky dotazů a stránek mají jen data, která Search Console ještě uchovává."
+
+# Společný řádek záložek všech sekcí
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "Overview"
+msgstr "Přehled"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "Opportunities"
+msgstr "Příležitosti"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "Comparison"
+msgstr "Srovnání"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "Cannibalization"
+msgstr "Kanibalizace"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "History"
+msgstr "Historie"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "SEO audit"
+msgstr "SEO audit"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "Indexing"
+msgstr "Indexace"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "Page speed"
+msgstr "Rychlost stránek"
+
+#: Views.Shared._SectionTabs
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs"
+msgid "SEO tasks"
+msgstr "SEO úkoly"

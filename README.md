@@ -166,7 +166,8 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 | `History/Services/SearchConsoleHistoryService.cs` | synchronization, loading, totals and monthly/yearly sums (`SearchConsoleHistoryService`, `SearchConsoleHistoryCoordinator`, `SearchConsoleHistoryPeriod`) |
 | `Controllers/HistoryController.cs`, `Views/History/Index.cshtml` | history page, manual update |
 | `Views/Admin/_OverviewChart.cshtml` | trend chart (dashboard and detail) |
-| `Views/Admin/_Toolbar.cshtml` | tabs and filter (period, search type, brand, fresh data, comparison mode) |
+| `Views/Admin/_Toolbar.cshtml` | shared tabs and filter (period, search type, brand, fresh data, comparison mode) |
+| `Models/SearchConsoleSectionTabsViewModel.cs`, `Views/Shared/_SectionTabs.cshtml` | shared row of tabs of all sections (enum `SearchConsoleSection`) |
 | `Views/Admin/_FilterNotice.cshtml` | notices about the brand filter and fresh data |
 | `Views/Admin/_ComparisonTable.cshtml` | comparison table (changes, new, lost) |
 | `Views/GoogleSearchConsoleSettings.Edit.cshtml` | settings editor |
@@ -412,7 +413,17 @@ URL parameters are bound by `SearchConsoleReportRequest` (`[FromQuery]`) and `To
 options.
 
 The pages share `RenderAsync` (permission, configuration, errors to `ViewBag.Error`) and the `_Toolbar` partial
-with tabs and a GET form. The brand select is shown only with `BrandRegex` filled in (the partial loads the settings
+with the shared tabs and a GET form.
+
+**Shared row of tabs** (`Views/Shared/_SectionTabs.cshtml`, model `SearchConsoleSectionTabsViewModel` with the active
+`SearchConsoleSection` and optional filter route values) is on all admin pages of the module, right below `<h1>`:
+Overview, Opportunities, Comparison, Cannibalization, then History, SEO audit, Indexing, Page speed and SEO tasks (same
+order as the menu). The other sections are shown only with their feature enabled
+(`IShellFeaturesManager.GetEnabledFeaturesAsync`, Id from `…Constants.FeatureId`). Permissions are not checked, because
+all sections require the same `ViewGoogleSearchConsole`. The filter is carried only to the first four tabs (from
+`_Toolbar`). On pages without a configured connection the row is rendered on its own, without the filter. Details
+(audit address, indexing, page speed) have their section active, the page and query detail has none. The second level
+of tabs (`Indexing/_Tabs`, `PageSpeed/_Tabs`, the audit result cards) is below the page description. The brand select is shown only with `BrandRegex` filled in (the partial loads the settings
 itself), fresh data everywhere except Comparison, the comparison mode only on Comparison. Tab links carry the period,
 search type and brand; fresh data and the comparison mode only when the current page knows them (Comparison does not
 know fresh data, the other pages do not know the comparison mode). Notices about the brand filter and fresh data are
@@ -1059,7 +1070,8 @@ Czech translation: `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. To use 
 - `PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver` – notifications after saving,
 - `PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit` – settings editor,
 - `PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames` – device and search type names,
-- `PV.GoogleSearchConsoleModule.Views.Admin._Toolbar` – tabs and filter,
+- `PV.GoogleSearchConsoleModule.Views.Admin._Toolbar` – filter,
+- `PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs` – shared row of tabs,
 - `PV.GoogleSearchConsoleModule.Views.Admin.Opportunities` – Opportunities tab,
 - `PV.GoogleSearchConsoleModule.Views.Admin.Comparison`, `…Views.Admin._ComparisonTable` – Comparison tab,
 - `PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice` – filter notices,
@@ -1192,3 +1204,8 @@ The module runs inside a host application (section 0). There are no test project
     reload the snapshots. The **Comparison** tab: year over year with 365 days – a yellow warning until the history
     covers the whole last year's period; with covered history a blue message and last year's totals from the history.
     With the brand filter or the Images type the warning stays.
+23. Shared tabs: on Overview, Opportunities, Comparison and Cannibalization and on the History, SEO audit (including
+    results, rule and address detail), Indexing (Pages, Sitemaps, detail), Page speed (Overview, Comparison, detail)
+    and SEO tasks pages the same row of tabs with the active section is below the heading. After disabling a feature
+    its tab disappears. The period and type filter is carried between the first four tabs. Without a configured
+    connection the tabs are shown above the "not configured" message.

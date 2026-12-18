@@ -161,7 +161,8 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 | `History/Services/SearchConsoleHistoryService.cs` | synchronizace, načtení a součty po měsících a letech (`SearchConsoleHistoryService`, `SearchConsoleHistoryCoordinator`, `SearchConsoleHistoryPeriod`) |
 | `Controllers/HistoryController.cs`, `Views/History/Index.cshtml` | stránka historie, ruční aktualizace |
 | `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
-| `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
+| `Views/Admin/_Toolbar.cshtml` | společné záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
+| `Models/SearchConsoleSectionTabsViewModel.cs`, `Views/Shared/_SectionTabs.cshtml` | společný řádek záložek všech sekcí (enum `SearchConsoleSection`) |
 | `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
 | `Views/Admin/_ComparisonTable.cshtml` | tabulka srovnání (změny, nové, ztracené) |
 | `Views/GoogleSearchConsoleSettings.Edit.cshtml` | editor nastavení |
@@ -396,7 +397,17 @@ a zalogovat a zobrazit je má volající (controller, driver, widget):
 Parametry z URL binduje `SearchConsoleReportRequest` (`[FromQuery]`) a `ToOptions()` je převede na platné volby.
 
 Stránky sdílí `RenderAsync` (oprávnění, konfigurace, převod chyb na `ViewBag.Error`) a partial `_Toolbar` se
-záložkami a GET formulářem. Výběr značky se zobrazí jen s vyplněným `BrandRegex` (partial si nastavení načte sám),
+společnými záložkami a GET formulářem.
+
+**Společný řádek záložek** (`Views/Shared/_SectionTabs.cshtml`, model `SearchConsoleSectionTabsViewModel` s aktivní
+`SearchConsoleSection` a volitelnými route hodnotami filtru) je na všech stránkách modulu v administraci, hned pod `<h1>`:
+Přehled, Příležitosti, Srovnání, Kanibalizace a pak Historie, SEO audit, Indexace, Rychlost stránek a SEO úkoly (pořadí
+jako v menu). Další sekce se ukáží jen se zapnutou feature (`IShellFeaturesManager.GetEnabledFeaturesAsync`, Id
+z `…Constants.FeatureId`). Oprávnění se nekontroluje, protože všechny sekce vyžadují stejné `ViewGoogleSearchConsole`.
+Filtr se přenáší jen do prvních čtyř záložek (z `_Toolbar`). Na stránkách s nenakonfigurovaným připojením se řádek
+vykreslí sám, bez filtru. Detaily (stránky a dotazu, adresy v auditu, indexace, rychlosti) mají aktivní svou sekci,
+detail stránky a dotazu žádnou. Druhou úroveň záložek (`Indexing/_Tabs`, `PageSpeed/_Tabs`, karty výsledků auditu)
+mají stránky pod popisem. Výběr značky se zobrazí jen s vyplněným `BrandRegex` (partial si nastavení načte sám),
 čerstvá data mimo Srovnání, režim srovnání jen na Srovnání. Odkazy záložek přenáší období, typ vyhledávání a značku;
 čerstvá data a režim srovnání jen tehdy, když je aktuální stránka zná (Srovnání nezná čerstvá data, ostatní stránky
 režim srovnání). Upozornění na filtr značky a čerstvá data vykresluje `_FilterNotice`.
@@ -1009,7 +1020,8 @@ například:
 - `PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver` – notifikace po uložení,
 - `PV.GoogleSearchConsoleModule.Views.GoogleSearchConsoleSettings.Edit` – editor nastavení,
 - `PV.GoogleSearchConsoleModule.Services.SearchConsoleDisplayNames` – názvy zařízení a typů vyhledávání,
-- `PV.GoogleSearchConsoleModule.Views.Admin._Toolbar` – záložky a filtr,
+- `PV.GoogleSearchConsoleModule.Views.Admin._Toolbar` – filtr,
+- `PV.GoogleSearchConsoleModule.Views.Shared._SectionTabs` – společný řádek záložek,
 - `PV.GoogleSearchConsoleModule.Views.Admin.Opportunities` – záložka Příležitosti,
 - `PV.GoogleSearchConsoleModule.Views.Admin.Comparison`, `…Views.Admin._ComparisonTable` – záložka Srovnání,
 - `PV.GoogleSearchConsoleModule.Views.Admin._FilterNotice` – upozornění na filtry,
@@ -1134,3 +1146,8 @@ Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou,
     nepokrývá celé loňské období, žluté varování; s pokrytou historií modrá hláška a loňské souhrny z historie
     (ověřit na webu s historií delší než 16 měsíců, případně ručně vloženými dny). S filtrem značky nebo typem Obrázky
     zůstane varování.
+23. Společné záložky: na Přehledu, Příležitostech, Srovnání a Kanibalizaci i na stránkách Historie, SEO audit (včetně
+    výsledků, pravidla a detailu adresy), Indexace (Stránky, Sitemapy, detail), Rychlost stránek (Přehled, Srovnání,
+    detail) a SEO úkoly je pod nadpisem stejný řádek záložek s aktivní sekcí. Po vypnutí feature její záložka zmizí.
+    Filtr období a typu se přenáší mezi prvními čtyřmi záložkami. Bez nakonfigurovaného připojení jsou záložky vidět
+    nad hláškou „není nakonfigurováno“.

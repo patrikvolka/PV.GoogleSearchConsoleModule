@@ -98,7 +98,9 @@ Po uložení se klíč uloží **šifrovaně** a už se nikdy nezobrazí. Místo
 
 Otevřete **Nástroje → Analytika → Google Search Console → Přehled**.
 
-Nahoře jsou záložky **Přehled**, **Příležitosti** (kapitola 5), **Srovnání** (kapitola 6) a **Kanibalizace** (kapitola 7) a pod nimi výběr:
+Nahoře je řádek záložek, stejný na všech stránkách Google Search Console: **Přehled**, **Příležitosti** (kapitola 5), **Srovnání** (kapitola 6) a **Kanibalizace** (kapitola 7). Za nimi následují záložky dalších částí, ale jen pokud je jejich funkce zapnutá: **Historie** (kapitola 14), **SEO audit** (kapitola 10), **Indexace** (kapitola 11), **Rychlost stránek** (kapitola 12) a **SEO úkoly** (kapitola 13). Záložkami se tak dostanete do všech částí bez menu. Stránky, které mají vlastní záložky (například Indexace: Stránky / Sitemapy), je mají pod popisem stránky.
+
+Na prvních čtyřech záložkách je pod řádkem záložek výběr:
 
 - **Období:** posledních 7, 28, 90, 180, 365 nebo 480 dní. Výchozí období se řídí nastavením modulu.
 - **Typ vyhledávání:** **Web** (běžné vyhledávání, výchozí), **Obrázky**, **Videa**, **Zprávy** (záložka Zprávy ve vyhledávání Google), **Discover** (doporučené články v aplikaci Google a na mobilu) a **Google Zprávy** (news.google.com).
@@ -107,7 +109,7 @@ Nahoře jsou záložky **Přehled**, **Příležitosti** (kapitola 5), **Srovná
 
 > Při výběru značkových nebo neznačkových dotazů Google nezapočítá anonymizované dotazy (vzácné dotazy, které z důvodu ochrany soukromí nezveřejňuje). Součty jsou proto nižší než u všech dotazů a značkové a neznačkové dohromady nedají celkový počet.
 
-Po změně klikněte na **Použít**. Při přepnutí záložky zůstane vybrané období i typ vyhledávání.
+Po změně klikněte na **Použít**. Při přepnutí mezi prvními čtyřmi záložkami zůstane vybrané období i typ vyhledávání. Ostatní části (Historie, SEO audit atd.) tento výběr nepoužívají.
 
 U typů **Discover** a **Google Zprávy** Google neuvádí vyhledávací dotazy ani pozici. Tabulka dotazů je proto prázdná s vysvětlením a místo pozice se zobrazuje „—“.
 

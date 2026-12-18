@@ -1,0 +1,51 @@
+@model PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel
+@using Microsoft.AspNetCore.Routing
+@using OrchardCore.Environment.Shell
+@using PV.GoogleSearchConsoleModule.Models
+@inject IShellFeaturesManager ShellFeaturesManager
+@*
+    Společný řádek záložek všech sekcí Google Search Console (stejné pořadí jako v menu). Záložky Přehled, Příležitosti,
+    Srovnání a Kanibalizace jsou vždy; Historie, SEO audit, Indexace, Rychlost stránek a SEO úkoly jen se zapnutou
+    feature. Do záložek s daty z Search Console se přenáší filtr (období, typ vyhledávání, značka), pokud ho stránka zná.
+    Oprávnění se nekontroluje: všechny sekce vyžadují stejné oprávnění ViewGoogleSearchConsole jako stránka, na které
+    se řádek zobrazuje.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var enabled = (await ShellFeaturesManager.GetEnabledFeaturesAsync()).Select(f => f.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    var filter = Model.FilterRouteValues ?? new RouteValueDictionary { ["area"] = Area };
+    var plain = new RouteValueDictionary { ["area"] = Area };
+
+    var tabs = new List<(SearchConsoleSection Section, string Name, string? Url)>
+    {
+        (SearchConsoleSection.Overview, T["Overview"].Value, Url.Action("Index", "Admin", filter)),
+        (SearchConsoleSection.Opportunities, T["Opportunities"].Value, Url.Action("Opportunities", "Admin", filter)),
+        (SearchConsoleSection.Comparison, T["Comparison"].Value, Url.Action("Comparison", "Admin", filter)),
+        (SearchConsoleSection.Cannibalization, T["Cannibalization"].Value, Url.Action("Cannibalization", "Admin", filter)),
+    };
+
+    void AddIf(string featureId, SearchConsoleSection section, string name, string controller)
+    {
+        if (enabled.Contains(featureId))
+        {
+            tabs.Add((section, name, Url.Action("Index", controller, plain)));
+        }
+    }
+
+    AddIf(PV.GoogleSearchConsoleModule.History.HistoryConstants.FeatureId, SearchConsoleSection.History, T["History"].Value, "History");
+    AddIf(PV.GoogleSearchConsoleModule.Audit.AuditConstants.FeatureId, SearchConsoleSection.Audit, T["SEO audit"].Value, "Audit");
+    AddIf(PV.GoogleSearchConsoleModule.Indexing.IndexingConstants.FeatureId, SearchConsoleSection.Indexing, T["Indexing"].Value, "Indexing");
+    AddIf(PV.GoogleSearchConsoleModule.PageSpeed.PageSpeedConstants.FeatureId, SearchConsoleSection.PageSpeed, T["Page speed"].Value, "PageSpeed");
+    AddIf(PV.GoogleSearchConsoleModule.SeoTasks.SeoTasksConstants.FeatureId, SearchConsoleSection.SeoTasks, T["SEO tasks"].Value, "SeoTasks");
+}
+
+@* gap-2: mezery mezi oušky záložek (konvence administrace modulů PV). *@
+<ul class="nav nav-tabs gap-2 mb-3">
+    @foreach (var tab in tabs)
+    {
+        var active = tab.Section == Model.Active;
+        <li class="nav-item">
+            <a class="nav-link @(active ? "active" : null)" aria-current="@(active ? "page" : null)" href="@tab.Url">@tab.Name</a>
+        </li>
+    }
+</ul>

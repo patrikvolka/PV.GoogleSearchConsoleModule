@@ -38,6 +38,7 @@
 
 <div class="search-console-dashboard">
     <h1>@T["Address detail"]</h1>
+    <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.Audit)" />
     <p class="lead text-break mb-1"><a href="@pageResult.Url" target="_blank" rel="noopener noreferrer">@pageResult.Url</a></p>
     <p class="text-body-secondary small">@run.StartedUtc.ToLocalTime().ToString("g") – @run.StartUrl</p>
     <div class="d-flex flex-wrap align-items-center gap-3 mb-3">

@@ -19,6 +19,7 @@
 
     @if (ViewBag.NotConfigured == true)
     {
+        <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.Opportunities)" />
         <div class="alert alert-secondary text-center p-4">
             <h3>@T["Google Search Console is not configured"]</h3>
             <p>@T["To view data, you must first configure the connection to the Google Search Console API."]</p>

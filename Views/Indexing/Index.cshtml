@@ -32,6 +32,7 @@
 
 <div class="search-console-dashboard">
     <h1>@T["Indexing"]</h1>
+    <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.Indexing)" />
     <p class="text-body-secondary">
         @T["The module asks Google through the URL Inspection API whether the published pages of the website are in the Google index. New and changed pages are inspected first; the daily limit is spread over the whole day."]
     </p>

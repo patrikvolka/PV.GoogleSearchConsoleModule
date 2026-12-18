@@ -126,6 +126,7 @@
 <div class="search-console-dashboard">
     <p class="mb-2"><a href="@Url.Action("Index", "PageSpeed", new { area = Area })">← @T["Back to page speed"]</a></p>
     <h1 class="text-break">@(Model.Label ?? Model.Url)</h1>
+    <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.PageSpeed)" />
     <p class="text-break"><a href="@Model.Url" target="_blank" rel="noopener noreferrer">@Model.Url</a></p>
 
     <ul class="nav nav-tabs gap-2 mb-3">

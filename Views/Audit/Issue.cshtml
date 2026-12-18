@@ -35,6 +35,7 @@
         <span class="badge @SeoAuditRuleTexts.GetSeverityCss(rule.Severity) align-middle fs-6">@RuleTexts.GetSeverityName(rule.Severity)</span>
         @ruleName
     </h1>
+    <partial name="_SectionTabs" model="new PV.GoogleSearchConsoleModule.Models.SearchConsoleSectionTabsViewModel(PV.GoogleSearchConsoleModule.Models.SearchConsoleSection.Audit)" />
     <p class="text-body-secondary mb-1">@RuleTexts.GetCategoryName(rule.Category) · @run.StartedUtc.ToLocalTime().ToString("g") – @run.StartUrl</p>
     <p class="lead">@RuleTexts.GetAdvice(rule.Id)</p>
     <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
