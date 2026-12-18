@@ -40,6 +40,9 @@ namespace PV.GoogleSearchConsoleModule.Models
 
         /// <summary>Nálezy SEO auditu pro adresu položky; <c>null</c> = audit vypnutý, nevyhodnocený nebo adresu neprošel.</summary>
         public SearchConsoleContentPanelAudit? Audit { get; set; }
+
+        /// <summary>Stav indexace položky; <c>null</c> = feature Indexace vypnutá nebo se položka zatím nesleduje.</summary>
+        public Indexing.Models.IndexingPage? Indexing { get; set; }
     }
 
     /// <summary>

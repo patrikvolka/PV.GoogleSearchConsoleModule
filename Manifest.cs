@@ -46,3 +46,12 @@
     Dependencies = new[] { "PV.GoogleSearchConsoleModule" },
     Category = "SEO"
 )]
+
+// Indexace: průběžná kontrola publikovaných stránek přes URL Inspection API (stav v indexu Google).
+[assembly: Feature(
+    Id = "PV.GoogleSearchConsoleModule.Indexing",
+    Name = "Google Search Console – indexace",
+    Description = "Průběžně kontroluje přes URL Inspection API, zda jsou publikované stránky webu v indexu Google, hlídá denní kvótu API a porovnává sitemapy webu se Search Console.",
+    Dependencies = new[] { "PV.GoogleSearchConsoleModule", "OrchardCore.Contents", "OrchardCore.Autoroute" },
+    Category = "SEO"
+)]

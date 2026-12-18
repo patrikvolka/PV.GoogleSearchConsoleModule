@@ -1,0 +1,16 @@
+@model string
+@*
+    Záložky indexace (Stránky, Sitemapy). Model = název aktivní akce controlleru (Index nebo Sitemaps).
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+}
+
+<ul class="nav nav-tabs gap-2 mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model == "Index" ? "active" : null)" href="@Url.Action("Index", "Indexing", new { area = Area })">@T["Pages"]</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model == "Sitemaps" ? "active" : null)" href="@Url.Action("Sitemaps", "Indexing", new { area = Area })">@T["Sitemaps"]</a>
+    </li>
+</ul>

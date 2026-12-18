@@ -23,6 +23,14 @@
 
     var contentItemId = await ContentLocator.FindContentItemIdAsync(pageResult.Url);
 
+    // Stav indexace jen se zapnutou feature Indexace a pro sledovanou položku.
+    PV.GoogleSearchConsoleModule.Indexing.Models.IndexingPage? indexingPage = null;
+    if (contentItemId != null
+        && Context.RequestServices.GetService(typeof(PV.GoogleSearchConsoleModule.Indexing.Services.IndexingQueryService)) is PV.GoogleSearchConsoleModule.Indexing.Services.IndexingQueryService indexingQueries)
+    {
+        indexingPage = await indexingQueries.GetPageAsync(contentItemId);
+    }
+
     string Missing(string? value) => string.IsNullOrEmpty(value) ? T["(missing)"].Value : value;
 }
 
@@ -81,6 +89,16 @@
             }
         </div>
     </div>
+
+    @if (indexingPage != null)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Indexing in Google"]</h2>
+                <partial name="_IndexingStatus" model="indexingPage" />
+            </div>
+        </div>
+    }
 
     <div class="row g-3">
         <div class="col-lg-6">

@@ -1,0 +1,39 @@
+@model PV.GoogleSearchConsoleModule.Indexing.Models.IndexingPage
+@using PV.GoogleSearchConsoleModule.Indexing.Models
+@using PV.GoogleSearchConsoleModule.Indexing.Services
+@inject IndexingTexts Texts
+@*
+    Stav indexace jedné stránky (feature Indexace): stav, důvod podle Googlu, poslední procházení a kontrola, upozornění
+    na jiný canonical a odkaz na detail. Používá ho panel v editoru obsahu a detail adresy SEO auditu.
+    ViewData["NewWindow"] = true otevře detail v novém okně (panel v editoru, aby se neztratily neuložené změny).
+*@
+@{
+    var result = Model.Result;
+    var newWindow = ViewData["NewWindow"] is true;
+    var detailUrl = Url.Action("Detail", "Indexing", new { area = "PV.GoogleSearchConsoleModule", contentItemId = Model.ContentItemId });
+}
+
+<div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+    <span class="badge @IndexingTexts.GetStatusCss(Model)">@Texts.GetStatusName(Model)</span>
+    @if (Texts.GetCoverageState(result?.CoverageState) is { } coverage)
+    {
+        <span>@coverage</span>
+    }
+    @if (Model.Priority == IndexingPriority.Changed)
+    {
+        <span class="badge text-bg-light">@T["changed"]</span>
+    }
+</div>
+<div class="small text-body-secondary mb-1">
+    @T["Last crawl by Google: {0}", result?.LastCrawlUtc?.ToLocalTime().ToString("g") ?? "—"]
+    · @T["Inspected: {0}", Model.LastInspectedUtc?.ToLocalTime().ToString("g") ?? "—"]
+</div>
+@if (Model.LastError != null)
+{
+    <div class="small text-danger mb-1">@Texts.GetErrorMessage(Model.LastError)</div>
+}
+@if (IndexingTexts.HasCanonicalMismatch(Model))
+{
+    <div class="small text-warning-emphasis mb-1">@T["Google chose a different canonical address: {0}", result!.GoogleCanonical!]</div>
+}
+<a class="btn btn-sm btn-outline-secondary" href="@detailUrl" target="@(newWindow ? "_blank" : null)" rel="@(newWindow ? "noopener" : null)">@T["Indexing detail"]</a>

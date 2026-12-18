@@ -1,0 +1,198 @@
+@model PV.GoogleSearchConsoleModule.Controllers.IndexingDetailViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Indexing.Models
+@using PV.GoogleSearchConsoleModule.Indexing.Services
+@inject IndexingTexts Texts
+@*
+    Detail sledované stránky (IndexingController.Detail): celý výsledek poslední kontroly URL Inspection API.
+*@
+@{
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var pageRow = Model.Page;
+    var result = pageRow.Result;
+    ViewData["Title"] = T["Indexing detail"].Value;
+    var editUrl = Url.Action("Edit", "Admin", new { area = "OrchardCore.Contents", contentItemId = pageRow.ContentItemId });
+    var mismatch = IndexingTexts.HasCanonicalMismatch(pageRow);
+
+    string Value(string? text) => string.IsNullOrEmpty(text) ? "—" : text;
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Indexing detail"]</h1>
+    <p class="lead mb-1">@(string.IsNullOrEmpty(pageRow.DisplayText) ? pageRow.ContentItemId : pageRow.DisplayText)</p>
+    <p class="text-break mb-2"><a href="@pageRow.Url" target="_blank" rel="noopener noreferrer">@pageRow.Url</a></p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <a href="@Url.Action("Index", "Indexing", new { area = Area })" class="me-2">@T["Back to indexing"]</a>
+        <a class="btn btn-sm btn-outline-primary" href="@editUrl" target="_blank" rel="noopener">@T["Edit content item"]</a>
+        @if (!string.IsNullOrEmpty(result?.InspectionResultLink))
+        {
+            <a class="btn btn-sm btn-outline-secondary" href="@result.InspectionResultLink" target="_blank" rel="noopener noreferrer">@T["Open in Search Console"]</a>
+        }
+        @if (Model.CanInspect)
+        {
+            <form method="post" asp-action="Inspect" asp-controller="Indexing" asp-route-area="@Area" class="d-inline">
+                <input type="hidden" name="contentItemId" value="@pageRow.ContentItemId" />
+                <input type="hidden" name="toDetail" value="true" />
+                <button type="submit" class="btn btn-sm btn-outline-primary">@T["Inspect again"]</button>
+            </form>
+        }
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">@T["Status in Google"]</h2>
+            <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+                <span class="badge @IndexingTexts.GetStatusCss(pageRow)">@Texts.GetStatusName(pageRow)</span>
+                @if (Texts.GetCoverageState(result?.CoverageState) is { } coverage)
+                {
+                    <strong>@coverage</strong>
+                }
+            </div>
+            @if (pageRow.LastError != null)
+            {
+                <div class="alert alert-danger py-2">@Texts.GetErrorMessage(pageRow.LastError)</div>
+            }
+            @if (result == null)
+            {
+                <p class="mb-0">@T["The page has not been inspected yet."]</p>
+            }
+            else
+            {
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">@T["Inspected"]</dt>
+                    <dd class="col-sm-8">@result.InspectedUtc.ToLocalTime().ToString("g")</dd>
+                    <dt class="col-sm-4">@T["Indexing allowed"]</dt>
+                    <dd class="col-sm-8">@Value(Texts.GetIndexingState(result.IndexingState))</dd>
+                    <dt class="col-sm-4">@T["robots.txt"]</dt>
+                    <dd class="col-sm-8">@Value(Texts.GetRobotsTxtState(result.RobotsTxtState))</dd>
+                    <dt class="col-sm-4">@T["Last crawl by Google"]</dt>
+                    <dd class="col-sm-8">@(result.LastCrawlUtc?.ToLocalTime().ToString("g") ?? "—")</dd>
+                    <dt class="col-sm-4">@T["Crawled as"]</dt>
+                    <dd class="col-sm-8">@Value(Texts.GetCrawledAs(result.CrawledAs))</dd>
+                    <dt class="col-sm-4">@T["Page fetch"]</dt>
+                    <dd class="col-sm-8">@Value(Texts.GetPageFetchState(result.PageFetchState))</dd>
+                </dl>
+            }
+        </div>
+    </div>
+
+    @if (result != null)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Canonical address"]</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">@T["Declared by the page"]</dt>
+                    <dd class="col-sm-8 text-break">@Value(result.UserCanonical)</dd>
+                    <dt class="col-sm-4">@T["Chosen by Google"]</dt>
+                    <dd class="col-sm-8 text-break">@Value(result.GoogleCanonical)</dd>
+                </dl>
+                @if (mismatch)
+                {
+                    <div class="alert alert-warning py-2 mt-2 mb-0">
+                        @T["Google considers another address to be the main version of this page. Check that the page is not a duplicate of the chosen address, and that internal links and the sitemap point to the address you want in search results."]
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">@T["Sitemaps"]</h2>
+                        @if (result.Sitemaps.Count == 0)
+                        {
+                            <p class="mb-0 text-body-secondary">@T["Google did not find the address in any sitemap."]</p>
+                        }
+                        else
+                        {
+                            <ul class="mb-0">
+                                @foreach (var sitemap in result.Sitemaps)
+                                {
+                                    <li class="text-break"><a href="@sitemap" target="_blank" rel="noopener noreferrer">@sitemap</a></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5">@T["Referring pages"]</h2>
+                        @if (result.ReferringUrls.Count == 0)
+                        {
+                            <p class="mb-0 text-body-secondary">@T["Google does not report any page linking here."]</p>
+                        }
+                        else
+                        {
+                            <ul class="mb-0">
+                                @foreach (var referring in result.ReferringUrls)
+                                {
+                                    <li class="text-break"><a href="@referring" target="_blank" rel="noopener noreferrer">@referring</a></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">
+                    @T["Rich results"]
+                    @if (Texts.GetRichResultsVerdict(result.RichResultsVerdict) is { } richVerdict)
+                    {
+                        <span class="badge @(result.RichResultsVerdict == "FAIL" ? "text-bg-danger" : result.RichResultsVerdict == "PARTIAL" ? "text-bg-warning" : "text-bg-success")">@richVerdict</span>
+                    }
+                </h2>
+                @if (result.RichResults.Count == 0)
+                {
+                    <p class="mb-0 text-body-secondary">@T["Google did not detect any rich results on the page."]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>@T["Type"]</th>
+                                    <th class="text-end">@T["Items"]</th>
+                                    <th class="text-end">@T["Errors"]</th>
+                                    <th class="text-end">@T["Warnings"]</th>
+                                    <th>@T["Issues"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rich in result.RichResults)
+                                {
+                                    <tr>
+                                        <td>@rich.Type</td>
+                                        <td class="text-end">@rich.Items</td>
+                                        <td class="text-end @(rich.Errors > 0 ? "text-danger" : null)">@rich.Errors</td>
+                                        <td class="text-end @(rich.Warnings > 0 ? "text-warning-emphasis" : null)">@rich.Warnings</td>
+                                        <td class="small">
+                                            @foreach (var issue in rich.Issues)
+                                            {
+                                                <div>@issue</div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-body-secondary mt-2 mb-0">@T["Type names and issue texts come from Google in English."]</p>
+                }
+            </div>
+        </div>
+    }
+
+    <p class="small text-body-secondary">
+        @T["The page is tracked since {0}. Last content change: {1}.", pageRow.DiscoveredUtc.ToLocalTime().ToString("g"), pageRow.ContentChangedUtc?.ToLocalTime().ToString("g") ?? "—"]
+    </p>
+</div>

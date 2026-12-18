@@ -11,11 +11,12 @@ The **Google Search Console Dashboard** module shows right in the admin how your
 - what changed compared with the previous period or with last year: which queries and pages grow, decline, appeared or disappeared,
 - which queries show several pages of the site at once that compete with each other (cannibalization),
 - details of a single page or a single query,
-- how a crawler sees the site and what to fix on its pages: broken pages and links, titles, descriptions, headings, structured data and a site score (SEO audit).
+- how a crawler sees the site and what to fix on its pages: broken pages and links, titles, descriptions, headings, structured data and a site score (SEO audit),
+- which published pages Google has in its index and why the others are not (indexing).
 
 Optionally, it can also show this data as widgets on the admin home page and right in the editor of the page you are editing.
 
-The module only reads data. It never changes anything in Search Console and never submits pages to Google.
+The module only reads data. It never changes anything in Search Console and never submits pages to Google. The only exception is submitting a sitemap, which you have to allow explicitly in the settings (section 11).
 
 Technical details for developers are in [README.md](README.md).
 
@@ -25,10 +26,10 @@ Technical details for developers are in [README.md](README.md).
 
 You will need:
 
-- access to the site admin with the **Administrator** role (or the permissions described in section 13),
+- access to the site admin with the **Administrator** role (or the permissions described in section 14),
 - the website verified in **Google Search Console**, with **Owner** permission there, so that you can grant access to the website,
 - a Google account with access to **Google Cloud Console**,
-- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) and for crawling the site **Google Search Console – SEO audit webu** (website SEO audit).
+- the **Google Search Console Dashboard** feature enabled in **Configuration → Features**. For the home page widgets, also enable **Google Search Console – widgety dashboardu** (dashboard widgets), for the panel in the content editor **Google Search Console – panel v editoru obsahu** (content editor panel) for crawling the site **Google Search Console – SEO audit webu** (website SEO audit) and for the indexing check **Google Search Console – indexace** (indexing).
 
 The module is free (MIT license) and needs no license key.
 
@@ -52,7 +53,7 @@ If you already have a service account for another Google service (e.g. Google An
 
 1. In [Google Search Console](https://search.google.com/search-console), select your website (property) in the top left.
 2. Open **Settings → Users and permissions** and click **Add user**.
-3. Enter the service account e-mail from step 1 and choose **Restricted** permission (enough to read data) or **Full**.
+3. Enter the service account e-mail from step 1 and choose **Restricted** permission (enough to read data) or **Full**. The Full permission is needed only for submitting sitemaps from the module (section 11).
 
 ### Step 3: property address
 
@@ -86,7 +87,7 @@ After saving, the key is stored **encrypted** and is never shown again. Instead 
 ### Testing and saving
 
 - **Test Connection** tries the values currently in the form. You do not have to save them first. The result appears as a pop-up message, like other admin messages.
-- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 14).
+- **Save** saves the settings. With the module enabled, the site immediately tests the connection too and shows the result: a green message that the connection works, or a yellow message describing the problem (section 15).
 - If a field is filled in incorrectly, a red error appears under it and **nothing is saved**. In that case paste the key again; for security reasons it is not returned to the form.
 - The **View dashboard** button opens the data overview.
 
@@ -231,7 +232,9 @@ The panel shows the data of the **published** version of the page and its public
 
 When the **SEO audit** (section 10) is enabled too, the panel shows below the Search Console data the result of the latest evaluated audit for this page: the page score and the list of findings with their severity (e.g. a missing meta description or images without alternative text). The **Audit detail** button opens the details in a new window. If the audit did not visit the page, the section is not shown.
 
-Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 13).
+When **indexing** (section 11) is enabled too, the panel shows the **Indexing in Google** section: whether the page is in the index, the status reported by Google, when Google last crawled the page and when the module inspected it, and a warning when Google chose a different canonical address. The **Indexing detail** button opens the details in a new window. The section is missing until the module tracks the page (at most an hour after publishing).
+
+Only users with the **Zobrazit Google Search Console** (view) permission see the panel (section 14).
 
 ## 10. Website SEO audit
 
@@ -305,7 +308,7 @@ The **Address contains** field searches addresses by part of the text. The **Dep
 
 From the page list of a finding and from the address detail, the **Edit** button (**Edit content item** in the detail) opens the page editor in a new window, so you can fix the problem right away. The button appears for pages with their own address (Autoroute) and for the home page; it is missing for other addresses (e.g. lists or pages of other modules).
 
-Click an address to open the **Address detail**: all findings of the page with recommendations, the server response and redirects, where the audit found the page and how many crawled pages link to it, the title and description with their length, the canonical address, robots, language, headings, images, word count, links, language versions and structured data.
+Click an address to open the **Address detail**: all findings of the page with recommendations, the server response and redirects, where the audit found the page and how many crawled pages link to it, the title and description with their length, the canonical address, robots, language, headings, images, word count, links, language versions and structured data. With indexing enabled (section 11), there is also the **Indexing in Google** card with the index status of the page and a link to the indexing detail.
 
 **Comparison with the previous run:** from the second evaluated audit on, the cards at the top also show the change against the previous run (green for an improvement, red for a decline). The findings table gets a **Change** column with the change in the number of pages (**new** = the finding was not in the previous run) and below the tables there is a list **Resolved since the previous run**. The comparison follows the number of pages per finding, not individual pages.
 
@@ -313,7 +316,102 @@ Click an address to open the **Address detail**: all findings of the page with r
 
 **Evaluate again:** the button above the tabs (only with the *manage* permission) applies the current rules to the already stored pages without crawling the site again. It is useful for runs from before a module update (there it is called **Evaluate results**). Fixed pages, however, show up only in a new audit.
 
-## 11. Widgets on the admin home page
+## 11. Indexing
+
+With the **Google Search Console – indexace** (indexing) feature enabled, the module keeps asking Google whether the published pages of the site are in its index (just like the **URL Inspection** tool in Search Console). You can see which pages Google knows and shows in search, and why the others are not there. The feature needs a working Search Console connection (section 3) and the **Contents** and **Autoroute** modules enabled.
+
+All published pages with their own address (the **Autoroute** part, e.g. pages and articles) and the home page are tracked. The list updates itself once an hour: new pages are added, unpublished ones disappear and changed pages are marked to be inspected again.
+
+### Indexing settings
+
+Open **Settings → Integrations → Google Search Console**. Below the SEO audit settings there is the **Indexing** section:
+
+| Field | What to enter |
+| --- | --- |
+| **Inspect pages automatically** | Pages are inspected in the background without your intervention. Without it, pages are inspected only with the **Inspect now** button. |
+| **Inspections per day** | How many pages the module inspects per day at most (1 to 2,000, default 500). Google allows 2,000 inspections per day for one property, and this limit is shared by all tools that use it for the same property. |
+| **Inspect again after (days)** | After how many days an already inspected page is inspected again (default 30). |
+| **Allow submitting sitemaps to Search Console** | Shows buttons for submitting a sitemap to Google on the **Sitemaps** tab. The service account then needs the **Full** permission in Search Console (section 2, step 2). Without it, the module only reads from Search Console. |
+
+Save the settings with **Save**. The **Open indexing** button leads to the overview.
+
+### How the inspections work
+
+- **New** pages (not inspected yet, or with a changed address) are inspected first, then **changed** pages (published again after the last inspection) and finally pages whose last inspection is older than the set number of days.
+- The daily limit is spread over the whole day: every 10 minutes only a small part is inspected (4 pages for a limit of 500). A large site is therefore inspected gradually over several days.
+- The quota day follows Google's time (Pacific time); in Central Europe the quota resets at about 9 a.m.
+- When Google reports the quota as exhausted, inspections stop until it resets.
+- A page whose inspection failed is tried again after a day.
+
+### Indexing overview
+
+Open **Tools → Analytics → Google Search Console → Indexing**. The page has two tabs: **Pages** (this overview) and **Sitemaps** (see below).
+
+At the top you see how many inspections were used today and when the quota resets, whether inspections run automatically, and when the pages were last synchronized and last inspected. Users with the *manage* permission have these buttons:
+
+- **Inspect now** updates the list of pages and inspects up to 20 pages from the queue right away (within the daily limit, even with automatic inspections turned off),
+- **Synchronize pages** only updates the list of tracked pages, it inspects nothing,
+- **Settings** opens the module settings.
+
+The cards below show the number of pages: **Tracked pages**, **Indexed**, **Not indexed**, **Not inspected yet** and **Inspection failed**. Click a card to filter the list. The filter is also in the **Show** field; **Page or address contains** searches by name or address.
+
+For each page, the list shows:
+
+- the **name** (opens the **Indexing detail**, see below) and the address,
+- the **status**: **Indexed**, **Not indexed**, **Not indexed (error)**, **Not inspected yet** or **Inspection failed**; the **changed** or **new address** badge means that the page waits for a new inspection,
+- the **status reported by Google**, e.g. *Submitted and indexed*, *Crawled - currently not indexed* or *Excluded by 'noindex' tag*,
+- when Google last crawled the page and when the module inspected it,
+- the **Search Console** button opens the inspection result right in Search Console, the **Inspect** button inspects the page again right away.
+
+What to do with the most common statuses:
+
+| Status reported by Google | What it means and what to do |
+| --- | --- |
+| **Submitted and indexed**, **Indexed, not submitted in sitemap** | The page is in the index. For the second status, add the page to the sitemap. |
+| **Discovered - currently not indexed** | Google knows about the page but has not crawled it yet. Wait if the page is new; otherwise add links to it from other pages of the site. |
+| **Crawled - currently not indexed** | Google saw the page but did not include it. Richer and more useful content and more internal links usually help. |
+| **Excluded by 'noindex' tag** | The page forbids indexing. If it should be in search, remove the restriction (in the SEO settings of the page). |
+| **Blocked by robots.txt** | Google may not crawl the page. Update robots.txt. |
+| **Duplicate…**, **Alternate page with proper canonical tag** | Google considers the page a copy of another one. Check the canonical address and the content of the page. |
+| **Not found (404)**, **Soft 404**, **Server error (5xx)**, **Redirect error** | Google could not load the page. Check that the page works (the SEO audit helps too, section 10). |
+| **URL is unknown to Google** | Google has not found the page yet. Add it to the sitemap and link to it from other pages. |
+
+### Reasons by Google
+
+The **Reasons by Google** card groups the inspected pages by the status Google reported (e.g. *Crawled - currently not indexed* or *Excluded by 'noindex' tag*). Statuses outside the index are at the top, each with its number of pages. Click a status to filter the list to these pages only; **Clear the reason filter** removes the filter. This helps with bulk fixes: pages with the same reason usually have the same cause.
+
+After a module update, the card fills in after the next page synchronization (within an hour, or with the **Synchronize pages** button).
+
+### Indexing detail
+
+Click the name of a page in the overview (or the **Indexing detail** button in the editor panel or in the SEO audit) to open the full result of the last inspection:
+
+- **Status in Google:** the status and the reason, when the inspection took place, whether noindex blocks indexing (**Indexing allowed**), the **robots.txt** status, when Google last crawled the page, with which crawler (**Smartphone** or **Desktop**) and the result of the **Page fetch** (e.g. **Successful**, **Not found (404)**, **Server error (5xx)**),
+- **Canonical address:** the address declared by the page and the address chosen by Google. When they differ, a warning is shown: Google considers the page a copy of another address. Check that the page is not a duplicate and that internal links and the sitemap point to the address you want in search results,
+- **Sitemaps** in which Google found the address,
+- **Referring pages** that link to the page according to Google (at most 20),
+- **Rich results** (e.g. breadcrumbs or FAQ) with the number of items, errors and warnings. Google sends type names and issue texts in English.
+
+Buttons at the top: **Edit content item** (in a new window), **Open in Search Console** and **Inspect again** (only with the *manage* permission, a configured connection and the daily limit not exhausted).
+
+### Sitemaps
+
+A sitemap is a list of the site's pages for search engines; it helps Google find new and changed pages faster. The **Sitemaps** tab of the indexing overview shows the result of the last sitemap check. Start the check with the **Check sitemaps** button (*manage* permission). With automatic inspections turned on (**Inspect pages automatically**), it runs by itself once a day. The sitemap check does not use the daily limit of page inspections.
+
+- **Sitemaps in Search Console:** sitemaps submitted to Google. For each one you see when it was submitted and when Google last downloaded it, how many addresses it contains and how many errors and warnings Google found in it. The **waiting for Google** badge means that Google has not processed it yet. Details of the errors are in Search Console (**Indexing → Sitemaps**).
+- **Sitemaps of the website:** sitemaps the module found on the site. It looks for them in robots.txt (Orchard Core lists the sitemaps of the **Sitemaps** module there) and among the sitemaps submitted in Search Console; if it finds none, it tries `sitemap.xml`. For each one you see the download result (number of addresses, **HTTP 404**, **Could not be downloaded**, **Empty or invalid**). The **In Search Console** column shows whether the sitemap is submitted to Google. The **not submitted** badge means that Google may not know about it.
+- **Comparison with tracked pages:** how many published pages are **Missing from sitemaps** and how many addresses are **Only in sitemaps**.
+  - Google finds pages missing from the sitemaps only through links. Check the sitemap settings (e.g. which content types belong in it). The page name opens the indexing detail, the **Edit** button the editor.
+  - Addresses only in the sitemaps can be pages without their own address (lists, pages of other modules), or addresses of deleted or unpublished content that do not belong in the sitemap.
+  - A warning about addresses **with a different host or scheme** (e.g. `http` instead of `https`, or without `www`) means a problem in the site settings: Google ignores such addresses in a sitemap.
+
+**Submitting a sitemap:** after checking **Allow submitting sitemaps to Search Console** in the settings, a sitemap of the website that is not submitted gets a **Submit to Search Console** button, and submitted sitemaps get **Submit again** (useful after a bigger change of the site). Google usually processes the sitemap within a few days. Without the permission, submit the sitemap directly in Search Console (**Indexing → Sitemaps → Add a new sitemap**).
+
+### What the check does not do
+
+The indexing check does not request indexing of individual pages, and apart from an explicit sitemap submission (see above) it sends nothing to Google; it only reads the status. You can request indexing of a page manually in Search Console (the **Search Console** button next to the page, then **Request indexing**).
+
+## 12. Widgets on the admin home page
 
 With the **Google Search Console – widgety dashboardu** feature enabled, you can also show the data on the admin home page (Admin Dashboard).
 
@@ -329,27 +427,27 @@ With the **Google Search Console – widgety dashboardu** feature enabled, you c
 
 You can add the widget several times, e.g. one with performance and another with top queries. Set widget size and order in the dashboard edit mode. The badge in the top right shows the length of the period (the exact dates on mouse-over). The **Google Search Console dashboard** button opens the full dashboard with the same period.
 
-If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 14). Users who may manage the module also see a **Settings** link next to the message.
+If the widget shows a message instead of data, the message describes the cause: the module is not configured, or the connection failed (section 15). Users who may manage the module also see a **Settings** link next to the message.
 
-## 12. Key security
+## 13. Key security
 
 - The service account key is stored encrypted in the site database and is never shown in the admin.
-- The service account needs only read permission in Search Console. Do not give it the Owner role.
+- The service account needs only read permission in Search Console (**Restricted**). Give it the **Full** permission only if you want to submit sitemaps from the module. Do not give it the Owner role.
 - The encryption keys are stored with the site (in the `App_Data` folder). If the site is moved to another server without this folder, or the settings are transferred to another site, the key cannot be read and the dashboard behaves as not configured. Just paste the key into the settings again.
 - If someone may have seen the key (e.g. it was in a shared folder), create a new key for the service account in Google Cloud Console, paste it into the settings and delete the old key in Google Cloud Console.
 
-## 13. Who may use the module
+## 14. Who may use the module
 
 The **Administrator** role has access automatically. Grant permissions to other roles in **Security → Roles**:
 
 | Permission | What it allows |
 | --- | --- |
-| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel and the SEO audit results |
-| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit; includes viewing the dashboard and widgets |
+| **Zobrazit Google Search Console** (view) | the dashboard, opportunities, comparison, cannibalization, detail, the home page widgets, the content editor panel, the SEO audit results, the indexing overview and detail, sitemaps |
+| **Spravovat Google Search Console** (manage) | module settings, the connection test, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, checking and submitting sitemaps; includes viewing the dashboard and widgets |
 
 The settings page is additionally guarded by Orchard Core: if a role with the *manage* permission cannot open it, also give it the permission to manage site settings. For the home page widgets, the role needs access to the admin home page and permission to view content of the **Google Search Console** type.
 
-## 14. Common problems
+## 15. Common problems
 
 | Message or problem | Solution |
 | --- | --- |
@@ -373,7 +471,7 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The panel has no data although the page is in search | Check that the property in the settings matches the site address (section 3). After the page address changes, Google knows only the old address for a while; data for the new one comes gradually. |
 | Opportunities are empty | The site had few impressions in the selected period (a query or page needs at least 20), or no queries or pages meet the conditions. Try a longer period, e.g. 90 days. |
 | Country names are in English | The browser has JavaScript disabled or is very old. Localized names are provided by the browser. |
-| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 12). Paste the key again. |
+| The dashboard stopped working after the site was moved | The key cannot be decrypted (section 13). Paste the key again. |
 | The **SEO audit** menu item is missing | The **Google Search Console – SEO audit webu** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
 | **The start address is not set.** | Fill in the **Start address** in the audit settings, or the base URL of the site in **Settings → General** (section 10). |
 | The **Run audit now** button is missing | Only users with the **Spravovat Google Search Console** (manage) permission can start the audit. |
@@ -385,3 +483,14 @@ The settings page is additionally guarded by Orchard Core: if a role with the *m
 | The **Edit** button is missing for a page | The page has no address of its own from Autoroute (e.g. a list, a search result or a page of another module), the address changed since the audit, or the audit crawled a different domain than this site. |
 | The panel in the editor has no SEO audit section | The SEO audit feature is not enabled, no audit has been evaluated yet, or the audit did not visit the page (page limit, no link and no sitemap entry). |
 | Many pages in the results are **Not loaded** | The site responds slowly or is overloaded. Increase the **Delay between requests**. |
+| The **Indexing** menu item is missing | The **Google Search Console – indexace** feature is not enabled, or you do not have the **Zobrazit Google Search Console** (view) permission. |
+| Indexing tracks no pages | The list is filled in during synchronization (once an hour, or with the **Synchronize pages** button). Only published pages with an Autoroute address and the home page are tracked. |
+| The editor panel or the audit address detail has no **Indexing in Google** section | The indexing feature is not enabled, or the module does not track the page yet (synchronization runs once an hour). In the audit, the section is shown only for pages with their own address (Autoroute) and for the home page. |
+| Sitemaps of the website on the **Sitemaps** tab show **Could not be downloaded** | The site cannot connect to itself at its public address (e.g. behind a proxy or on a development computer). Check that the sitemap address can be opened from the site's server. |
+| Sitemaps of the website show **HTTP 404** for `sitemap.xml` | The site has no sitemap at the default address and robots.txt lists none. Enable the **Sitemaps** module and create a sitemap, or list it in robots.txt. |
+| Submitting a sitemap ends with **Google refused the sitemap** | The service account does not have the **Full** permission in Search Console (section 2, step 2), or the sitemap is outside the property. |
+| The **Reasons by Google** card is missing | No page has an inspection result yet, or the pages have not been synchronized since the module update. |
+| **The page addresses cannot be built: the Search Console property is a domain property…** | For a domain property (`sc-domain:`), the base URL of the site must be filled in **Settings → General**; otherwise the module does not know at which address the pages are. |
+| Pages stay **Not inspected yet** | Automatic inspections are turned off, the daily limit is exhausted, or inspections stopped because of an error (red message at the top of the overview). A large site is inspected gradually over several days. |
+| A page inspection failed: **Google could not inspect the address** | The page address does not belong to the Search Console property (e.g. a different domain or `www`). Check the property (section 2, step 3) and the base URL of the site. |
+| The status reported by Google is in English | Google returned a status the module does not know yet; the guide and the Search Console help explain it. |

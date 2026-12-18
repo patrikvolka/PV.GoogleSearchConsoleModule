@@ -9,6 +9,7 @@ using OrchardCore.Modules;
 using PV.GoogleSearchConsoleModule.Audit.Models;
 using PV.GoogleSearchConsoleModule.Audit.Services;
 using PV.GoogleSearchConsoleModule.ContentPanel;
+using PV.GoogleSearchConsoleModule.Indexing.Services;
 using PV.GoogleSearchConsoleModule.Models;
 using PV.GoogleSearchConsoleModule.Services;
 
@@ -113,6 +114,20 @@ namespace PV.GoogleSearchConsoleModule.Controllers
             }
 
             model.PageUrl = address.Url;
+
+            try
+            {
+                // Služba je jen se zapnutou feature Indexace.
+                if (HttpContext.RequestServices.GetService<IndexingQueryService>() is { } indexing)
+                {
+                    model.Indexing = await indexing.GetPageAsync(contentItemId);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Stav indexace je doplněk panelu, jeho chyba nesmí panel zablokovat.
+                _logger.LogError(ex, "Načtení stavu indexace pro panel položky {ContentItemId} selhalo", contentItemId);
+            }
 
             try
             {

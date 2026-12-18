@@ -1,0 +1,271 @@
+@model PV.GoogleSearchConsoleModule.Controllers.IndexingIndexViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Indexing.Models
+@using PV.GoogleSearchConsoleModule.Indexing.Services
+@inject IndexingTexts Texts
+@*
+    Přehled kontroly indexace (IndexingController.Index): počty stránek podle stavu, čerpání denní kvóty URL Inspection
+    API, poslední chyba, ruční spuštění a seznam sledovaných stránek s filtrem a stránkováním.
+*@
+@{
+    ViewData["Title"] = T["Indexing"].Value;
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var settingsUrl = Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId });
+    var state = Model.State;
+    var summary = Model.Summary;
+
+    var filters = new[]
+    {
+        (Filter: IndexingPageFilter.All, Name: T["All"].Value, Count: summary.Total),
+        (Filter: IndexingPageFilter.Indexed, Name: T["Indexed"].Value, Count: summary.Indexed),
+        (Filter: IndexingPageFilter.NotIndexed, Name: T["Not indexed"].Value, Count: summary.NotIndexed),
+        (Filter: IndexingPageFilter.NotInspected, Name: T["Not inspected yet"].Value, Count: summary.NotInspected),
+        (Filter: IndexingPageFilter.Failed, Name: T["Inspection failed"].Value, Count: summary.Failed),
+    };
+
+    object PageRoute(int number) => new { area = Area, filter = Model.Filter, q = Model.Search, reason = Model.Reason, p = number };
+    string FilterUrl(IndexingPageFilter filter) => Url.Action("Index", "Indexing", new { area = Area, filter })!;
+    string ReasonUrl(string reason) => Url.Action("Index", "Indexing", new { area = Area, reason })!;
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Indexing"]</h1>
+    <p class="text-body-secondary">
+        @T["The module asks Google through the URL Inspection API whether the published pages of the website are in the Google index. New and changed pages are inspected first; the daily limit is spread over the whole day."]
+    </p>
+
+    <partial name="_Tabs" model="@("Index")" />
+
+    @if (!Model.IsConfigured)
+    {
+        <div class="alert alert-warning">
+            @T["Google Search Console is not configured."]
+            @if (Model.CanManage)
+            {
+                <a href="@settingsUrl" class="alert-link">@T["Settings"]</a>
+            }
+        </div>
+    }
+
+    @if (Model.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">
+            <strong>@T["Inspections stopped:"]</strong> @Model.ErrorMessage
+            @if (state.LastErrorUtc != null)
+            {
+                <div class="small">@T["Last attempt: {0}", state.LastErrorUtc.Value.ToLocalTime().ToString("g")]</div>
+            }
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg">
+                    <div>
+                        @T["Inspections today: {0} of {1}.", state.QuotaUsed, Model.QuotaLimit]
+                        @T["The quota resets at {0}.", Model.QuotaResetUtc.ToLocalTime().ToString("g")]
+                    </div>
+                    @if (state.QuotaBlockedUntilUtc != null)
+                    {
+                        <div class="text-danger small">@T["Google reported the quota as exhausted. Inspections continue at {0}.", state.QuotaBlockedUntilUtc.Value.ToLocalTime().ToString("g")]</div>
+                    }
+                    <div class="small text-body-secondary">
+                        @(Model.Settings.AutoInspect ? T["Pages are inspected automatically in the background."] : T["Automatic inspections are turned off; pages are inspected only manually."])
+                        @T["Inspected pages are checked again after {0} days.", Model.Settings.RecheckDays]
+                    </div>
+                    <div class="small text-body-secondary">
+                        @T["Last synchronization: {0}.", state.LastSyncUtc?.ToLocalTime().ToString("g") ?? T["never"].Value]
+                        @T["Last inspections: {0}.", state.LastRunUtc?.ToLocalTime().ToString("g") ?? T["never"].Value]
+                    </div>
+                    @if (Model.IsBusy)
+                    {
+                        <div class="small text-info-emphasis">@T["Inspections are running right now."]</div>
+                    }
+                </div>
+                @if (Model.CanManage)
+                {
+                    <div class="col-lg-auto d-flex flex-wrap gap-2">
+                        <form method="post" asp-action="RunNow" asp-controller="Indexing" asp-route-area="@Area">
+                            <button type="submit" class="btn btn-primary" disabled="@(!Model.IsConfigured || Model.QuotaRemaining == 0)"
+                                    title="@T["Synchronizes the pages and inspects up to {0} pages from the queue now.", IndexingInspector.ManualBatchSize]">@T["Inspect now"]</button>
+                        </form>
+                        <form method="post" asp-action="Sync" asp-controller="Indexing" asp-route-area="@Area">
+                            <button type="submit" class="btn btn-outline-secondary" disabled="@(!Model.IsConfigured)">@T["Synchronize pages"]</button>
+                        </form>
+                        <a href="@settingsUrl" class="btn btn-outline-secondary">@T["Settings"]</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        @foreach (var item in filters)
+        {
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card h-100 @(item.Filter == Model.Filter ? "border-primary" : null)">
+                    <div class="card-body">
+                        <h3 class="h6 card-title">
+                            <a href="@FilterUrl(item.Filter)" class="stretched-link text-reset text-decoration-none">@(item.Filter == IndexingPageFilter.All ? T["Tracked pages"].Value : item.Name)</a>
+                        </h3>
+                        <div class="gsc-metric-value">@item.Count.ToString("N0")</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (summary.Queued > 0)
+    {
+        <p class="small text-body-secondary">@T["New or changed pages waiting for an inspection: {0}.", summary.Queued]</p>
+    }
+
+    @if (Model.Reasons.Count > 0)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Reasons by Google"]</h2>
+                <p class="small text-body-secondary">@T["Inspected pages grouped by the coverage state that Google reported. Pages that are not indexed are listed first."]</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <tbody>
+                            @foreach (var item in Model.Reasons)
+                            {
+                                <tr class="@(item.CoverageState == Model.Reason ? "table-active" : null)">
+                                    <td>
+                                        <a href="@ReasonUrl(item.CoverageState)">@(Texts.GetCoverageState(item.CoverageState) ?? item.CoverageState)</a>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(item.IsIndexed ? "text-bg-success" : "text-bg-warning")">@(item.IsIndexed ? T["Indexed"] : T["Not indexed"])</span>
+                                    </td>
+                                    <td class="text-end">@item.Count.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.Reason != null)
+    {
+        <div class="alert alert-info d-flex flex-wrap align-items-center gap-2">
+            <span>@T["Only pages with the reason: {0}", Texts.GetCoverageState(Model.Reason) ?? Model.Reason]</span>
+            <a class="alert-link" href="@Url.Action("Index", "Indexing", new { area = Area, filter = Model.Filter, q = Model.Search })">@T["Clear the reason filter"]</a>
+        </div>
+    }
+
+    <form method="get" asp-action="Index" asp-controller="Indexing" asp-route-area="@Area" class="row g-2 align-items-end mb-3">
+        @if (Model.Reason != null)
+        {
+            <input type="hidden" name="reason" value="@Model.Reason" />
+        }
+        <div class="col-auto">
+            <label for="gsc-indexing-filter" class="form-label">@T["Show"]</label>
+            <select id="gsc-indexing-filter" name="filter" class="form-select">
+                @foreach (var item in filters)
+                {
+                    <option value="@item.Filter" selected="@(item.Filter == Model.Filter)">@item.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <label for="gsc-indexing-q" class="form-label">@T["Page or address contains"]</label>
+            <input id="gsc-indexing-q" name="q" value="@Model.Search" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">@T["Apply"]</button>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model.Pages.Count == 0)
+            {
+                <p class="mb-0">@(summary.Total == 0 ? T["No pages are tracked yet. They are added from the published content with an address (Autoroute) at the next synchronization."] : T["No pages match the filter."])</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Page"]</th>
+                                <th>@T["Status"]</th>
+                                <th>@T["Last crawl by Google"]</th>
+                                <th>@T["Inspected"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pageRow in Model.Pages)
+                            {
+                                var result = pageRow.Result;
+                                var detailUrl = Url.Action("Detail", "Indexing", new { area = Area, contentItemId = pageRow.ContentItemId });
+                                <tr>
+                                    <td class="gsc-truncate" title="@pageRow.Url">
+                                        <a href="@detailUrl">@(string.IsNullOrEmpty(pageRow.DisplayText) ? pageRow.ContentItemId : pageRow.DisplayText)</a>
+                                        <div class="small text-truncate"><a href="@pageRow.Url" target="_blank" rel="noopener noreferrer" class="text-body-secondary">@pageRow.Url</a></div>
+                                    </td>
+                                    <td>
+                                        <span class="badge @IndexingTexts.GetStatusCss(pageRow)">@Texts.GetStatusName(pageRow)</span>
+                                        @if (pageRow.Priority == IndexingPriority.New && pageRow.LastInspectedUtc != null)
+                                        {
+                                            <span class="badge text-bg-light" title="@T["The address changed; the page waits for a new inspection."]">@T["new address"]</span>
+                                        }
+                                        else if (pageRow.Priority == IndexingPriority.Changed)
+                                        {
+                                            <span class="badge text-bg-light" title="@T["The content changed after the last inspection; the page waits for a new inspection."]">@T["changed"]</span>
+                                        }
+                                        @if (Texts.GetCoverageState(result?.CoverageState) is { } coverage)
+                                        {
+                                            <div class="small">@coverage</div>
+                                        }
+                                        @if (pageRow.LastError != null)
+                                        {
+                                            <div class="small text-danger">@Texts.GetErrorMessage(pageRow.LastError)</div>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">@(result?.LastCrawlUtc?.ToLocalTime().ToString("g") ?? "—")</td>
+                                    <td class="text-nowrap">@(pageRow.LastInspectedUtc?.ToLocalTime().ToString("g") ?? "—")</td>
+                                    <td class="text-end text-nowrap">
+                                        @if (!string.IsNullOrEmpty(result?.InspectionResultLink))
+                                        {
+                                            <a href="@result.InspectionResultLink" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">@T["Search Console"]</a>
+                                        }
+                                        @if (Model.CanManage)
+                                        {
+                                            <form method="post" asp-action="Inspect" asp-controller="Indexing" asp-route-area="@Area" class="d-inline">
+                                                <input type="hidden" name="contentItemId" value="@pageRow.ContentItemId" />
+                                                <input type="hidden" name="filter" value="@Model.Filter" />
+                                                <input type="hidden" name="q" value="@Model.Search" />
+                                                <input type="hidden" name="reason" value="@Model.Reason" />
+                                                <input type="hidden" name="p" value="@Model.PageNumber" />
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" disabled="@(!Model.IsConfigured || Model.QuotaRemaining == 0)">@T["Inspect"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <span class="small text-body-secondary">@T["{0} pages, page {1} of {2}", Model.Total, Model.PageNumber, Model.PageCount]</span>
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Indexing", PageRoute(Model.PageNumber - 1))">@T["Previous"]</a>
+                    }
+                    @if (Model.PageNumber < Model.PageCount)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Indexing", PageRoute(Model.PageNumber + 1))">@T["Next"]</a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

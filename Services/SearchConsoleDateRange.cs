@@ -17,9 +17,9 @@ namespace PV.GoogleSearchConsoleModule.Services
         public const int DataDelayDays = 3;
 
         /// <summary>
-        /// Časové pásmo, ve kterém Search Console vede data (pacifický čas).
+        /// Časové pásmo, ve kterém Search Console vede data a obnovuje denní kvóty API (pacifický čas).
         /// </summary>
-        private static readonly TimeZoneInfo DataTimeZone = FindDataTimeZone();
+        internal static readonly TimeZoneInfo DataTimeZone = FindDataTimeZone();
 
         /// <summary>
         /// První den období ve formátu API (<c>yyyy-MM-dd</c>).

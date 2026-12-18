@@ -10,6 +10,7 @@ a ukazuje detail jednotlivé stránky nebo dotazu, volitelně i v panelu editoru
 Analytics API (`Google.Apis.SearchConsole.v1`, REST) pod servisním účtem. Nabízí dashboard v administraci, volitelné
 widgety pro Admin Dashboard a nastavení na standardní stránce Nastavení OrchardCore. Volitelná feature SEO audit
 prochází web vlastním robotem, ukládá stav a SEO údaje stránek a vyhodnocuje je podle pravidel (nálezy a skóre).
+Volitelná feature Indexace průběžně kontroluje publikované stránky přes URL Inspection API (stav v indexu Google).
 
 Uživatelský návod pro administrátora je v [NAVOD.md](NAVOD.md) (anglicky [GUIDE.md](GUIDE.md)).
 
@@ -30,8 +31,8 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 
 3. Sestavte a spusťte aplikaci.
 4. V administraci zapněte v **Konfigurace → Funkce** feature „Google Search Console Dashboard“, případně i
-   „Google Search Console – widgety dashboardu“, „Google Search Console – panel v editoru obsahu“ a
-   „Google Search Console – SEO audit webu“.
+   „Google Search Console – widgety dashboardu“, „Google Search Console – panel v editoru obsahu“,
+   „Google Search Console – SEO audit webu“ a „Google Search Console – indexace“.
 5. Volitelně: pro českou administraci zkopírujte `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` do složky
    `Localization/cs/` hostitelské aplikace.
 6. Nastavení v Googlu a v administraci popisuje [NAVOD.md](NAVOD.md).
@@ -48,8 +49,10 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 | Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents` |
 | Feature `PV.GoogleSearchConsoleModule.Audit` | „Google Search Console – SEO audit webu“. Procházení webu robotem, zaznamenání stavu a SEO údajů stránek, vyhodnocení pravidel a skóre. |
 | Závislosti | `PV.GoogleSearchConsoleModule` |
+| Feature `PV.GoogleSearchConsoleModule.Indexing` | „Google Search Console – indexace“. Kontrola publikovaných stránek přes URL Inspection API, denní kvóta, fronta podle priority. |
+| Závislosti | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents`, `OrchardCore.Autoroute` |
 | Licence | MIT, bez licenčního klíče |
-| NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
+| NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
 
 Verze modulu odpovídá verzi OrchardCore, pro kterou je určený (`<Version>` v csproj, `Version` v `Manifest.cs`,
 `ModuleVersion` u resources).
@@ -66,7 +69,7 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 
 | Cesta | Obsah |
 | --- | --- |
-| `Manifest.cs` | modul, hlavní feature a feature widgetů, panelu v editoru a SEO auditu |
+| `Manifest.cs` | modul, hlavní feature a feature widgetů, panelu v editoru, SEO auditu a indexace |
 | `Startup.cs` | registrace služeb hlavní feature, site display driveru, resources, menu a oprávnění |
 | `Permissions.cs` | `ManageGoogleSearchConsole`, `ViewGoogleSearchConsole` (kap. 9) |
 | `AdminMenu.cs` | položky Nástroje → Analytika a Nastavení → Integrace |
@@ -123,6 +126,14 @@ a OrchardCore.Contents a aby si každý zapnul jen to, co chce.
 | `Controllers/AuditController.cs` | stránky SEO auditu, spuštění, zastavení, průběh, nálezy, detail adresy, nové vyhodnocení |
 | `Views/SeoAuditSettings.Edit.cshtml` | sekce SEO auditu na stránce nastavení |
 | `Views/Audit/Index.cshtml`, `Run.cshtml`, `Issue.cshtml`, `Detail.cshtml` | přehled běhů, výsledky běhu (nálezy a adresy), stránky s nálezem pravidla, detail adresy |
+| `Indexing/` | feature indexace: `IndexingStartup` (+ `IndexingConstants`), `IndexingMigrations`, `IndexingBackgroundTask`, `IndexingSettingsDisplayDriver`, `IndexingAdminMenu` |
+| `Indexing/Models/` | `IndexingSettings` (+ view model), `IndexingPage` (+ `IndexingInspection`, `IndexingRichResult`, `IndexingPriority`), `IndexingState`, `IndexingSitemapReport` (+ `IndexingGoogleSitemap`, `IndexingSiteSitemap`, `IndexingSitemapSource`, `IndexingSitemapPage`) |
+| `Indexing/Indexes/IndexingPageIndex.cs` | `IndexingPageIndex` a provider |
+| `Indexing/Services/` | klient API (`UrlInspectionClient`), kvóta (`IndexingQuota`), adresy (`IndexingAddressBuilder`), synchronizace (`IndexingPageSync`), kontroly (`IndexingInspector`, `IndexingCoordinator`), dotazy (`IndexingQueryService`), texty (`IndexingTexts`), sitemapy (`IndexingSitemapService`) |
+| `Controllers/IndexingController.cs` | přehled indexace, ruční kontrola, synchronizace, kontrola jedné stránky |
+| `Views/IndexingSettings.Edit.cshtml`, `Views/Indexing/Index.cshtml`, `Views/Indexing/Detail.cshtml` | sekce indexace na stránce nastavení, přehled indexace, detail sledované stránky |
+| `Views/Shared/_IndexingStatus.cshtml` | stav indexace jedné stránky (panel v editoru, detail adresy auditu) |
+| `Views/Indexing/Sitemaps.cshtml`, `Views/Indexing/_Tabs.cshtml` | záložka Sitemapy, záložky indexace |
 | `Views/Admin/_OverviewChart.cshtml` | graf vývoje (přehled a detail) |
 | `Views/Admin/_Toolbar.cshtml` | záložky a filtr (období, typ vyhledávání, značka, čerstvá data, režim srovnání) |
 | `Views/Admin/_FilterNotice.cshtml` | upozornění na filtr značky a čerstvá data |
@@ -240,6 +251,8 @@ takže se znovu používá i OAuth token. Nový klient vznikne jen po změně kl
 klient a otisk jsou v jednom neměnném záznamu. Nahrazený klient se neuvolňuje (mohou ho používat běžící requesty),
 aktuální se uvolní při ukončení tenantu. Údaje se načítají přes `CredentialFactory.FromJson<ServiceAccountCredential>`
 se scope `webmasters.readonly`: přijme se jen klíč servisního účtu. `ApplicationName` je `PV.GoogleSearchConsoleModule`.
+`GetWriteClientAsync` vrací odděleně cachovaného klienta se scope `webmasters` (zápis); používá ho jen odeslání
+sitemapy (feature Indexing, s výslovným povolením v nastavení), ostatní volání zůstávají jen pro čtení.
 
 ### Obecný dotaz (`QueryRowsAsync`)
 
@@ -423,6 +436,9 @@ Výsledek se zobrazí jako toast se stejným markupem, jaký TheAdmin používá
   (`SearchConsoleContentPanelAudit`): služby auditu bere volitelně z `RequestServices` (bez feature nejsou
   zaregistrované), stránku hledá jako cestu adresy na hostu výchozí adresy auditu, pak jako adresu samotnou. Chyba
   při čtení nálezů se jen zaloguje, data Search Console se zobrazí dál.
+- Se zapnutou feature Indexace panel ukáže stav indexace položky (`SearchConsoleContentPanelData.Indexing`,
+  `IndexingQueryService` volitelně z `RequestServices`, hledá se podle `ContentItemId`) sdíleným partialem
+  `_IndexingStatus` s `ViewData["NewWindow"] = true`. Chyba se jen zaloguje.
 - Odkazy z panelu (detail stránky, detail dotazu, přehled) se otevírají v novém okně, aby se neztratily neuložené
   změny v editoru.
 
@@ -547,6 +563,110 @@ Console → SEO audit** (`SeoAuditAdminMenu` používá `IStringLocalizer<AdminM
   volitelně z `RequestServices`). Tlačítko vede na `OrchardCore.Contents/Admin/Edit` v novém okně; oprávnění
   k úpravě kontroluje editor.
 
+### Indexace (feature `Indexing`)
+
+Průběžná kontrola publikovaných stránek přes URL Inspection API (`urlInspection.index.inspect`, scope
+`webmasters.readonly`, stejný klient jako Search Analytics). Modul jen čte, o indexaci nežádá; jedinou výjimkou je
+volitelné odeslání sitemapy (viz Sitemapy níže).
+
+**Nastavení** (`IndexingSettings` v site settings, editor `IndexingSettingsDisplayDriver` ve skupině
+`googlesearchconsole`, tvar `IndexingSettings_Edit` v `Content:15`, oprávnění Manage):
+
+| Vlastnost | Výchozí | Rozsah / význam |
+| --- | --- | --- |
+| `AutoInspect` | `false` | kontrolovat na pozadí; bez toho jen ruční spuštění |
+| `DailyLimit` | 500 | 1–2 000 (`GoogleDailyQuota`, limit Googlu na property a den) |
+| `RecheckDays` | 30 | 1–180, interval opakované kontroly |
+| `AllowSitemapSubmit` | `false` | povolí odeslání sitemapy (`sitemaps.submit`, scope `webmasters`, servisní účet s oprávněním Úplné) |
+
+**Data** (YesSql, migrace `IndexingMigrations`):
+
+- `IndexingPage` – jeden dokument na položku obsahu: `ContentItemId`, typ, název, `Url`, `ContentChangedUtc`
+  (max z `ModifiedUtc` a `PublishedUtc` publikované verze), `Priority` (`New`, `Changed`, `Regular`),
+  `LastInspectedUtc`, `LastError` (název `GoogleSearchConsoleErrorKind` u chyby jen této adresy) a `Result`
+  (`IndexingInspection`: verdikt, `coverageState`, `indexingState`, `robotsTxtState`, `pageFetchState`, `crawledAs`,
+  poslední procházení, canonical Googlu a stránky, sitemapy, odkazující adresy, rich results se součty chyb
+  a varování, odkaz do Search Console). Seznamy nejvýše 20 položek. `Id` je Id dokumentu (nutné kvůli YesSql).
+- `IndexingPageIndex` (`ContentItemId`, `Url`, `DisplayText`, `Priority`, `LastInspectedUtc`, `Verdict`,
+  `CoverageState` (nejvýše 150 znaků, anglicky z API), `HasError`) s indexy `IDX_IndexingPage_Queue` (priorita, poslední kontrola) a `IDX_IndexingPage_ContentItemId`. Sloupec
+  `LastInspectedUtc` není nullable: nekontrolovaná stránka má `NeverInspected` (2000-01-01), aby dotazy fronty
+  porovnávaly jen hodnoty. Migrace 2 (`UpdateFrom1Async`) přidala sloupec `CoverageState`; existující dokumenty
+  se přeindexují při nejbližší synchronizaci (`IndexingState.IndexVersion < CurrentIndexVersion` → uložit všechny
+  dokumenty, pak `IndexVersion` nastavit). Při další změně indexu zvýšit `CurrentIndexVersion`.
+- `IndexingState` – jediný dokument (bez indexu, `Query<IndexingState>()`): den kvóty (`yyyy-MM-dd` pacifického
+  času), `QuotaUsed`, `QuotaBlockedUntilUtc`, `LastSyncUtc`, `LastRunUtc`, `LastError` (+ čas).
+- `IndexingSitemapReport` – jediný dokument (bez indexu): čas kontroly, `GoogleError`, `GoogleSitemaps`
+  (`IndexingGoogleSitemap` ze `sitemaps.list`: cesta, druh, index, čeká, odesláno, staženo, chyby, varování, součet
+  odeslaných adres), `SiteSitemaps` (`IndexingSiteSitemap`: adresa, zdroj `IndexingSitemapSource`, HTTP stav, index,
+  počet adres) a porovnání (počty, `Missing` jako `IndexingSitemapPage`, `NotTracked`, oba seznamy nejvýše 500,
+  adresy s jiným hostem nebo schématem). Bez migrace (dokument bez indexu).
+
+**Synchronizace** (`IndexingPageSync`): `AutoroutePartIndex` (`Published`, bez `ContainedContentItemId`, neprázdná
+cesta) + domovská stránka z `ISite.HomeRoute["contentItemId"]`, údaje z `ContentItemIndex` (`Published`, `IsIn` po
+500). Adresu sestaví `IndexingAddressBuilder` bez HTTP požadavku: cesta = cesta ze `ISite.BaseUrl` (prefix
+tenantu) + cesta Autoroute, domovská stránka `/`, host a schéma podle property (`SearchConsolePageAddress.Create`),
+výsledek s procentovým kódováním. Bez základní URL webu stačí property typu URL prefix; u `sc-domain:` je to chyba
+`BaseUrlMissing`. Změna adresy → `New`, nová publikace po poslední kontrole → `Changed`, nepublikovaná položka →
+dokument se smaže. Dokumenty se procházejí ve dvou průchodech (Id, pak `GetAsync` po 500), protože se při
+průchodu mažou.
+
+**Kontroly** (`IndexingInspector`):
+
+- Fronta: `Priority < Regular`, nebo `LastInspectedUtc` starší než `RecheckDays`, nebo chyba starší než 1 den;
+  řazení podle priority a nejstarší kontroly.
+- `IndexingBackgroundTask` (každých 10 min, jen s `AutoInspect`): synchronizace nejvýše jednou za hodinu, pak
+  `ceil(DailyLimit / 144)` kontrol (`IndexingQuota.GetPerRunAllowance`), aby se limit rozložil do celého dne.
+- Ruční `RunNow`: synchronizace a až 20 kontrol (`ManualBatchSize`) i při vypnuté automatice; `Inspect` jedné stránky.
+  Obojí v rámci denního limitu.
+- Kvóta: den podle pacifického času (`SearchConsoleDateRange.DataTimeZone`), počítadlo ve stavu. Odpověď
+  `QuotaExceeded` zablokuje kontroly do příští půlnoci pacifického času (`GetNextReset`).
+- Chyby: `Unknown` (typicky adresa mimo property) se zapíše ke stránce a pokračuje se; `InvalidCredentials`,
+  `ApiNotEnabled`, `PermissionDenied`, `NotConfigured`, `Unavailable` zastaví dávku a uloží se do stavu (přehled je
+  ukáže). Úspěšná kontrola chybu ve stavu smaže.
+- Pauza 500 ms mezi kontrolami (Google povoluje 600 za minutu). Jazyk odpovědi je pevně `en-US`, aby šel stav
+  pokrytí přeložit v `.po` (`IndexingTexts.GetCoverageState`, neznámý stav se zobrazí anglicky).
+- `IndexingCoordinator` (singleton tenantu, `SemaphoreSlim`) střídá úlohu na pozadí a ruční akce; úloha nečeká,
+  ruční akce čeká nejvýše 30 s.
+
+**Administrace** – `IndexingController` (`[Admin]`, feature `Indexing`), menu **Nástroje → Analytika → Google
+Search Console → Indexace** (`IndexingAdminMenu`, pozice 6):
+
+| Akce | Popis |
+| --- | --- |
+| `Index(filter, q, reason, p)` | stav kvóty a poslední chyby, počty podle stavu (`IndexingSummary`), skupiny podle stavu pokrytí (`GetReasonsAsync`: jen index, seskupení v paměti, mimo index nahoře, pak podle počtu), seznam stránek s filtrem `IndexingPageFilter`, filtrem důvodu (`CoverageState`), hledáním v adrese a názvu a stránkováním po 50 (View) |
+| `Detail(contentItemId)` | celý výsledek poslední kontroly: stav, `indexingState`, `robotsTxtState`, `pageFetchState`, `crawledAs`, canonical stránky a Googlu s upozorněním na nesoulad (`IndexingTexts.HasCanonicalMismatch`: canonical Googlu proti canonicalu stránky, bez něj proti adrese stránky; porovnání bez ohledu na velikost písmen schématu a hosta a na koncové lomítko cesty), sitemapy, odkazující adresy, rich results; tlačítko kontroly jen s Manage, konfigurací a zbývající kvótou. Nesledovaná položka → 404 |
+| `RunNow` | POST s antiforgery, Manage; synchronizace a kontrola dávky |
+| `Sync` | POST s antiforgery, Manage; jen synchronizace |
+| `Inspect(contentItemId, filter, q, reason, p, toDetail)` | POST s antiforgery, Manage; kontrola jedné stránky, návrat na stejný filtr, nebo na detail (`toDetail`) |
+| `Sitemaps` | záložka Sitemapy: report poslední kontroly (View, `IndexingSitemapsViewModel`) |
+| `RefreshSitemaps` | POST s antiforgery, Manage; kontrola sitemap |
+| `SubmitSitemap(url)` | POST s antiforgery, Manage; odeslání sitemapy (jen s `AllowSitemapSubmit`) |
+
+Záložky Stránky / Sitemapy vykresluje `Views/Indexing/_Tabs.cshtml` (model = název aktivní akce).
+
+**Sitemapy** (`IndexingSitemapService`, scoped):
+
+- Kontrola (`RefreshNowAsync` ručně, `RunScheduledAsync` z `IndexingBackgroundTask` jednou za `RefreshInterval` = 1 den,
+  jen s `AutoInspect`) běží pod `IndexingCoordinator`. Nečerpá kvótu URL Inspection API.
+- Search Console: `sitemaps.list` (klient jen pro čtení); chyba se uloží do `GoogleError` a kontrola webu pokračuje.
+- Web: adresa domovské stránky z `IndexingAddressBuilder` (bez ní `BaseUrlMissing`). Zdroje sitemap: `Sitemap:`
+  v `/robots.txt` na kořeni hostu (OrchardCore.Sitemaps je tam uvádí), sitemapy ze Search Console na stejném hostu,
+  bez záznamu v robots.txt `sitemap.xml` u domovské stránky (prefix tenantu). Indexy sitemap se rozbalují; nejvýše 50
+  souborů a 100 000 adres (`LimitReached`). Soubory `.gz` se rozbalí. Parser `SitemapParser` a `RobotsTxtRules`
+  sdílí se SEO auditem (bez závislosti na feature Audit). Pojmenovaný HTTP klient `IndexingSitemapService.HttpClientName`
+  (timeout 30 s, přesměrování povolená, dekomprese).
+- Porovnání se sledovanými stránkami jen z `IndexingPageIndex` (`QueryIndex`). Klíč = cesta bez procentového
+  kódování a lomítka na konci + dotaz, bez ohledu na velikost písmen; schéma a host se neporovnávají, adresy s jiným
+  hostem nebo schématem než domovská stránka se počítají zvlášť.
+- Odeslání (`SubmitAsync`): jen s `AllowSitemapSubmit`, jen adresa z posledního reportu (sitemapa webu, která není
+  z indexu, nebo už odeslaná sitemapa), `sitemaps.submit` přes `GetWriteClientAsync`; potom se obnoví seznam ze
+  Search Console. `PermissionDenied` má vlastní hlášku (oprávnění Úplné).
+
+Stav indexace jedné stránky vykresluje sdílený partial `Views/Shared/_IndexingStatus.cshtml` (model `IndexingPage`,
+`@inject IndexingTexts`, takže se smí vykreslit jen se zapnutou feature). Používá ho panel v editoru obsahu a detail
+adresy SEO auditu (`Views/Audit/Detail.cshtml`: služba volitelně z `Context.RequestServices`, jen když
+`SeoAuditContentLocator` najde položku). Přehled indexace vede z názvu stránky na `Detail`.
+
 ### Názvy zemí a zařízení
 
 Search Console vrací zařízení jako `DESKTOP`/`MOBILE`/`TABLET` a země jako ISO 3166-1 alpha-3 malými písmeny (`cze`).
@@ -582,13 +702,13 @@ neminifikuje. Při přechodu na jinou verzi Chart.js vyměnit lokální soubor, 
 
 | Oprávnění | Název v UI | Chrání |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu; implikuje ho Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | editor nastavení (i SEO auditu), test připojení, odkaz do nastavení ve widgetu, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, příležitosti, srovnání, kanibalizace, detail, `GetDashboardData`, widget, panel v editoru obsahu, přehled a výsledky SEO auditu, přehled indexace; implikuje ho Manage |
 
 Obě má stereotyp Administrator. `View` je implikované oprávněním `Manage` (`ImpliedBy`): kdo smí nastavení spravovat, smí vidět i data. Stránku Nastavení
 navíc hlídá OrchardCore vlastním oprávněním skupin nastavení, samotné `ManageGoogleSearchConsole` na ni nestačí.
 
-Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit** (poslední jen s feature Audit) a **Nastavení → Integrace → Google Search Console**
+Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příležitosti / Srovnání / Kanibalizace / SEO audit / Indexace** (poslední dvě jen s feature Audit, resp. Indexing) a **Nastavení → Integrace → Google Search Console**
 (ikona z `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Známá omezení a rozhodnutí
@@ -622,6 +742,17 @@ Menu: **Nástroje → Analytika → Google Search Console → Přehled / Příle
   Hledá podle aktuálních tras, po změně adresy už starou adresu z běhu nenajde.
 - Panel editoru ukazuje nálezy jen z posledního vyhodnoceného běhu; položka, kterou audit neprošel (limit, mimo
   odkazy a sitemapu), nálezy nemá.
+- Indexace: zámek a počítadlo kvóty jsou na jednom serveru; na více serverech se kontroly mohou překrývat a denní
+  limit modulu se může překročit (Google pak vrátí `QuotaExceeded`). Kvótu Googlu sdílí všechny nástroje, které
+  volají API pro stejnou property, modul o jejich čerpání neví.
+- Indexace sleduje jen publikované položky s Autoroute a domovskou stránku; adresy z jiných modulů (seznamy,
+  stránky s vlastní trasou) ne. Adresa se skládá ze základní URL webu a cesty, nevolá `IUrlHelper`, takže vlastní
+  úpravy tras (např. jiný prefix) nezná.
+- Stav pokrytí z Googlu se překládá jen u známých textů; Google může texty změnit bez ohlášení.
+- Kontrola sitemap stahuje sitemapy vlastního webu na veřejné adrese; server se tedy musí umět připojit sám k sobě
+  (za proxy nebo na vývojovém počítači to selže). Porovnání vidí jen sitemapy z robots.txt, ze Search Console
+  a `sitemap.xml`, nejvýše 50 souborů a 100 000 adres; textové sitemapy a RSS nečte.
+- Odeslání sitemapy žádá scope `webmasters` (zápis); servisní účet potřebuje v Search Console oprávnění Úplné.
 - Zprávy v logu jsou česky.
 
 ## 11. Lokalizace
@@ -644,7 +775,11 @@ například:
 - `…Audit.SeoAuditSettingsDisplayDriver`, `…Controllers.AuditController`, `…Views.SeoAuditSettings.Edit`,
   `…Views.Audit.Index`, `…Views.Audit.Run`, `…Views.Audit.Issue`, `…Views.Audit.Detail`, `…Audit.Services.SeoAuditRuleTexts`
   (názvy a doporučení pravidel), `…Audit.Services.SeoAuditCsvExporter` (záhlaví CSV) – SEO audit; položka menu je
-  v kontextu `…AdminMenu`; nálezy v panelu editoru jsou v `…Views.ContentPanel.Index`.
+  v kontextu `…AdminMenu`; nálezy v panelu editoru jsou v `…Views.ContentPanel.Index`,
+- `…Views.IndexingSettings.Edit`, `…Views.Indexing.Index`, `…Controllers.IndexingController`,
+  `…Indexing.Services.IndexingTexts` (stavy, stavy pokrytí a hodnoty výčtů URL Inspection API), `…Views.Indexing.Detail`,
+  `…Views.Shared._IndexingStatus`, `…Views.Indexing.Sitemaps`, `…Views.Indexing._Tabs` – indexace; položka menu v `…AdminMenu`, nadpis „Indexing in Google“
+  v `…Views.ContentPanel.Index` a `…Views.Audit.Detail`.
 
 Stejný text použitý ve dvou typech nebo views potřebuje v `.po` dvě položky (jednu pro každý kontext).
 
@@ -686,3 +821,21 @@ Modul se spouští v hostitelské aplikaci (kap. 0). Testovací projekty nejsou,
 11. Druhý audit: změny skóre a počtů, sloupec Změna, „Vyřešeno od minulého běhu“. Export CSV (všechny nálezy
     i jedno pravidlo) otevřít v Excelu: sloupce, diakritika. Tlačítko **Upravit** u stránky s Autoroute a u domovské
     stránky otevře editor. Panel v editoru obsahu: sekce SEO audit s nálezy a skóre stránky.
+12. Zapnout feature „Google Search Console – indexace“. V nastavení sekce Indexace (limit, interval, automatika).
+    **Nástroje → Analytika → Google Search Console → Indexace**: **Synchronizovat stránky** (notifikace s počty,
+    seznam publikovaných stránek s Autoroute a domovské stránky), **Zkontrolovat teď** (až 20 stránek, stav
+    a stav pokrytí, poslední procházení, odkaz do Search Console, počítadlo kvóty). **Zkontrolovat** u jedné stránky.
+    Úprava a publikování stránky: po synchronizaci štítek „změněno“. Cizí property nebo neplatný klíč: červená
+    hláška nahoře. Se zapnutou automatikou po 10 minutách přibudou kontroly v rámci limitu.
+13. Indexace, detail a důvody: po aktualizaci z verze bez sloupce `CoverageState` **Synchronizovat stránky**,
+    pak karta „Důvody podle Googlu“ (počty, mimo index nahoře), klik na důvod filtruje seznam, „Zrušit filtr
+    důvodu“. Klik na název stránky → detail (stav, canonical, sitemapy, odkazující stránky, rich results),
+    **Zkontrolovat znovu** se vrátí na detail. Stránka s canonicalem na jinou adresu: upozornění v detailu
+    i v panelu. Panel v editoru obsahu sledované stránky: sekce „Indexace v Googlu“, detail v novém okně. Detail
+    adresy SEO auditu pro stránku s Autoroute: karta „Indexace v Googlu“. Vypnutá feature Indexace: panel i audit
+    bez sekce, bez chyby.
+14. Záložka **Sitemapy**: **Zkontrolovat sitemapy** (notifikace), seznam ze Search Console (data, počty, chyby),
+    sitemapy webu z robots.txt (zapnutý OrchardCore.Sitemaps) s počty adres, porovnání (stránka vynechaná ze sitemapy
+    se objeví v „Chybí ve sitemapách“). Bez povolení odesílání nejsou tlačítka Odeslat. Po zaškrtnutí **Povolit
+    odesílání sitemap** a s oprávněním Úplné: **Odeslat do Search Console** u neodeslané sitemapy (po odeslání štítek
+    „odesláno“), s oprávněním Omezené hláška „Google sitemapu odmítl“.

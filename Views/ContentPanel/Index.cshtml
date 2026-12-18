@@ -151,6 +151,14 @@
         break;
 }
 
+@if (Model.Indexing is { } indexing)
+{
+    @* Stav indexace z poslední kontroly URL Inspection API (feature Indexace); detail v novém okně, aby se neztratily neuložené změny. *@
+    <hr class="my-3" />
+    <div class="mb-2"><strong>@T["Indexing in Google"]</strong></div>
+    <partial name="_IndexingStatus" model="indexing" view-data='new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(ViewData) { ["NewWindow"] = true }' />
+}
+
 @if (Model.Audit is { } audit)
 {
     @* Nálezy posledního vyhodnoceného SEO auditu (feature SEO audit); odkaz na detail adresy v novém okně. *@

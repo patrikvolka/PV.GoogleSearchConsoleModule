@@ -22,6 +22,16 @@ namespace PV.GoogleSearchConsoleModule.Services
         Task<SearchConsoleService> GetClientAsync(string serviceAccountKey);
 
         /// <summary>
+        /// Vrátí sdíleného klienta s oprávněním k zápisu (scope <c>webmasters</c>), např. pro odeslání sitemapy.
+        /// Drží se odděleně od klienta jen pro čtení, aby běžná volání žádala Google jen o čtení. Volající ho nesmí
+        /// uvolnit (<c>Dispose</c>).
+        /// </summary>
+        /// <param name="serviceAccountKey">JSON klíč servisního účtu.</param>
+        /// <returns>Sdílený klient Search Console API s oprávněním k zápisu.</returns>
+        /// <exception cref="GoogleSearchConsoleException">Klíč servisního účtu nejde načíst.</exception>
+        Task<SearchConsoleService> GetWriteClientAsync(string serviceAccountKey);
+
+        /// <summary>
         /// Vytvoří nového, nesdíleného klienta (např. pro test neuloženého klíče). Volající ho musí uvolnit.
         /// </summary>
         /// <param name="serviceAccountKey">JSON klíč servisního účtu.</param>
@@ -57,6 +67,7 @@ namespace PV.GoogleSearchConsoleModule.Services
         private readonly ILogger<GoogleSearchConsoleClientProvider> _logger;
 
         private volatile ClientEntry? _entry;
+        private volatile ClientEntry? _writeEntry;
 
         /// <summary>
         /// Vytvoří instanci poskytovatele.
@@ -68,12 +79,30 @@ namespace PV.GoogleSearchConsoleModule.Services
         }
 
         /// <inheritdoc/>
-        public async Task<SearchConsoleService> GetClientAsync(string serviceAccountKey)
+        public Task<SearchConsoleService> GetClientAsync(string serviceAccountKey)
+            => GetSharedClientAsync(serviceAccountKey, write: false);
+
+        /// <inheritdoc/>
+        public Task<SearchConsoleService> GetWriteClientAsync(string serviceAccountKey)
+            => GetSharedClientAsync(serviceAccountKey, write: true);
+
+        /// <inheritdoc/>
+        public SearchConsoleService CreateClient(string serviceAccountKey)
+            => CreateClient(serviceAccountKey, write: false);
+
+        /// <summary>
+        /// Vrátí sdíleného klienta pro klíč a druh oprávnění; nového vytvoří jen po změně klíče.
+        /// </summary>
+        /// <param name="serviceAccountKey">JSON klíč servisního účtu.</param>
+        /// <param name="write">Klient s oprávněním k zápisu (<c>webmasters</c>), jinak jen pro čtení.</param>
+        /// <returns>Sdílený klient.</returns>
+        /// <exception cref="GoogleSearchConsoleException">Klíč servisního účtu nejde načíst.</exception>
+        private async Task<SearchConsoleService> GetSharedClientAsync(string serviceAccountKey, bool write)
         {
             var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(serviceAccountKey)));
 
             // Rychlá cesta bez zámku: klient pro stejný klíč už existuje.
-            var entry = _entry;
+            var entry = write ? _writeEntry : _entry;
             if (entry?.Fingerprint == fingerprint)
             {
                 return entry.Client;
@@ -82,16 +111,23 @@ namespace PV.GoogleSearchConsoleModule.Services
             await _lock.WaitAsync();
             try
             {
-                entry = _entry;
+                entry = write ? _writeEntry : _entry;
                 if (entry?.Fingerprint == fingerprint)
                 {
                     return entry.Client;
                 }
 
-                var client = CreateClient(serviceAccountKey);
-                _entry = new ClientEntry(fingerprint, client);
+                var client = CreateClient(serviceAccountKey, write);
+                if (write)
+                {
+                    _writeEntry = new ClientEntry(fingerprint, client);
+                }
+                else
+                {
+                    _entry = new ClientEntry(fingerprint, client);
+                }
 
-                _logger.LogDebug("Vytvořen nový klient Google Search Console API");
+                _logger.LogDebug("Vytvořen nový klient Google Search Console API (zápis: {Write})", write);
                 return client;
             }
             finally
@@ -100,18 +136,24 @@ namespace PV.GoogleSearchConsoleModule.Services
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// Vytvoří nového klienta s požadovaným oprávněním.
+        /// </summary>
+        /// <param name="serviceAccountKey">JSON klíč servisního účtu.</param>
+        /// <param name="write">Scope <c>webmasters</c> (zápis), jinak <c>webmasters.readonly</c>.</param>
+        /// <returns>Nový klient; volající ho musí uvolnit, pokud ho nesdílí.</returns>
+        /// <exception cref="GoogleSearchConsoleException">Klíč servisního účtu nejde načíst.</exception>
         /// <remarks>
         /// <see cref="CredentialFactory"/> s typem <see cref="ServiceAccountCredential"/> přijme jen klíč servisního účtu.
         /// </remarks>
-        public SearchConsoleService CreateClient(string serviceAccountKey)
+        private SearchConsoleService CreateClient(string serviceAccountKey, bool write)
         {
             GoogleCredential credential;
             try
             {
                 credential = CredentialFactory.FromJson<ServiceAccountCredential>(serviceAccountKey)
                     .ToGoogleCredential()
-                    .CreateScoped(SearchConsoleService.Scope.WebmastersReadonly);
+                    .CreateScoped(write ? SearchConsoleService.Scope.Webmasters : SearchConsoleService.Scope.WebmastersReadonly);
             }
             catch (Exception ex)
             {
@@ -134,6 +176,8 @@ namespace PV.GoogleSearchConsoleModule.Services
         {
             _entry?.Client.Dispose();
             _entry = null;
+            _writeEntry?.Client.Dispose();
+            _writeEntry = null;
             _lock.Dispose();
         }
     }

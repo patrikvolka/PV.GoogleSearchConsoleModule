@@ -2827,3 +2827,877 @@ msgstr "Audit na této stránce nenašel žádné problémy."
 msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
 msgid "Audit detail"
 msgstr "Detail v auditu"
+
+# Indexace (feature PV.GoogleSearchConsoleModule.Indexing)
+
+msgctxt "PV.GoogleSearchConsoleModule.AdminMenu"
+msgid "Indexing"
+msgstr "Indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Indexing"
+msgstr "Indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Inspect pages automatically"
+msgstr "Kontrolovat stránky automaticky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "The published pages with an address are inspected in the background, new and changed pages first. Without it, pages are inspected only with the Inspect now button."
+msgstr "Publikované stránky s adresou se kontrolují na pozadí, nové a změněné jako první. Bez toho se stránky kontrolují jen tlačítkem Zkontrolovat teď."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Inspections per day"
+msgstr "Kontrol za den"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Inspect again after (days)"
+msgstr "Znovu zkontrolovat po (dnech)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "The URL Inspection API allows {0} inspections per day for one property, shared by all tools that use the API for the same property. If you use other such tools, leave part of the quota for them."
+msgstr "URL Inspection API dovoluje {0} kontrol denně pro jednu property a sdílí je všechny nástroje, které API pro stejnou property používají. Pokud takové nástroje používáte, nechte jim část kvóty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Open indexing"
+msgstr "Otevřít indexaci"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Indexing"
+msgstr "Indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "All"
+msgstr "Vše"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Indexed"
+msgstr "V indexu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Not indexed"
+msgstr "Mimo index"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Not inspected yet"
+msgstr "Zatím nezkontrolováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspection failed"
+msgstr "Kontrola selhala"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "The module asks Google through the URL Inspection API whether the published pages of the website are in the Google index. New and changed pages are inspected first; the daily limit is spread over the whole day."
+msgstr "Modul se přes URL Inspection API ptá Googlu, zda jsou publikované stránky webu v indexu Google. Nové a změněné stránky se kontrolují jako první, denní limit se rozkládá do celého dne."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Google Search Console is not configured."
+msgstr "Google Search Console není nakonfigurovaná."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Settings"
+msgstr "Nastavení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspections stopped:"
+msgstr "Kontroly se zastavily:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Last attempt: {0}"
+msgstr "Poslední pokus: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspections today: {0} of {1}."
+msgstr "Kontroly dnes: {0} z {1}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "The quota resets at {0}."
+msgstr "Kvóta se obnoví {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Google reported the quota as exhausted. Inspections continue at {0}."
+msgstr "Google ohlásil vyčerpanou kvótu. Kontroly budou pokračovat {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Pages are inspected automatically in the background."
+msgstr "Stránky se kontrolují automaticky na pozadí."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Automatic inspections are turned off; pages are inspected only manually."
+msgstr "Automatická kontrola je vypnutá, stránky se kontrolují jen ručně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspected pages are checked again after {0} days."
+msgstr "Zkontrolované stránky se znovu kontrolují po {0} dnech."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Last synchronization: {0}."
+msgstr "Poslední synchronizace: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Last inspections: {0}."
+msgstr "Poslední kontroly: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "never"
+msgstr "nikdy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspections are running right now."
+msgstr "Právě probíhají kontroly."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Synchronizes the pages and inspects up to {0} pages from the queue now."
+msgstr "Synchronizuje stránky a hned zkontroluje až {0} stránek z fronty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspect now"
+msgstr "Zkontrolovat teď"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Synchronize pages"
+msgstr "Synchronizovat stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Tracked pages"
+msgstr "Sledované stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "New or changed pages waiting for an inspection: {0}."
+msgstr "Nové nebo změněné stránky čekající na kontrolu: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Show"
+msgstr "Zobrazit"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Page or address contains"
+msgstr "Stránka nebo adresa obsahuje"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Apply"
+msgstr "Použít"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "No pages are tracked yet. They are added from the published content with an address (Autoroute) at the next synchronization."
+msgstr "Zatím se nesledují žádné stránky. Přidají se z publikovaného obsahu s adresou (Autoroute) při příští synchronizaci."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "No pages match the filter."
+msgstr "Filtru neodpovídá žádná stránka."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Page"
+msgstr "Stránka"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Status"
+msgstr "Stav"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Last crawl by Google"
+msgstr "Poslední procházení Googlem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspected"
+msgstr "Zkontrolováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "The address changed; the page waits for a new inspection."
+msgstr "Adresa se změnila, stránka čeká na novou kontrolu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "new address"
+msgstr "nová adresa"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "The content changed after the last inspection; the page waits for a new inspection."
+msgstr "Obsah se od poslední kontroly změnil, stránka čeká na novou kontrolu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "changed"
+msgstr "změněno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Search Console"
+msgstr "Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspect"
+msgstr "Zkontrolovat"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "{0} pages, page {1} of {2}"
+msgstr "Stránek: {0}, stránka {1} z {2}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Previous"
+msgstr "Předchozí"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Next"
+msgstr "Další"
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Another inspection is running. Try again in a moment."
+msgstr "Právě probíhá jiná kontrola. Zkuste to za chvíli."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Pages synchronized: {0} added, {1} updated, {2} removed."
+msgstr "Stránky synchronizovány: přidáno {0}, změněno {1}, odebráno {2}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "The page was inspected."
+msgstr "Stránka byla zkontrolována."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Pages inspected: {0}."
+msgstr "Zkontrolováno stránek: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "No page is waiting for an inspection."
+msgstr "Žádná stránka nečeká na kontrolu."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Google Search Console is not configured."
+msgstr "Google Search Console není nakonfigurovaná."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "The daily inspection limit has been reached (pages inspected: {0}). Inspections continue after the quota resets."
+msgstr "Denní limit kontrol je vyčerpaný (zkontrolováno stránek: {0}). Kontroly budou pokračovat po obnovení kvóty."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "The page is not tracked. Synchronize the pages first."
+msgstr "Stránka se nesleduje. Nejdřív synchronizujte stránky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Indexed"
+msgstr "V indexu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Not indexed (error)"
+msgstr "Mimo index (chyba)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Not indexed"
+msgstr "Mimo index"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Inspection failed"
+msgstr "Kontrola selhala"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Not inspected yet"
+msgstr "Zatím nezkontrolováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Unknown"
+msgstr "Neznámý stav"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Submitted and indexed"
+msgstr "Odesláno a indexováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Indexed, not submitted in sitemap"
+msgstr "Indexováno, neodesláno v sitemapě"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Indexed, though blocked by robots.txt"
+msgstr "Indexováno, přestože blokováno v robots.txt"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Page indexed without content"
+msgstr "Stránka indexována bez obsahu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Crawled - currently not indexed"
+msgstr "Procházeno – momentálně neindexováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Discovered - currently not indexed"
+msgstr "Objeveno – momentálně neindexováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Excluded by 'noindex' tag"
+msgstr "Vyloučeno značkou noindex"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Submitted URL marked 'noindex'"
+msgstr "Odeslaná adresa označená noindex"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Blocked by robots.txt"
+msgstr "Blokováno v robots.txt"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Blocked due to unauthorized request (401)"
+msgstr "Blokováno kvůli neoprávněnému požadavku (401)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Blocked due to access forbidden (403)"
+msgstr "Blokováno kvůli zakázanému přístupu (403)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Blocked due to other 4xx issue"
+msgstr "Blokováno kvůli jinému problému 4xx"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Not found (404)"
+msgstr "Nenalezeno (404)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Soft 404"
+msgstr "Soft 404"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Server error (5xx)"
+msgstr "Chyba serveru (5xx)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Redirect error"
+msgstr "Chyba přesměrování"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Page with redirect"
+msgstr "Stránka s přesměrováním"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Alternate page with proper canonical tag"
+msgstr "Alternativní stránka se správnou kanonickou značkou"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Duplicate without user-selected canonical"
+msgstr "Duplicitní stránka bez kanonické verze zvolené webem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Duplicate, Google chose different canonical than user"
+msgstr "Duplicitní, Google zvolil jinou kanonickou stránku než web"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Duplicate, submitted URL not selected as canonical"
+msgstr "Duplicitní, odeslaná adresa nebyla zvolena jako kanonická"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "URL is unknown to Google"
+msgstr "Google adresu nezná"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "The page addresses cannot be built: the Search Console property is a domain property and the base URL of the website is not set (Settings → General)."
+msgstr "Adresy stránek nejde sestavit: property v Search Console je typu doména a základní URL webu není nastavená (Nastavení → Obecné)."
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Google could not inspect the address. Check that it belongs to the Search Console property."
+msgstr "Google adresu nezkontroloval. Ověřte, že patří do property v Search Console."
+
+# Indexace – detail, důvody, panel a audit (feature PV.GoogleSearchConsoleModule.Indexing)
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Allowed"
+msgstr "Povoleno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Blocked by the noindex meta tag"
+msgstr "Blokováno meta značkou noindex"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Blocked by the X-Robots-Tag HTTP header"
+msgstr "Blokováno HTTP hlavičkou X-Robots-Tag"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Disallowed"
+msgstr "Zakázáno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Successful"
+msgstr "Úspěšné"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Unauthorized request (401)"
+msgstr "Neautorizovaný požadavek (401)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Access forbidden (403)"
+msgstr "Přístup zakázán (403)"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Other 4xx error"
+msgstr "Jiná chyba 4xx"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Internal crawl error"
+msgstr "Interní chyba procházení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Invalid URL"
+msgstr "Neplatná adresa URL"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Smartphone"
+msgstr "Chytrý telefon"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Desktop"
+msgstr "Počítač"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Valid"
+msgstr "Platné"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Valid with warnings"
+msgstr "Platné s varováními"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Invalid"
+msgstr "Neplatné"
+
+msgctxt "PV.GoogleSearchConsoleModule.Indexing.Services.IndexingTexts"
+msgid "Not detected"
+msgstr "Nezjištěno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._IndexingStatus"
+msgid "changed"
+msgstr "změněno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._IndexingStatus"
+msgid "Last crawl by Google: {0}"
+msgstr "Poslední procházení Googlem: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._IndexingStatus"
+msgid "Inspected: {0}"
+msgstr "Zkontrolováno: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._IndexingStatus"
+msgid "Google chose a different canonical address: {0}"
+msgstr "Google zvolil jinou kanonickou adresu: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Shared._IndexingStatus"
+msgid "Indexing detail"
+msgstr "Detail indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Indexing detail"
+msgstr "Detail indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Back to indexing"
+msgstr "Zpět na indexaci"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Edit content item"
+msgstr "Upravit položku obsahu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Open in Search Console"
+msgstr "Otevřít v Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Inspect again"
+msgstr "Zkontrolovat znovu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Status in Google"
+msgstr "Stav v Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "The page has not been inspected yet."
+msgstr "Stránka zatím nebyla zkontrolována."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Inspected"
+msgstr "Zkontrolováno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Indexing allowed"
+msgstr "Indexace povolena"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "robots.txt"
+msgstr "robots.txt"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Last crawl by Google"
+msgstr "Poslední procházení Googlem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Crawled as"
+msgstr "Procházeno jako"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Page fetch"
+msgstr "Stažení stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Canonical address"
+msgstr "Kanonická adresa"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Declared by the page"
+msgstr "Uvedená na stránce"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Chosen by Google"
+msgstr "Zvolená Googlem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Google considers another address to be the main version of this page. Check that the page is not a duplicate of the chosen address, and that internal links and the sitemap point to the address you want in search results."
+msgstr "Google považuje za hlavní verzi této stránky jinou adresu. Ověřte, že stránka není duplikátem zvolené adresy a že interní odkazy i sitemapa vedou na adresu, kterou chcete mít ve výsledcích vyhledávání."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Sitemaps"
+msgstr "Sitemapy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Google did not find the address in any sitemap."
+msgstr "Google adresu nenašel v žádné sitemapě."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Referring pages"
+msgstr "Odkazující stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Google does not report any page linking here."
+msgstr "Google neuvádí žádnou stránku, která sem odkazuje."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Rich results"
+msgstr "Rozšířené výsledky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Google did not detect any rich results on the page."
+msgstr "Google na stránce nenašel žádné rozšířené výsledky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Type"
+msgstr "Typ"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Items"
+msgstr "Položky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Errors"
+msgstr "Chyby"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Warnings"
+msgstr "Varování"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Issues"
+msgstr "Problémy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "Type names and issue texts come from Google in English."
+msgstr "Názvy typů a texty problémů posílá Google anglicky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Detail"
+msgid "The page is tracked since {0}. Last content change: {1}."
+msgstr "Stránka se sleduje od {0}. Poslední změna obsahu: {1}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Reasons by Google"
+msgstr "Důvody podle Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Inspected pages grouped by the coverage state that Google reported. Pages that are not indexed are listed first."
+msgstr "Zkontrolované stránky seskupené podle stavu pokrytí, který ohlásil Google. Stránky mimo index jsou uvedené jako první."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Only pages with the reason: {0}"
+msgstr "Jen stránky s důvodem: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Index"
+msgid "Clear the reason filter"
+msgstr "Zrušit filtr důvodu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.ContentPanel.Index"
+msgid "Indexing in Google"
+msgstr "Indexace v Googlu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Audit.Detail"
+msgid "Indexing in Google"
+msgstr "Indexace v Googlu"
+
+# Indexace – sitemapy (feature PV.GoogleSearchConsoleModule.Indexing)
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Allow submitting sitemaps to Search Console"
+msgstr "Povolit odesílání sitemap do Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.IndexingSettings.Edit"
+msgid "Only for the Submit buttons on the Sitemaps tab. The module then asks Google for write access, and the service account needs the Full permission (or ownership) in Search Console. Without it, the module only reads data."
+msgstr "Jen pro tlačítka Odeslat na záložce Sitemapy. Modul pak žádá Google o přístup k zápisu a servisní účet potřebuje v Search Console úplné oprávnění (nebo vlastnictví). Bez zaškrtnutí modul data jen čte."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing._Tabs"
+msgid "Pages"
+msgstr "Stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing._Tabs"
+msgid "Sitemaps"
+msgstr "Sitemapy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Sitemaps"
+msgstr "Sitemapy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Indexing"
+msgstr "Indexace"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "robots.txt"
+msgstr "robots.txt"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Search Console"
+msgstr "Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "default address"
+msgstr "výchozí adresa"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "sitemap index"
+msgstr "index sitemap"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The module compares the sitemaps of the website with the sitemaps submitted in Search Console and with the published pages it tracks. Sitemaps help Google find new and changed pages."
+msgstr "Modul porovná sitemapy webu se sitemapami odeslanými v Search Console a s publikovanými stránkami, které sleduje. Sitemapy pomáhají Googlu najít nové a změněné stránky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Google Search Console is not configured."
+msgstr "Google Search Console není nakonfigurovaná."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Settings"
+msgstr "Nastavení"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Last check: {0}."
+msgstr "Poslední kontrola: {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "never"
+msgstr "nikdy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The sitemaps are checked automatically once a day."
+msgstr "Sitemapy se kontrolují automaticky jednou denně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Automatic inspections are turned off; the sitemaps are checked only manually."
+msgstr "Automatická kontrola je vypnutá, sitemapy se kontrolují jen ručně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Inspections are running right now."
+msgstr "Právě probíhají kontroly."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Check sitemaps"
+msgstr "Zkontrolovat sitemapy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The sitemaps have not been checked yet."
+msgstr "Sitemapy zatím nebyly zkontrolovány."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The sitemaps from Search Console could not be loaded:"
+msgstr "Sitemapy ze Search Console se nepodařilo načíst:"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Sitemaps in Search Console"
+msgstr "Sitemapy v Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "No sitemap is submitted in Search Console."
+msgstr "V Search Console není odeslaná žádná sitemapa."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The list is not available."
+msgstr "Seznam není k dispozici."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Sitemap"
+msgstr "Sitemapa"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Submitted"
+msgstr "Odesláno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Downloaded by Google"
+msgstr "Staženo Googlem"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Addresses"
+msgstr "Adresy"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Errors"
+msgstr "Chyby"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Warnings"
+msgstr "Varování"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "index"
+msgstr "index"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "waiting for Google"
+msgstr "čeká na Google"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Submit again"
+msgstr "Odeslat znovu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Errors and warnings are described in Search Console (Indexing → Sitemaps)."
+msgstr "Chyby a varování jsou popsané v Search Console (Indexování → Soubory Sitemap)."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Sitemaps of the website"
+msgstr "Sitemapy webu"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Found in robots.txt (Orchard Core lists the sitemaps of the Sitemaps module there) and in Search Console; without them, sitemap.xml is tried."
+msgstr "Nalezené v robots.txt (Orchard Core tam uvádí sitemapy modulu Sitemaps) a v Search Console; bez nich se zkusí sitemap.xml."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Found in"
+msgstr "Nalezeno v"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Result"
+msgstr "Výsledek"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "In Search Console"
+msgstr "V Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Could not be downloaded"
+msgstr "Nepodařilo se stáhnout"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "HTTP {0}"
+msgstr "HTTP {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Empty or invalid"
+msgstr "Prázdná nebo neplatná"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Index of {0} sitemaps"
+msgstr "Index, počet sitemap: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "{0} addresses"
+msgstr "Adres: {0}"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "submitted"
+msgstr "odesláno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "through the index"
+msgstr "přes index"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "not submitted"
+msgstr "neodesláno"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Submit to Search Console"
+msgstr "Odeslat do Search Console"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The limit of sitemap files or addresses was reached; the comparison is incomplete."
+msgstr "Kontrola narazila na limit počtu sitemap nebo adres, porovnání je neúplné."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "A sitemap that is not submitted can be submitted in Search Console, or here after allowing it in the settings."
+msgstr "Neodeslanou sitemapu odešlete v Search Console, nebo tady po povolení v nastavení."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Comparison with tracked pages"
+msgstr "Porovnání se sledovanými stránkami"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "No address could be read from the sitemaps of the website, so the comparison was not made."
+msgstr "Ze sitemap webu se nepodařilo načíst žádnou adresu, porovnání proto neproběhlo."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Tracked pages"
+msgstr "Sledované stránky"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Addresses in sitemaps"
+msgstr "Adresy ve sitemapách"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Missing from sitemaps"
+msgstr "Chybí ve sitemapách"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Only in sitemaps"
+msgstr "Jen ve sitemapách"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "{0} addresses in the sitemaps have a different host or scheme than the website, for example {1}. Google ignores sitemap addresses outside the property."
+msgstr "Adres ve sitemapách s jiným hostem nebo schématem, než má web: {0}, například {1}. Adresy mimo property Google ve sitemapě ignoruje."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Published pages missing from sitemaps ({0})"
+msgstr "Publikované stránky, které chybí ve sitemapách ({0})"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Google can still find these pages through links, but a sitemap speeds it up. Check the sitemap settings (for example the content types included in the sitemap), or exclude the page from search on purpose."
+msgstr "Google tyto stránky najde i přes odkazy, sitemapa to ale urychlí. Zkontrolujte nastavení sitemapy (například typy obsahu zahrnuté do sitemapy), pokud stránku nevynecháváte záměrně."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Edit"
+msgstr "Upravit"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Showing the first {0}."
+msgstr "Zobrazeno prvních {0}."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "Sitemap addresses that are not tracked pages ({0})"
+msgstr "Adresy ze sitemap, které nejsou sledované stránky ({0})"
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "These can be pages without their own address (lists, other modules) or addresses of deleted or unpublished content. Addresses of content that no longer exists should not be in the sitemap."
+msgstr "Mohou to být stránky bez vlastní adresy (seznamy, jiné moduly) nebo adresy smazaného či nepublikovaného obsahu. Adresy obsahu, který už neexistuje, do sitemapy nepatří."
+
+msgctxt "PV.GoogleSearchConsoleModule.Views.Indexing.Sitemaps"
+msgid "The sitemaps contain exactly the tracked pages."
+msgstr "Sitemapy obsahují právě sledované stránky."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Google did not return the list of sitemaps. Try again later."
+msgstr "Google nevrátil seznam sitemap. Zkuste to později."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "The sitemaps were checked."
+msgstr "Sitemapy jsou zkontrolované."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "The sitemap was submitted to Search Console. Google processes it within a few days."
+msgstr "Sitemapa byla odeslána do Search Console. Google ji zpracuje během několika dní."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Submitting sitemaps is not allowed in the settings."
+msgstr "Odesílání sitemap není v nastavení povolené."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "The sitemap is not among the checked sitemaps. Check the sitemaps again first."
+msgstr "Sitemapa není mezi zkontrolovanými sitemapami. Nejdřív sitemapy znovu zkontrolujte."
+
+msgctxt "PV.GoogleSearchConsoleModule.Controllers.IndexingController"
+msgid "Google refused the sitemap. The service account needs the Full permission (or ownership) in Search Console, and the sitemap must belong to the property."
+msgstr "Google sitemapu odmítl. Servisní účet potřebuje v Search Console úplné oprávnění (nebo vlastnictví) a sitemapa musí patřit do property."

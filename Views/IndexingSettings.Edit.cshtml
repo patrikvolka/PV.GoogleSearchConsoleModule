@@ -1,0 +1,43 @@
+@model PV.GoogleSearchConsoleModule.Indexing.Models.IndexingSettingsViewModel
+@using PV.GoogleSearchConsoleModule.Indexing.Models
+@*
+    Editor nastavení kontroly indexace (IndexingSettingsDisplayDriver) pod nastavením Google Search Console.
+*@
+
+<div class="mt-5" data-gsc-indexing-settings>
+    <h3 class="h5 border-bottom pb-2 mb-3">@T["Indexing"]</h3>
+
+    <div class="mb-4">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.AutoInspect, new { @class = "form-check-input" })
+            <label asp-for="AutoInspect" class="form-check-label">@T["Inspect pages automatically"]</label>
+        </div>
+        <div class="form-text">@T["The published pages with an address are inspected in the background, new and changed pages first. Without it, pages are inspected only with the Inspect now button."]</div>
+    </div>
+
+    <div class="row g-3 mb-2">
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="DailyLimit" class="form-label">@T["Inspections per day"]</label>
+            @Html.TextBoxFor(m => m.DailyLimit, new { @class = "form-control", type = "number", min = 1, max = IndexingSettings.GoogleDailyQuota })
+            @Html.ValidationMessageFor(m => m.DailyLimit, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="RecheckDays" class="form-label">@T["Inspect again after (days)"]</label>
+            @Html.TextBoxFor(m => m.RecheckDays, new { @class = "form-control", type = "number", min = 1, max = IndexingSettings.MaxRecheckDays })
+            @Html.ValidationMessageFor(m => m.RecheckDays, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="form-text mb-4">
+        @T["The URL Inspection API allows {0} inspections per day for one property, shared by all tools that use the API for the same property. If you use other such tools, leave part of the quota for them.", IndexingSettings.GoogleDailyQuota.ToString("N0")]
+    </div>
+
+    <div class="mb-4">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.AllowSitemapSubmit, new { @class = "form-check-input" })
+            <label asp-for="AllowSitemapSubmit" class="form-check-label">@T["Allow submitting sitemaps to Search Console"]</label>
+        </div>
+        <div class="form-text">@T["Only for the Submit buttons on the Sitemaps tab. The module then asks Google for write access, and the service account needs the Full permission (or ownership) in Search Console. Without it, the module only reads data."]</div>
+    </div>
+
+    <a href="@Url.Action("Index", "Indexing", new { area = "PV.GoogleSearchConsoleModule" })" class="btn btn-outline-primary">@T["Open indexing"]</a>
+</div>

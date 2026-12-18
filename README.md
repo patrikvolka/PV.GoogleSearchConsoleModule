@@ -10,9 +10,12 @@ comparison with the previous period and year over year, cannibalization) and sho
 query, optionally also in a panel of the content editor. It reads the data through the Search Analytics API (`Google.Apis.SearchConsole.v1`, REST) using a service account. It
 offers an admin dashboard, optional Admin Dashboard widgets and settings on the standard Orchard Core Settings page.
 The optional SEO audit feature crawls the website with its own crawler, stores the status and SEO data of the pages
-and evaluates them against rules (findings and a score).
+and evaluates them against rules (findings and a score). The optional indexing feature keeps checking through the URL
+Inspection API whether the published pages are in the Google index and compares the sitemaps of the website with
+Search Console.
 
-The module only reads data. It never changes anything in Search Console and never submits pages to Google.
+The module only reads data. It never changes anything in Search Console and never submits pages to Google. The only
+exception is the optional sitemap submission, which has to be allowed explicitly in the settings.
 
 A non-technical guide for site administrators is in [GUIDE.md](GUIDE.md) (Czech: [NAVOD.md](NAVOD.md)).
 
@@ -34,7 +37,8 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 3. Build and run the application.
 4. In the admin, enable the feature "Google Search Console Dashboard" in **Configuration → Features**, and optionally
    "Google Search Console – widgety dashboardu" (dashboard widgets), "Google Search Console – panel v editoru obsahu"
-   (content editor panel) and "Google Search Console – SEO audit webu" (website SEO audit).
+   (content editor panel), "Google Search Console – SEO audit webu" (website SEO audit) and
+   "Google Search Console – indexace" (indexing).
 5. Optional: for the Czech admin UI, copy `Localization/cs/PV.GoogleSearchConsoleModule.cs.po` to the
    `Localization/cs/` folder of your host application.
 6. The Google-side setup and the admin settings are described in [GUIDE.md](GUIDE.md).
@@ -51,8 +55,10 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 | Dependencies | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents` |
 | Feature `PV.GoogleSearchConsoleModule.Audit` | "Google Search Console – SEO audit webu". Crawls the website, records the status and SEO data of the pages, evaluates rules and a score. |
 | Dependencies | `PV.GoogleSearchConsoleModule` |
+| Feature `PV.GoogleSearchConsoleModule.Indexing` | "Google Search Console – indexace". Checks the published pages with the URL Inspection API (daily quota, priority queue) and compares the sitemaps of the website with Search Console. |
+| Dependencies | `PV.GoogleSearchConsoleModule`, `OrchardCore.Contents`, `OrchardCore.Autoroute` |
 | License | MIT, no license key |
-| NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
+| NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
 
 The module version matches the Orchard Core version it targets (`<Version>` in the csproj, `Version` in
 `Manifest.cs`, `ModuleVersion` of the resources).
@@ -69,7 +75,7 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 
 | Path | Contents |
 | --- | --- |
-| `Manifest.cs` | module, main feature and the widget, content editor panel and SEO audit features |
+| `Manifest.cs` | module, main feature and the widget, content editor panel, SEO audit and indexing features |
 | `Startup.cs` | registration of the main feature services, site display driver, resources, menu and permissions |
 | `Permissions.cs` | `ManageGoogleSearchConsole`, `ViewGoogleSearchConsole` (section 9) |
 | `AdminMenu.cs` | menu items Tools → Analytics and Settings → Integrations |
@@ -126,6 +132,14 @@ OrchardCore.AdminDashboard and OrchardCore.Contents to be enabled, and everyone 
 | `Controllers/AuditController.cs` | SEO audit pages, start, stop, progress, findings, address detail, re-evaluation |
 | `Views/SeoAuditSettings.Edit.cshtml` | SEO audit section on the settings page |
 | `Views/Audit/Index.cshtml`, `Run.cshtml`, `Issue.cshtml`, `Detail.cshtml` | list of runs, run results (findings and addresses), pages with a rule finding, address detail |
+| `Indexing/` | indexing feature: `IndexingStartup` (+ `IndexingConstants`), `IndexingMigrations`, `IndexingBackgroundTask`, `IndexingSettingsDisplayDriver`, `IndexingAdminMenu` |
+| `Indexing/Models/` | `IndexingSettings` (+ view model), `IndexingPage` (+ `IndexingInspection`, `IndexingRichResult`, `IndexingPriority`), `IndexingState`, `IndexingSitemapReport` (+ `IndexingGoogleSitemap`, `IndexingSiteSitemap`, `IndexingSitemapSource`, `IndexingSitemapPage`) |
+| `Indexing/Indexes/IndexingPageIndex.cs` | `IndexingPageIndex` and its provider |
+| `Indexing/Services/` | API client (`UrlInspectionClient`), quota (`IndexingQuota`), addresses (`IndexingAddressBuilder`), synchronization (`IndexingPageSync`), inspections (`IndexingInspector`, `IndexingCoordinator`), queries (`IndexingQueryService`), texts (`IndexingTexts`), sitemaps (`IndexingSitemapService`) |
+| `Controllers/IndexingController.cs` | indexing overview, detail, manual inspection, synchronization, sitemaps |
+| `Views/IndexingSettings.Edit.cshtml`, `Views/Indexing/Index.cshtml`, `Views/Indexing/Detail.cshtml` | indexing section on the settings page, indexing overview, detail of a tracked page |
+| `Views/Indexing/Sitemaps.cshtml`, `Views/Indexing/_Tabs.cshtml` | Sitemaps tab, indexing tabs |
+| `Views/Shared/_IndexingStatus.cshtml` | indexing status of one page (editor panel, audit address detail) |
 | `Views/Admin/_OverviewChart.cshtml` | trend chart (dashboard and detail) |
 | `Views/Admin/_Toolbar.cshtml` | tabs and filter (period, search type, brand, fresh data, comparison mode) |
 | `Views/Admin/_FilterNotice.cshtml` | notices about the brand filter and fresh data |
@@ -246,7 +260,9 @@ key, so the OAuth token is reused as well. A new client is created only after th
 `SemaphoreSlim`, and the client and fingerprint live in one immutable record. A replaced client is not disposed
 (running requests may still use it); the current one is disposed when the tenant shuts down. Credentials are loaded
 through `CredentialFactory.FromJson<ServiceAccountCredential>` with the `webmasters.readonly` scope: only a service
-account key is accepted. `ApplicationName` is `PV.GoogleSearchConsoleModule`.
+account key is accepted. `ApplicationName` is `PV.GoogleSearchConsoleModule`. `GetWriteClientAsync` returns a separately
+cached client with the `webmasters` (write) scope; only the sitemap submission uses it (Indexing feature, explicitly
+allowed in the settings), all other calls stay read-only.
 
 ### Generic query (`QueryRowsAsync`)
 
@@ -443,6 +459,9 @@ without a prefix. The result is shown as a toast with the same markup TheAdmin u
   feature they are not registered) and looks the page up as the address path on the host of the audit start address,
   then as the address itself. An error while reading the findings is only logged; the Search Console data is still
   shown.
+- With the Indexing feature enabled, the panel shows the indexing status of the item (`SearchConsoleContentPanelData.Indexing`,
+  `IndexingQueryService` optionally from `RequestServices`, looked up by `ContentItemId`) through the shared partial
+  `_IndexingStatus` with `ViewData["NewWindow"] = true`. An error is only logged.
 - Links from the panel (page detail, query detail, dashboard) open in a new window so that unsaved changes in the
   editor are not lost.
 
@@ -575,6 +594,114 @@ Console → SEO audit** (`SeoAuditAdminMenu` uses `IStringLocalizer<AdminMenu>` 
   taken optionally from `RequestServices`). The button leads to `OrchardCore.Contents/Admin/Edit` in a new window; the
   editor checks the edit permission.
 
+### Indexing (`Indexing` feature)
+
+Continuous check of the published pages through the URL Inspection API (`urlInspection.index.inspect`, the
+`webmasters.readonly` scope, the same client as Search Analytics). The module only reads and never requests indexing;
+the only exception is the optional sitemap submission (see Sitemaps below).
+
+**Settings** (`IndexingSettings` in site settings, editor `IndexingSettingsDisplayDriver` in the
+`googlesearchconsole` group, shape `IndexingSettings_Edit` in `Content:15`, Manage permission):
+
+| Property | Default | Range / meaning |
+| --- | --- | --- |
+| `AutoInspect` | `false` | inspect in the background; without it only manual runs |
+| `DailyLimit` | 500 | 1–2,000 (`GoogleDailyQuota`, Google's limit per property and day) |
+| `RecheckDays` | 30 | 1–180, re-inspection interval |
+| `AllowSitemapSubmit` | `false` | allows the sitemap submission (`sitemaps.submit`, the `webmasters` scope, a service account with the Full permission) |
+
+**Data** (YesSql, migrations `IndexingMigrations`):
+
+- `IndexingPage` – one document per content item: `ContentItemId`, type, name, `Url`, `ContentChangedUtc` (max of
+  `ModifiedUtc` and `PublishedUtc` of the published version), `Priority` (`New`, `Changed`, `Regular`),
+  `LastInspectedUtc`, `LastError` (name of the `GoogleSearchConsoleErrorKind` for an error of this address only) and
+  `Result` (`IndexingInspection`: verdict, `coverageState`, `indexingState`, `robotsTxtState`, `pageFetchState`,
+  `crawledAs`, last crawl, Google and user canonical, sitemaps, referring URLs, rich results with error and warning
+  counts, link to Search Console). Lists have at most 20 items. `Id` is the document Id (required by YesSql).
+- `IndexingPageIndex` (`ContentItemId`, `Url`, `DisplayText`, `Priority`, `LastInspectedUtc`, `Verdict`,
+  `CoverageState` (at most 150 characters, English from the API), `HasError`) with the database indexes
+  `IDX_IndexingPage_Queue` (priority, last inspection) and `IDX_IndexingPage_ContentItemId`. The `LastInspectedUtc`
+  column is not nullable: a page never inspected has `NeverInspected` (2000-01-01), so that the queue queries compare
+  values only. Migration 2 (`UpdateFrom1Async`) added the `CoverageState` column; existing documents are re-indexed at
+  the next synchronization (`IndexingState.IndexVersion < CurrentIndexVersion` → save all documents, then set
+  `IndexVersion`). Increase `CurrentIndexVersion` with the next index change.
+- `IndexingState` – a single document (no index, `Query<IndexingState>()`): quota day (`yyyy-MM-dd` in Pacific time),
+  `QuotaUsed`, `QuotaBlockedUntilUtc`, `LastSyncUtc`, `LastRunUtc`, `LastError` (+ time).
+- `IndexingSitemapReport` – a single document (no index): check time, `GoogleError`, `GoogleSitemaps`
+  (`IndexingGoogleSitemap` from `sitemaps.list`: path, type, index, pending, submitted, downloaded, errors, warnings,
+  total submitted addresses), `SiteSitemaps` (`IndexingSiteSitemap`: address, source `IndexingSitemapSource`, HTTP
+  status, index, address count) and the comparison (counts, `Missing` as `IndexingSitemapPage`, `NotTracked`, both
+  lists at most 500, addresses with a different host or scheme). No migration (a document without an index).
+
+**Synchronization** (`IndexingPageSync`): `AutoroutePartIndex` (`Published`, no `ContainedContentItemId`, non-empty
+path) + the home page from `ISite.HomeRoute["contentItemId"]`, data from `ContentItemIndex` (`Published`, `IsIn` in
+batches of 500). `IndexingAddressBuilder` builds the address without an HTTP request: path = path of `ISite.BaseUrl`
+(tenant prefix) + Autoroute path, home page `/`, host and scheme from the property (`SearchConsolePageAddress.Create`),
+the result percent-encoded. Without the site base URL a URL-prefix property is enough; for `sc-domain:` it is the
+`BaseUrlMissing` error. Address change → `New`, new publication after the last inspection → `Changed`, unpublished
+item → the document is deleted. Documents are processed in two passes (Ids, then `GetAsync` in batches of 500)
+because they are deleted during the pass.
+
+**Inspections** (`IndexingInspector`):
+
+- Queue: `Priority < Regular`, or `LastInspectedUtc` older than `RecheckDays`, or an error older than 1 day; ordered by
+  priority and the oldest inspection.
+- `IndexingBackgroundTask` (every 10 min, only with `AutoInspect`): synchronization at most once an hour, then
+  `ceil(DailyLimit / 144)` inspections (`IndexingQuota.GetPerRunAllowance`), so that the limit is spread over the day.
+- Manual `RunNow`: synchronization and up to 20 inspections (`ManualBatchSize`) even with automation off; `Inspect`
+  of a single page. Both within the daily limit.
+- Quota: the day in Pacific time (`SearchConsoleDateRange.DataTimeZone`), the counter in the state. A `QuotaExceeded`
+  response blocks inspections until the next Pacific midnight (`GetNextReset`).
+- Errors: `Unknown` (typically an address outside the property) is recorded on the page and the run continues;
+  `InvalidCredentials`, `ApiNotEnabled`, `PermissionDenied`, `NotConfigured`, `Unavailable` stop the batch and are
+  stored in the state (the overview shows them). A successful inspection clears the error in the state.
+- A 500 ms pause between inspections (Google allows 600 per minute). The response language is fixed to `en-US` so that
+  the coverage state can be translated in the `.po` file (`IndexingTexts.GetCoverageState`; an unknown state is shown
+  in English).
+- `IndexingCoordinator` (tenant singleton, `SemaphoreSlim`) alternates the background task and manual actions; the
+  task does not wait, a manual action waits at most 30 s.
+
+**Administration** – `IndexingController` (`[Admin]`, `Indexing` feature), menu **Tools → Analytics → Google Search
+Console → Indexing** (`IndexingAdminMenu`, position 6):
+
+| Action | Description |
+| --- | --- |
+| `Index(filter, q, reason, p)` | quota state and the last error, counts by status (`IndexingSummary`), groups by coverage state (`GetReasonsAsync`: index rows only, grouped in memory, not indexed first, then by count), list of pages with the `IndexingPageFilter` filter, reason filter (`CoverageState`), search in address and name and paging by 50 (View) |
+| `Detail(contentItemId)` | the full result of the last inspection: status, `indexingState`, `robotsTxtState`, `pageFetchState`, `crawledAs`, user and Google canonical with a mismatch warning (`IndexingTexts.HasCanonicalMismatch`: Google canonical against the user canonical, without it against the page address; compared regardless of the letter case of the scheme and host and of a trailing slash), sitemaps, referring URLs, rich results; the inspect button only with Manage, configuration and remaining quota. Untracked item → 404 |
+| `RunNow` | POST with antiforgery, Manage; synchronization and an inspection batch |
+| `Sync` | POST with antiforgery, Manage; synchronization only |
+| `Inspect(contentItemId, filter, q, reason, p, toDetail)` | POST with antiforgery, Manage; inspection of one page, back to the same filter or to the detail (`toDetail`) |
+| `Sitemaps` | Sitemaps tab: report of the last check (View, `IndexingSitemapsViewModel`) |
+| `RefreshSitemaps` | POST with antiforgery, Manage; sitemap check |
+| `SubmitSitemap(url)` | POST with antiforgery, Manage; sitemap submission (only with `AllowSitemapSubmit`) |
+
+The Pages / Sitemaps tabs are rendered by `Views/Indexing/_Tabs.cshtml` (model = name of the active action).
+
+**Sitemaps** (`IndexingSitemapService`, scoped):
+
+- The check (`RefreshNowAsync` manually, `RunScheduledAsync` from `IndexingBackgroundTask` once per `RefreshInterval`
+  = 1 day, only with `AutoInspect`) runs under `IndexingCoordinator`. It does not use the URL Inspection API quota.
+- Search Console: `sitemaps.list` (read-only client); an error is stored in `GoogleError` and the website check
+  continues.
+- Website: the home page address from `IndexingAddressBuilder` (without it `BaseUrlMissing`). Sitemap sources:
+  `Sitemap:` lines in `/robots.txt` at the host root (OrchardCore.Sitemaps lists its sitemaps there), Search Console
+  sitemaps on the same host, and without a robots.txt entry `sitemap.xml` next to the home page (tenant prefix).
+  Sitemap indexes are expanded; at most 50 files and 100,000 addresses (`LimitReached`). `.gz` files are decompressed.
+  `SitemapParser` and `RobotsTxtRules` are shared with the SEO audit (no dependency on the Audit feature). Named HTTP
+  client `IndexingSitemapService.HttpClientName` (timeout 30 s, redirects allowed, decompression).
+- Comparison with the tracked pages from `IndexingPageIndex` only (`QueryIndex`). Key = path without percent-encoding
+  and trailing slash + query, case-insensitive; scheme and host are not compared, addresses with a different host or
+  scheme than the home page are counted separately.
+- Submission (`SubmitAsync`): only with `AllowSitemapSubmit`, only an address from the last report (a website sitemap
+  that does not come from an index, or an already submitted sitemap), `sitemaps.submit` through `GetWriteClientAsync`;
+  then the Search Console list is refreshed. `PermissionDenied` has its own message (Full permission).
+
+The indexing status of one page is rendered by the shared partial `Views/Shared/_IndexingStatus.cshtml` (model
+`IndexingPage`, `@inject IndexingTexts`, so it may be rendered only with the feature enabled). It is used by the content
+editor panel and the SEO audit address detail (`Views/Audit/Detail.cshtml`: the service optionally from
+`Context.RequestServices`, only when `SeoAuditContentLocator` finds the item). The indexing overview links from the page
+name to `Detail`.
+
 ### Country and device names
 
 Search Console returns devices as `DESKTOP`/`MOBILE`/`TABLET` and countries as lowercase ISO 3166-1 alpha-3 codes
@@ -610,14 +737,14 @@ moving to another Chart.js version, replace the local file, the CDN URL and the 
 
 | Permission | UI name | Protects |
 | --- | --- | --- |
-| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit |
-| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results; implied by Manage |
+| `ManageGoogleSearchConsole` | Spravovat Google Search Console | settings editor (including the SEO audit), connection test, settings link in the widget, starting, stopping and re-evaluating the SEO audit, manual inspection and synchronization of indexing, sitemap check and submission |
+| `ViewGoogleSearchConsole` | Zobrazit Google Search Console | dashboard, opportunities, comparison, cannibalization, detail, `GetDashboardData`, widget, content editor panel, SEO audit overview and results, indexing overview, detail and sitemaps; implied by Manage |
 
 Both are granted to the Administrator stereotype. `View` is implied by `Manage` (`ImpliedBy`): whoever may manage the
 settings may also see the data. The Settings page is additionally guarded by Orchard Core's own settings-group
 permission; `ManageGoogleSearchConsole` alone is not enough to open it.
 
-Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit** (the last one only with the Audit feature) and **Settings → Integrations → Google Search Console**
+Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunities / Comparison / Cannibalization / SEO audit / Indexing** (the last two only with the Audit or Indexing feature) and **Settings → Integrations → Google Search Console**
 (icon from `NavigationItemText-googleSearchConsoleSettings.Id.cshtml`).
 
 ## 10. Known limitations and decisions
@@ -655,6 +782,19 @@ Menu: **Tools → Analytics → Google Search Console → Dashboard / Opportunit
   module. It looks up current routes, so after an address change it no longer finds the old address from the run.
 - The editor panel shows findings only from the latest evaluated run; an item the audit did not visit (limit,
   outside links and the sitemap) has no findings.
+- Indexing: the lock and the quota counter live on one server; on multiple servers the inspections may overlap and the
+  module's daily limit may be exceeded (Google then returns `QuotaExceeded`). Google's quota is shared by all tools
+  calling the API for the same property; the module does not know about their usage.
+- Indexing tracks only published items with Autoroute and the home page; addresses of other modules (lists, pages with
+  a custom route) are not tracked. The address is built from the site base URL and the path without `IUrlHelper`, so
+  custom route changes (e.g. a different prefix) are not known.
+- Google's coverage state is translated only for known texts; Google may change the texts without notice.
+- The sitemap check downloads the website's own sitemaps at the public address, so the server must be able to connect
+  to itself (this fails behind some proxies or on a development computer). The comparison sees only sitemaps from
+  robots.txt, Search Console and `sitemap.xml`, at most 50 files and 100,000 addresses; text sitemaps and RSS are not
+  read.
+- The sitemap submission requests the `webmasters` (write) scope; the service account needs the Full permission in
+  Search Console.
 - UI texts are English `msgid`s with a Czech translation, but feature names and descriptions, permission descriptions
   and log messages are in Czech.
 
@@ -678,7 +818,11 @@ Czech translation: `Localization/cs/PV.GoogleSearchConsoleModule.cs.po`. To use 
 - `…Audit.SeoAuditSettingsDisplayDriver`, `…Controllers.AuditController`, `…Views.SeoAuditSettings.Edit`,
   `…Views.Audit.Index`, `…Views.Audit.Run`, `…Views.Audit.Issue`, `…Views.Audit.Detail`, `…Audit.Services.SeoAuditRuleTexts`
   (rule names and recommendations), `…Audit.Services.SeoAuditCsvExporter` (CSV header) – SEO audit; the menu item is
-  in the `…AdminMenu` context; findings in the editor panel are in `…Views.ContentPanel.Index`.
+  in the `…AdminMenu` context; findings in the editor panel are in `…Views.ContentPanel.Index`,
+- `…Views.IndexingSettings.Edit`, `…Views.Indexing.Index`, `…Views.Indexing.Detail`, `…Views.Indexing.Sitemaps`,
+  `…Views.Indexing._Tabs`, `…Views.Shared._IndexingStatus`, `…Controllers.IndexingController`,
+  `…Indexing.Services.IndexingTexts` (statuses, coverage states and URL Inspection API enum values) – indexing; the
+  menu item is in `…AdminMenu`, the heading "Indexing in Google" in `…Views.ContentPanel.Index` and `…Views.Audit.Detail`.
 
 The same text used in two types or views needs two entries in the `.po` file (one per context).
 
@@ -721,3 +865,21 @@ The module runs inside a host application (section 0). There are no test project
     CSV export (all findings and a single rule) in Excel: columns, diacritics. The **Edit** button for a page with
     Autoroute and for the home page opens the editor. Content editor panel: SEO audit section with findings and
     the page score.
+12. Enable the "Google Search Console – indexace" feature. In the settings, the Indexing section (limit, interval,
+    automation). **Tools → Analytics → Google Search Console → Indexing**: **Synchronize pages** (notification with
+    counts, the list of published pages with Autoroute and the home page), **Inspect now** (up to 20 pages, status and
+    coverage state, last crawl, link to Search Console, quota counter). **Inspect** for a single page. Editing and
+    publishing a page: after synchronization the "changed" badge. A foreign property or an invalid key: a red message
+    at the top. With automation on, inspections within the limit are added after 10 minutes.
+13. Indexing detail and reasons: the "Reasons by Google" card (counts, not indexed first), clicking a reason filters
+    the list, "Clear the reason filter". Clicking a page name → detail (status, canonical, sitemaps, referring pages,
+    rich results), **Inspect again** returns to the detail. A page with a canonical to another address: a warning in
+    the detail and in the panel. Content editor panel of a tracked page: the "Indexing in Google" section, the detail
+    in a new window. SEO audit address detail for a page with Autoroute: the "Indexing in Google" card. With the
+    Indexing feature disabled: the panel and the audit without the section, no error.
+14. The **Sitemaps** tab: **Check sitemaps** (notification), the Search Console list (dates, counts, errors), website
+    sitemaps from robots.txt (OrchardCore.Sitemaps enabled) with address counts, comparison (a page excluded from the
+    sitemap appears in "Missing from sitemaps"). Without allowing submission there are no Submit buttons. After
+    checking **Allow submitting sitemaps** and with the Full permission: **Submit to Search Console** for a sitemap
+    that is not submitted (then the "submitted" badge); with the Restricted permission the message "Google refused the
+    sitemap".

@@ -11,11 +11,12 @@ Modul **Google Search Console Dashboard** zobrazuje přímo v administraci, jak 
 - co se změnilo proti předchozímu období nebo proti loňsku: které dotazy a stránky rostou, klesají, přibyly nebo zmizely,
 - na které dotazy se zobrazuje víc stránek webu najednou a navzájem si konkurují (kanibalizace),
 - podrobnosti o jedné stránce nebo jednom dotazu,
-- jak web vidí robot a co na stránkách opravit: nefunkční stránky a odkazy, titulky, popisy, nadpisy, strukturovaná data a skóre webu (SEO audit).
+- jak web vidí robot a co na stránkách opravit: nefunkční stránky a odkazy, titulky, popisy, nadpisy, strukturovaná data a skóre webu (SEO audit),
+- které publikované stránky má Google v indexu a proč ostatní ne (indexace).
 
 Volitelně umí tato data ukázat i jako widgety na úvodní stránce administrace a přímo v editoru stránky, kterou právě upravujete.
 
-Modul data jen čte. Nic v Search Console nemění a neodesílá do Googlu žádné stránky.
+Modul data jen čte. Nic v Search Console nemění a neodesílá do Googlu žádné stránky. Jedinou výjimkou je odeslání sitemapy, které musíte v nastavení výslovně povolit (kapitola 11).
 
 Technické podrobnosti pro vývojáře jsou v [README.cs.md](README.cs.md).
 
@@ -25,10 +26,10 @@ Technické podrobnosti pro vývojáře jsou v [README.cs.md](README.cs.md).
 
 Budete potřebovat:
 
-- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 13),
+- přístup do administrace webu s rolí **Administrator** (nebo s oprávněními popsanými v kapitole 14),
 - web ověřený v **Google Search Console** a v něm oprávnění **Vlastník**, abyste mohli přidat přístup pro web,
 - Google účet s přístupem do **Google Cloud Console**,
-- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu** a pro procházení webu **Google Search Console – SEO audit webu**.
+- zapnutý modul **Google Search Console Dashboard** v **Konfigurace → Funkce** (Features). Pro widgety na úvodní stránce zapněte také **Google Search Console – widgety dashboardu**, pro panel v editoru obsahu **Google Search Console – panel v editoru obsahu** pro procházení webu **Google Search Console – SEO audit webu** a pro kontrolu indexace **Google Search Console – indexace**.
 
 Modul je zdarma (licence MIT) a nevyžaduje licenční klíč.
 
@@ -52,7 +53,7 @@ Pokud už máte servisní účet pro jinou službu Googlu (třeba Google Analyti
 
 1. V [Google Search Console](https://search.google.com/search-console) vyberte vlevo nahoře svůj web (property).
 2. Otevřete **Nastavení → Uživatelé a oprávnění** a klikněte na **Přidat uživatele**.
-3. Zadejte e-mail servisního účtu z kroku 1 a oprávnění **Omezené** (stačí pro čtení dat) nebo **Úplné**.
+3. Zadejte e-mail servisního účtu z kroku 1 a oprávnění **Omezené** (stačí pro čtení dat) nebo **Úplné**. Úplné oprávnění je potřeba jen pro odesílání sitemap z modulu (kapitola 11).
 
 ### Krok 3: adresa property
 
@@ -86,7 +87,7 @@ Po uložení se klíč uloží **šifrovaně** a už se nikdy nezobrazí. Místo
 ### Otestování a uložení
 
 - **Otestovat připojení** vyzkouší hodnoty, které jsou právě ve formuláři. Nemusíte je nejdřív ukládat. Výsledek se zobrazí jako vyskakovací zpráva, stejně jako ostatní zprávy administrace.
-- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 14).
+- **Uložit** nastavení uloží. Když je modul zapnutý, web hned vyzkouší i připojení a zobrazí výsledek: zelenou zprávu **Připojení k Google Search Console je funkční**, nebo žlutou zprávu s popisem problému (kapitola 15).
 - Když je některé pole vyplněné špatně, zobrazí se pod ním červená chyba a **nic se neuloží**. Klíč v takovém případě vložte znovu, z bezpečnostních důvodů se do formuláře nevrací.
 - Tlačítko **Zobrazit přehled** otevře přehled dat.
 
@@ -231,7 +232,9 @@ Panel ukazuje data **publikované** verze stránky a její veřejné adresy. Dat
 
 Když je zapnutý i **SEO audit** (kapitola 10), panel pod daty Search Console ukáže výsledek posledního vyhodnoceného auditu pro tuto stránku: skóre stránky a seznam nálezů se závažností (například chybějící meta popis nebo obrázky bez alternativního textu). Tlačítko **Detail v auditu** otevře podrobnosti v novém okně. Pokud audit stránku neprošel, sekce se nezobrazí.
 
-Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 13).
+Když je zapnutá i **indexace** (kapitola 11), panel ukáže sekci **Indexace v Googlu**: zda je stránka v indexu, stav podle Googlu, kdy ji Google naposledy procházel a kdy ji modul zkontroloval, a upozornění, když Google zvolil jinou kanonickou adresu. Tlačítko **Detail indexace** otevře podrobnosti v novém okně. Sekce chybí, dokud modul stránku nesleduje (nejpozději do hodiny po publikování).
+
+Panel vidí jen uživatelé s oprávněním **Zobrazit Google Search Console** (kapitola 14).
 
 ## 10. SEO audit webu
 
@@ -305,7 +308,7 @@ Pole **Adresa obsahuje** vyhledá adresy podle části textu. Sloupec **Hloubka*
 
 Ze seznamu stránek u nálezu i z detailu adresy vede tlačítko **Upravit** (v detailu **Upravit položku obsahu**) přímo do editoru stránky v novém okně, takže chybu můžete hned opravit. Tlačítko se ukáže u stránek s vlastní adresou (Autoroute) a u domovské stránky; u jiných adres (například seznamy nebo stránky jiných modulů) chybí.
 
-Kliknutím na adresu otevřete **Detail adresy**: všechny nálezy stránky s doporučením, odpověď serveru a přesměrování, odkud audit stránku našel a kolik prošlých stránek na ni odkazuje, titulek a popis s délkou, kanonickou adresu, robots, jazyk, nadpisy, obrázky, počet slov, odkazy, jazykové verze a strukturovaná data.
+Kliknutím na adresu otevřete **Detail adresy**: všechny nálezy stránky s doporučením, odpověď serveru a přesměrování, odkud audit stránku našel a kolik prošlých stránek na ni odkazuje, titulek a popis s délkou, kanonickou adresu, robots, jazyk, nadpisy, obrázky, počet slov, odkazy, jazykové verze a strukturovaná data. Se zapnutou indexací (kapitola 11) je tu i karta **Indexace v Googlu** se stavem stránky v indexu a odkazem na detail indexace.
 
 **Srovnání s minulým během:** od druhého vyhodnoceného auditu ukazují karty nahoře i změnu proti minulému běhu (zeleně zlepšení, červeně zhoršení). V tabulce nálezů přibude sloupec **Změna** se změnou počtu stránek (**nové** = nález v minulém běhu nebyl) a pod tabulkami seznam **Vyřešeno od minulého běhu**. Srovnání sleduje počty stránek u jednotlivých nálezů, ne konkrétní stránky.
 
@@ -313,7 +316,102 @@ Kliknutím na adresu otevřete **Detail adresy**: všechny nálezy stránky s do
 
 **Vyhodnotit znovu:** tlačítko nad záložkami (jen s oprávněním *Spravovat*) použije aktuální pravidla na už uložené stránky, aniž by audit znovu procházel web. Hodí se u běhů z doby před aktualizací modulu (tam se jmenuje **Vyhodnotit výsledky**). Opravené stránky ale ukáže až nový audit.
 
-## 11. Widgety na úvodní stránce administrace
+## 11. Indexace
+
+Se zapnutou funkcí **Google Search Console – indexace** se modul průběžně ptá Googlu, zda jsou publikované stránky webu v jeho indexu (stejně jako nástroj **Kontrola adresy URL** v Search Console). Uvidíte tak, které stránky Google zná a zobrazuje ve vyhledávání a proč ostatní ne. Funkce potřebuje funkční připojení k Search Console (kapitola 3) a zapnuté moduly **Contents** a **Autoroute**.
+
+Sledují se všechny publikované stránky s vlastní adresou (část **Autoroute**, například stránky a články) a domovská stránka. Seznam se sám aktualizuje jednou za hodinu: nové stránky přibudou, nepublikované zmizí a u změněných stránek se zaznamená, že je potřeba je zkontrolovat znovu.
+
+### Nastavení indexace
+
+Otevřete **Nastavení → Integrace → Google Search Console**. Pod nastavením SEO auditu je sekce **Indexace**:
+
+| Pole | Co zadat |
+| --- | --- |
+| **Kontrolovat stránky automaticky** | Stránky se kontrolují na pozadí bez vašeho zásahu. Bez zaškrtnutí se kontroluje jen tlačítkem **Zkontrolovat teď**. |
+| **Kontrol za den** | Kolik stránek modul nejvýše zkontroluje za den (1 až 2 000, výchozí 500). Google dovoluje 2 000 kontrol denně na jednu property a tento limit sdílí všechny nástroje, které ho pro stejnou property používají. |
+| **Znovu zkontrolovat po (dnech)** | Za kolik dní se už zkontrolovaná stránka zkontroluje znovu (výchozí 30). |
+| **Povolit odesílání sitemap do Search Console** | Zobrazí na záložce **Sitemapy** tlačítka pro odeslání sitemapy Googlu. Servisní účet pak potřebuje v Search Console oprávnění **Úplné** (kapitola 2, krok 2). Bez zaškrtnutí modul Search Console jen čte. |
+
+Nastavení uložte tlačítkem **Uložit**. Tlačítko **Otevřít indexaci** vede na přehled.
+
+### Jak kontroly probíhají
+
+- Jako první se kontrolují **nové** stránky (ještě nekontrolované nebo se změněnou adresou), potom **změněné** stránky (znovu publikované po poslední kontrole) a nakonec stránky, jejichž poslední kontrola je starší než nastavený počet dní.
+- Denní limit se rozkládá do celého dne: každých 10 minut se zkontroluje jen malá část (u limitu 500 jsou to 4 stránky). Velký web se tak zkontroluje postupně za několik dní.
+- Den kvóty se řídí časem Googlu (pacifický čas), v Česku se kvóta obnovuje kolem 9:00 ráno.
+- Když Google ohlásí vyčerpanou kvótu, kontroly se do jejího obnovení zastaví.
+- Stránka, jejíž kontrola selhala, se zkusí znovu za den.
+
+### Přehled indexace
+
+Otevřete **Nástroje → Analytika → Google Search Console → Indexace**. Stránka má dvě záložky: **Stránky** (tento přehled) a **Sitemapy** (viz níže).
+
+Nahoře vidíte, kolik kontrol se dnes použilo a kdy se kvóta obnoví, zda kontroly běží automaticky, a kdy proběhla poslední synchronizace stránek a poslední kontroly. Uživatelé s oprávněním *Spravovat* tu mají tlačítka:
+
+- **Zkontrolovat teď** aktualizuje seznam stránek a hned zkontroluje až 20 stránek z fronty (v rámci denního limitu, i při vypnuté automatické kontrole),
+- **Synchronizovat stránky** jen aktualizuje seznam sledovaných stránek, nic nekontroluje,
+- **Nastavení** otevře nastavení modulu.
+
+Karty pod tím ukazují počty stránek: **Sledované stránky**, **V indexu**, **Mimo index**, **Zatím nezkontrolováno** a **Kontrola selhala**. Kliknutím na kartu se seznam vyfiltruje. Filtr najdete i v poli **Zobrazit**, pole **Stránka nebo adresa obsahuje** hledá podle názvu nebo adresy.
+
+V seznamu stránek je u každé stránky:
+
+- **název** (otevře **Detail indexace**, viz níže) a adresa,
+- **stav**: **V indexu**, **Mimo index**, **Mimo index (chyba)**, **Zatím nezkontrolováno** nebo **Kontrola selhala**; štítek **změněno** nebo **nová adresa** znamená, že stránka čeká na novou kontrolu,
+- **stav podle Googlu**, například *Odesláno a indexováno*, *Procházeno – momentálně neindexováno* nebo *Vyloučeno značkou noindex*,
+- kdy stránku Google naposledy procházel a kdy ji modul zkontroloval,
+- tlačítko **Search Console** otevře výsledek kontroly přímo v Search Console, tlačítko **Zkontrolovat** stránku hned zkontroluje znovu.
+
+Co dělat s nejčastějšími stavy:
+
+| Stav podle Googlu | Co to znamená a co s tím |
+| --- | --- |
+| **Odesláno a indexováno**, **Indexováno, neodesláno v sitemapě** | Stránka je v indexu. U druhého stavu ji doplňte do sitemapy. |
+| **Objeveno – momentálně neindexováno** | Google o stránce ví, ale zatím ji neprocházel. U nové stránky počkejte, jinak na ni přidejte odkazy z jiných stránek webu. |
+| **Procházeno – momentálně neindexováno** | Google stránku viděl, ale nezařadil ji. Obvykle pomůže obsáhlejší a užitečnější obsah a víc interních odkazů. |
+| **Vyloučeno značkou noindex** | Stránka má zákaz indexace. Pokud má být ve vyhledávání, zákaz odeberte (v SEO nastavení stránky). |
+| **Blokováno v robots.txt** | Google stránku nesmí procházet. Upravte robots.txt. |
+| **Duplicitní…**, **Alternativní stránka se správnou kanonickou značkou** | Google považuje stránku za kopii jiné. Zkontrolujte kanonickou adresu a obsah stránky. |
+| **Nenalezeno (404)**, **Soft 404**, **Chyba serveru (5xx)**, **Chyba přesměrování** | Google stránku nenačetl. Zkontrolujte, že stránka funguje (pomůže i SEO audit, kapitola 10). |
+| **Google adresu nezná** | Google stránku zatím nenašel. Přidejte ji do sitemapy a odkažte na ni z jiných stránek. |
+
+### Důvody podle Googlu
+
+Karta **Důvody podle Googlu** seskupí zkontrolované stránky podle stavu, který ohlásil Google (například *Procházeno – momentálně neindexováno* nebo *Vyloučeno značkou noindex*). Stavy mimo index jsou nahoře, u každého je počet stránek. Kliknutím na stav se seznam vyfiltruje jen na tyto stránky; filtr zrušíte odkazem **Zrušit filtr důvodu**. Hodí se to pro hromadné opravy: všechny stránky se stejným důvodem mívají stejnou příčinu.
+
+Po aktualizaci modulu se karta naplní po nejbližší synchronizaci stránek (do hodiny, nebo tlačítkem **Synchronizovat stránky**).
+
+### Detail indexace
+
+Kliknutím na název stránky v přehledu (nebo tlačítkem **Detail indexace** v panelu editoru či v SEO auditu) otevřete celý výsledek poslední kontroly:
+
+- **Stav v Googlu:** stav a důvod, kdy proběhla kontrola, zda indexaci nebrání noindex (**Indexace povolena**), stav podle **robots.txt**, kdy Google stránku naposledy procházel, jakým robotem (**Chytrý telefon** nebo **Počítač**) a jak dopadlo **Stažení stránky** (například **Úspěšné**, **Nenalezeno (404)**, **Chyba serveru (5xx)**),
+- **Kanonická adresa:** adresa uvedená na stránce a adresa, kterou zvolil Google. Když se liší, ukáže se upozornění: Google považuje stránku za kopii jiné adresy. Ověřte, že stránka není duplikátem a že interní odkazy i sitemapa vedou na adresu, kterou chcete mít ve vyhledávání,
+- **Sitemapy**, ve kterých Google adresu našel,
+- **Odkazující stránky**, které podle Googlu na stránku vedou (nejvýše 20),
+- **Rozšířené výsledky** (například drobečková navigace nebo FAQ) s počtem položek, chyb a varování. Názvy typů a texty problémů posílá Google anglicky.
+
+Tlačítka nahoře: **Upravit položku obsahu** (v novém okně), **Otevřít v Search Console** a **Zkontrolovat znovu** (jen s oprávněním *Spravovat*, při nastaveném připojení a nevyčerpaném denním limitu).
+
+### Sitemapy
+
+Sitemapa je seznam stránek webu pro vyhledávače. Google díky ní rychleji najde nové a změněné stránky. Záložka **Sitemapy** v přehledu indexace ukazuje výsledek poslední kontroly sitemap. Kontrolu spustíte tlačítkem **Zkontrolovat sitemapy** (oprávnění *Spravovat*). Se zapnutou automatickou kontrolou (**Kontrolovat stránky automaticky**) proběhne sama jednou denně. Kontrola sitemap nečerpá denní limit kontrol stránek.
+
+- **Sitemapy v Search Console:** sitemapy odeslané Googlu. U každé uvidíte, kdy byla odeslána a kdy si ji Google naposledy stáhl, kolik adres obsahuje a kolik v ní Google našel chyb a varování. Štítek **čeká na Google** znamená, že ji Google ještě nezpracoval. Podrobnosti chyb najdete v Search Console (**Indexování → Soubory Sitemap**).
+- **Sitemapy webu:** sitemapy, které modul na webu našel. Hledá je v souboru robots.txt (Orchard Core tam uvádí sitemapy modulu **Sitemaps**) a mezi sitemapami odeslanými v Search Console; když žádné nenajde, zkusí adresu `sitemap.xml`. U každé uvidíte výsledek stažení (počet adres, **HTTP 404**, **Nepodařilo se stáhnout**, **Prázdná nebo neplatná**). Sloupec **V Search Console** ukazuje, zda je sitemapa Googlu odeslaná. Štítek **neodesláno** znamená, že o ní Google možná neví.
+- **Porovnání se sledovanými stránkami:** kolik publikovaných stránek **chybí ve sitemapách** a kolik adres je **jen ve sitemapách**.
+  - Stránky, které ve sitemapách chybí, najde Google jen přes odkazy. Zkontrolujte nastavení sitemapy (například které typy obsahu do ní patří). Název stránky otevře detail indexace, tlačítko **Upravit** editor.
+  - Adresy jen ve sitemapách mohou být stránky bez vlastní adresy (seznamy, stránky jiných modulů), nebo adresy smazaného či nepublikovaného obsahu, které do sitemapy nepatří.
+  - Upozornění na adresy **s jiným hostem nebo schématem** (například `http` místo `https` nebo bez `www`) znamená chybu v nastavení webu: takové adresy Google ve sitemapě ignoruje.
+
+**Odeslání sitemapy:** po zaškrtnutí **Povolit odesílání sitemap do Search Console** v nastavení přibude u neodeslané sitemapy webu tlačítko **Odeslat do Search Console** a u odeslaných sitemap **Odeslat znovu** (hodí se po větší změně webu). Google sitemapu zpracuje obvykle během několika dní. Bez povolení odešlete sitemapu přímo v Search Console (**Indexování → Soubory Sitemap → Přidat nový soubor Sitemap**).
+
+### Co kontrola nedělá
+
+Kontrola indexace nežádá o indexaci jednotlivých stránek a kromě výslovného odeslání sitemapy (viz výše) nic neodesílá Googlu, jen čte stav. O indexaci stránky můžete požádat ručně v Search Console (tlačítko **Search Console** u stránky, pak **Požádat o indexování**).
+
+## 12. Widgety na úvodní stránce administrace
 
 Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete data zobrazit i na úvodní stránce administrace (Admin Dashboard).
 
@@ -329,27 +427,27 @@ Se zapnutou funkcí **Google Search Console – widgety dashboardu** můžete da
 
 Widget můžete přidat víckrát, například jeden s výkonem a druhý s nejčastějšími dotazy. Velikost a pořadí widgetů nastavíte v režimu úprav dashboardu. Štítek vpravo nahoře ukazuje délku období (po najetí myší i přesná data). Tlačítko **Přehled Google Search Console** otevře celý přehled se stejným obdobím.
 
-Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 14). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
+Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovaný modul nebo chybu spojení (kapitola 15). Uživatelé, kteří smí modul spravovat, u hlášky uvidí i odkaz **Nastavení**.
 
-## 12. Bezpečnost klíče
+## 13. Bezpečnost klíče
 
 - Klíč servisního účtu je v databázi webu uložený šifrovaně a v administraci se nikdy nezobrazuje.
-- Servisní účet potřebuje v Search Console jen oprávnění ke čtení. Nedávejte mu roli Vlastník.
+- Servisní účet potřebuje v Search Console jen oprávnění ke čtení (**Omezené**). Oprávnění **Úplné** mu dejte, jen pokud chcete z modulu odesílat sitemapy. Nedávejte mu roli Vlastník.
 - Šifrovací klíče jsou uložené u webu (ve složce `App_Data`). Když se web přesune na jiný server bez této složky, nebo se nastavení přenese na jiný web, klíč nepůjde přečíst a přehled se bude chovat jako nenakonfigurovaný. Stačí v nastavení vložit klíč znovu.
 - Když klíč někdo mohl vidět (třeba ležel ve sdílené složce), vytvořte v Google Cloud Console u servisního účtu nový klíč, vložte ho do nastavení a starý klíč v Google Cloud Console smažte.
 
-## 13. Kdo smí modul používat
+## 14. Kdo smí modul používat
 
 Role **Administrator** má přístup automaticky. Jiné roli oprávnění přidělíte v **Zabezpečení → Role**:
 
 | Oprávnění | Co povoluje |
 | --- | --- |
-| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu a výsledky SEO auditu |
-| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu; zahrnuje i zobrazení přehledu a widgetů |
+| **Zobrazit Google Search Console** | přehled, příležitosti, srovnání, kanibalizace, detail, widgety na úvodní stránce, panel v editoru obsahu, výsledky SEO auditu, přehled a detail indexace, sitemapy |
+| **Spravovat Google Search Console** | nastavení modulu, test připojení, spuštění, zastavení a nové vyhodnocení SEO auditu, ruční kontrola a synchronizace indexace, kontrola a odeslání sitemap; zahrnuje i zobrazení přehledu a widgetů |
 
 Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *Spravovat* neotevře, přidejte jí také oprávnění ke správě nastavení webu. Pro widgety na úvodní stránce potřebuje role přístup k úvodní stránce administrace a oprávnění zobrazit obsah typu **Google Search Console**.
 
-## 14. Časté problémy
+## 15. Časté problémy
 
 | Hláška nebo problém | Řešení |
 | --- | --- |
@@ -373,7 +471,7 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | Panel píše, že položka není publikovaná | Google zná jen publikované stránky. Po publikování se data objeví, až Google stránku najde (obvykle za několik dní až týdnů). |
 | Panel nemá žádná data, i když stránka ve vyhledávání je | Zkontrolujte, že property v nastavení odpovídá adrese webu (kapitola 3). Po změně adresy stránky Google zná zatím jen starou adresu, data pro novou přibudou postupně. |
 | Názvy zemí jsou anglicky | Prohlížeč má vypnutý JavaScript nebo je velmi starý. České názvy doplňuje prohlížeč. |
-| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 12). Vložte klíč znovu. |
+| Po přesunu webu přehled přestal fungovat | Klíč nejde dešifrovat (kapitola 13). Vložte klíč znovu. |
 | Položka **SEO audit** v menu chybí | Není zapnutá funkce **Google Search Console – SEO audit webu**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
 | **Výchozí adresa není nastavená** | V nastavení auditu vyplňte **Výchozí adresu**, nebo v **Nastavení → Obecné** základní URL webu (kapitola 10). |
 | Tlačítko **Spustit audit** chybí | Audit může spouštět jen uživatel s oprávněním **Spravovat Google Search Console**. |
@@ -385,3 +483,14 @@ Stránku nastavení navíc hlídá OrchardCore: pokud se roli s oprávněním *S
 | U stránky chybí tlačítko **Upravit** | Stránka nemá vlastní adresu z Autoroute (je to třeba seznam, výsledek hledání nebo stránka jiného modulu), adresa se od auditu změnila, nebo audit procházel jinou doménu než tento web. |
 | Panel v editoru nemá sekci SEO audit | Funkce SEO audit není zapnutá, žádný audit ještě není vyhodnocený, nebo audit stránku neprošel (limit stránek, žádný odkaz ani záznam ve sitemapě). |
 | Ve výsledcích je mnoho stránek **Nenačteno** | Web odpovídá pomalu nebo je přetížený. Zvyšte **Prodlevu mezi požadavky**. |
+| Položka **Indexace** v menu chybí | Není zapnutá funkce **Google Search Console – indexace**, nebo nemáte oprávnění **Zobrazit Google Search Console**. |
+| Indexace nesleduje žádné stránky | Seznam se plní při synchronizaci (jednou za hodinu, nebo tlačítkem **Synchronizovat stránky**). Sledují se jen publikované stránky s adresou z Autoroute a domovská stránka. |
+| Panel v editoru nebo detail adresy v auditu nemá sekci **Indexace v Googlu** | Funkce indexace není zapnutá, nebo modul stránku zatím nesleduje (synchronizace probíhá jednou za hodinu). U adresy v auditu se sekce ukáže jen pro stránky s vlastní adresou (Autoroute) a domovskou stránku. |
+| Na záložce **Sitemapy** jsou sitemapy webu **Nepodařilo se stáhnout** | Web se nedokáže připojit sám k sobě na veřejné adrese (např. za proxy nebo na vývojovém počítači). Ověřte, že adresa sitemapy jde otevřít ze serveru webu. |
+| Sitemapy webu mají **HTTP 404** u `sitemap.xml` | Web nemá sitemapu na výchozí adrese a robots.txt žádnou neuvádí. Zapněte modul **Sitemaps** a sitemapu vytvořte (**Konfigurace → SEO → Sitemaps**), případně ji uveďte v robots.txt. |
+| Odeslání sitemapy skončí hláškou **Google sitemapu odmítl** | Servisní účet nemá v Search Console oprávnění **Úplné** (kapitola 2, krok 2), nebo sitemapa leží mimo property. |
+| Karta **Důvody podle Googlu** chybí | Žádná stránka zatím nemá výsledek kontroly, nebo po aktualizaci modulu ještě neproběhla synchronizace stránek. |
+| **Adresy stránek nejde sestavit: property v Search Console je typu doména…** | U property typu doména (`sc-domain:`) musí být v **Nastavení → Obecné** vyplněná základní URL webu, jinak modul neví, na jaké adrese stránky jsou. |
+| Stránky zůstávají **Zatím nezkontrolováno** | Automatická kontrola je vypnutá, denní limit je vyčerpaný, nebo se kontroly zastavily kvůli chybě (červená hláška nahoře v přehledu). Velký web se kontroluje postupně několik dní. |
+| Kontrola stránky selhala: **Google adresu nezkontroloval** | Adresa stránky nepatří do property v Search Console (např. jiná doména nebo `www`). Zkontrolujte property (kapitola 2, krok 3) a základní URL webu. |
+| Stav podle Googlu je anglicky | Google vrátil stav, který modul zatím nezná. Význam najdete v nápovědě Search Console. |

@@ -1,0 +1,330 @@
+@model PV.GoogleSearchConsoleModule.Controllers.IndexingSitemapsViewModel
+@using PV.GoogleSearchConsoleModule
+@using PV.GoogleSearchConsoleModule.Indexing.Models
+@using PV.GoogleSearchConsoleModule.Indexing.Services
+@*
+    Záložka Sitemapy (IndexingController.Sitemaps): sitemapy odeslané v Search Console, sitemapy nalezené na webu
+    a porovnání jejich adres se sledovanými stránkami z poslední kontroly; ruční kontrola a volitelné odeslání.
+*@
+@{
+    ViewData["Title"] = T["Sitemaps"].Value;
+    const string Area = "PV.GoogleSearchConsoleModule";
+    var report = Model.Report;
+    var settingsUrl = Url.Action("Index", "Admin", new { area = "OrchardCore.Settings", groupId = PV.GoogleSearchConsoleModule.Drivers.GoogleSearchConsoleSettingsDisplayDriver.GroupId });
+    var canSubmit = Model.CanManage && Model.AllowSubmit && Model.IsConfigured;
+
+    string Date(DateTime? value) => value?.ToLocalTime().ToString("g") ?? "—";
+
+    string SourceName(IndexingSitemapSource source) => source switch
+    {
+        IndexingSitemapSource.RobotsTxt => T["robots.txt"].Value,
+        IndexingSitemapSource.SearchConsole => T["Search Console"].Value,
+        IndexingSitemapSource.Default => T["default address"].Value,
+        _ => T["sitemap index"].Value,
+    };
+
+    bool IsSubmitted(string url) => report!.GoogleSitemaps.Any(g => IndexingTexts.IsSameUrl(g.Path, url));
+}
+
+<style asp-name="@ResourceManagementOptionsConfiguration.StylesResourceName"></style>
+
+<div class="search-console-dashboard">
+    <h1>@T["Indexing"]</h1>
+    <p class="text-body-secondary">
+        @T["The module compares the sitemaps of the website with the sitemaps submitted in Search Console and with the published pages it tracks. Sitemaps help Google find new and changed pages."]
+    </p>
+
+    <partial name="_Tabs" model="@("Sitemaps")" />
+
+    @if (!Model.IsConfigured)
+    {
+        <div class="alert alert-warning">
+            @T["Google Search Console is not configured."]
+            @if (Model.CanManage)
+            {
+                <a href="@settingsUrl" class="alert-link">@T["Settings"]</a>
+            }
+        </div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-grow-1">
+                <div>@T["Last check: {0}.", report != null ? Date(report.CheckedUtc) : T["never"].Value]</div>
+                <div class="small text-body-secondary">
+                    @(Model.AutoInspect ? T["The sitemaps are checked automatically once a day."] : T["Automatic inspections are turned off; the sitemaps are checked only manually."])
+                </div>
+                @if (Model.IsBusy)
+                {
+                    <div class="small text-info-emphasis">@T["Inspections are running right now."]</div>
+                }
+            </div>
+            @if (Model.CanManage)
+            {
+                <form method="post" asp-action="RefreshSitemaps" asp-controller="Indexing" asp-route-area="@Area">
+                    <button type="submit" class="btn btn-primary" disabled="@(!Model.IsConfigured)">@T["Check sitemaps"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (report == null)
+    {
+        <p>@T["The sitemaps have not been checked yet."]</p>
+    }
+    else
+    {
+        @if (Model.GoogleErrorMessage != null)
+        {
+            <div class="alert alert-danger">@T["The sitemaps from Search Console could not be loaded:"] @Model.GoogleErrorMessage</div>
+        }
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Sitemaps in Search Console"]</h2>
+                @if (report.GoogleSitemaps.Count == 0)
+                {
+                    <p class="mb-0">@(Model.GoogleErrorMessage == null ? T["No sitemap is submitted in Search Console."] : T["The list is not available."])</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>@T["Sitemap"]</th>
+                                    <th>@T["Submitted"]</th>
+                                    <th>@T["Downloaded by Google"]</th>
+                                    <th class="text-end">@T["Addresses"]</th>
+                                    <th class="text-end">@T["Errors"]</th>
+                                    <th class="text-end">@T["Warnings"]</th>
+                                    @if (canSubmit)
+                                    {
+                                        <th></th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var sitemap in report.GoogleSitemaps)
+                                {
+                                    <tr>
+                                        <td class="text-break">
+                                            <a href="@sitemap.Path" target="_blank" rel="noopener noreferrer">@sitemap.Path</a>
+                                            @if (sitemap.IsIndex)
+                                            {
+                                                <span class="badge text-bg-light">@T["index"]</span>
+                                            }
+                                            @if (sitemap.IsPending)
+                                            {
+                                                <span class="badge text-bg-info">@T["waiting for Google"]</span>
+                                            }
+                                        </td>
+                                        <td class="text-nowrap">@Date(sitemap.LastSubmittedUtc)</td>
+                                        <td class="text-nowrap">@Date(sitemap.LastDownloadedUtc)</td>
+                                        <td class="text-end">@sitemap.Submitted.ToString("N0")</td>
+                                        <td class="text-end @(sitemap.Errors > 0 ? "text-danger fw-bold" : null)">@sitemap.Errors.ToString("N0")</td>
+                                        <td class="text-end @(sitemap.Warnings > 0 ? "text-warning-emphasis" : null)">@sitemap.Warnings.ToString("N0")</td>
+                                        @if (canSubmit)
+                                        {
+                                            <td class="text-end">
+                                                <form method="post" asp-action="SubmitSitemap" asp-controller="Indexing" asp-route-area="@Area" class="d-inline">
+                                                    <input type="hidden" name="url" value="@sitemap.Path" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@T["Submit again"]</button>
+                                                </form>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-body-secondary mt-2 mb-0">@T["Errors and warnings are described in Search Console (Indexing → Sitemaps)."]</p>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Sitemaps of the website"]</h2>
+                <p class="small text-body-secondary">@T["Found in robots.txt (Orchard Core lists the sitemaps of the Sitemaps module there) and in Search Console; without them, sitemap.xml is tried."]</p>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>@T["Sitemap"]</th>
+                                <th>@T["Found in"]</th>
+                                <th>@T["Result"]</th>
+                                <th>@T["In Search Console"]</th>
+                                @if (canSubmit)
+                                {
+                                    <th></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sitemap in report.SiteSitemaps)
+                            {
+                                var submitted = IsSubmitted(sitemap.Url);
+                                var loaded = sitemap.StatusCode is >= 200 and < 300;
+                                <tr>
+                                    <td class="text-break"><a href="@sitemap.Url" target="_blank" rel="noopener noreferrer">@sitemap.Url</a></td>
+                                    <td>@SourceName(sitemap.Source)</td>
+                                    <td>
+                                        @if (sitemap.StatusCode == 0)
+                                        {
+                                            <span class="text-danger">@T["Could not be downloaded"]</span>
+                                        }
+                                        else if (!loaded)
+                                        {
+                                            <span class="text-danger">@T["HTTP {0}", sitemap.StatusCode]</span>
+                                        }
+                                        else if (sitemap.UrlCount == 0)
+                                        {
+                                            <span class="text-warning-emphasis">@T["Empty or invalid"]</span>
+                                        }
+                                        else if (sitemap.IsIndex)
+                                        {
+                                            @T["Index of {0} sitemaps", sitemap.UrlCount]
+                                        }
+                                        else
+                                        {
+                                            @T["{0} addresses", sitemap.UrlCount.ToString("N0")]
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (submitted)
+                                        {
+                                            <span class="badge text-bg-success">@T["submitted"]</span>
+                                        }
+                                        else if (sitemap.Source == IndexingSitemapSource.Index)
+                                        {
+                                            <span class="text-body-secondary small">@T["through the index"]</span>
+                                        }
+                                        else if (loaded && sitemap.UrlCount > 0)
+                                        {
+                                            <span class="badge text-bg-warning">@T["not submitted"]</span>
+                                        }
+                                    </td>
+                                    @if (canSubmit)
+                                    {
+                                        <td class="text-end">
+                                            @if (!submitted && sitemap.Source != IndexingSitemapSource.Index && loaded && sitemap.UrlCount > 0)
+                                            {
+                                                <form method="post" asp-action="SubmitSitemap" asp-controller="Indexing" asp-route-area="@Area" class="d-inline">
+                                                    <input type="hidden" name="url" value="@sitemap.Url" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">@T["Submit to Search Console"]</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (report.LimitReached)
+                {
+                    <p class="small text-warning-emphasis mt-2 mb-0">@T["The limit of sitemap files or addresses was reached; the comparison is incomplete."]</p>
+                }
+                @if (Model.CanManage && !Model.AllowSubmit && report.SiteSitemaps.Any(s => s.Source != IndexingSitemapSource.Index && !IsSubmitted(s.Url) && s.UrlCount > 0))
+                {
+                    <p class="small text-body-secondary mt-2 mb-0">
+                        @T["A sitemap that is not submitted can be submitted in Search Console, or here after allowing it in the settings."]
+                        <a href="@settingsUrl">@T["Settings"]</a>
+                    </p>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@T["Comparison with tracked pages"]</h2>
+                @if (!report.Compared)
+                {
+                    <p class="mb-0">@T["No address could be read from the sitemaps of the website, so the comparison was not made."]</p>
+                }
+                else
+                {
+                    <div class="row g-3 mb-3">
+                        <div class="col-6 col-lg-3">
+                            <div class="small text-body-secondary">@T["Tracked pages"]</div>
+                            <div class="gsc-metric-value">@report.TrackedCount.ToString("N0")</div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="small text-body-secondary">@T["Addresses in sitemaps"]</div>
+                            <div class="gsc-metric-value">@report.SitemapUrlCount.ToString("N0")</div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="small text-body-secondary">@T["Missing from sitemaps"]</div>
+                            <div class="gsc-metric-value @(report.MissingCount > 0 ? "text-warning-emphasis" : null)">@report.MissingCount.ToString("N0")</div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="small text-body-secondary">@T["Only in sitemaps"]</div>
+                            <div class="gsc-metric-value">@report.NotTrackedCount.ToString("N0")</div>
+                        </div>
+                    </div>
+
+                    @if (report.OtherHostCount > 0)
+                    {
+                        <div class="alert alert-warning py-2">
+                            @T["{0} addresses in the sitemaps have a different host or scheme than the website, for example {1}. Google ignores sitemap addresses outside the property.", report.OtherHostCount.ToString("N0"), report.OtherHostExample ?? string.Empty]
+                        </div>
+                    }
+
+                    @if (report.MissingCount > 0)
+                    {
+                        <details class="mb-3" open>
+                            <summary class="fw-bold">@T["Published pages missing from sitemaps ({0})", report.MissingCount.ToString("N0")]</summary>
+                            <p class="small text-body-secondary mt-2">@T["Google can still find these pages through links, but a sitemap speeds it up. Check the sitemap settings (for example the content types included in the sitemap), or exclude the page from search on purpose."]</p>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <tbody>
+                                        @foreach (var item in report.Missing)
+                                        {
+                                            <tr>
+                                                <td class="gsc-truncate" title="@item.Url">
+                                                    <a href="@Url.Action("Detail", "Indexing", new { area = Area, contentItemId = item.ContentItemId })">@(string.IsNullOrEmpty(item.DisplayText) ? item.ContentItemId : item.DisplayText)</a>
+                                                    <div class="small text-truncate"><a href="@item.Url" target="_blank" rel="noopener noreferrer" class="text-body-secondary">@item.Url</a></div>
+                                                </td>
+                                                <td class="text-end">
+                                                    <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Edit", "Admin", new { area = "OrchardCore.Contents", contentItemId = item.ContentItemId })" target="_blank" rel="noopener">@T["Edit"]</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (report.MissingCount > report.Missing.Count)
+                            {
+                                <p class="small text-body-secondary mt-2 mb-0">@T["Showing the first {0}.", report.Missing.Count]</p>
+                            }
+                        </details>
+                    }
+
+                    @if (report.NotTrackedCount > 0)
+                    {
+                        <details>
+                            <summary class="fw-bold">@T["Sitemap addresses that are not tracked pages ({0})", report.NotTrackedCount.ToString("N0")]</summary>
+                            <p class="small text-body-secondary mt-2">@T["These can be pages without their own address (lists, other modules) or addresses of deleted or unpublished content. Addresses of content that no longer exists should not be in the sitemap."]</p>
+                            <ul class="small mb-0">
+                                @foreach (var url in report.NotTracked)
+                                {
+                                    <li class="text-break"><a href="@url" target="_blank" rel="noopener noreferrer">@url</a></li>
+                                }
+                            </ul>
+                            @if (report.NotTrackedCount > report.NotTracked.Count)
+                            {
+                                <p class="small text-body-secondary mt-2 mb-0">@T["Showing the first {0}.", report.NotTracked.Count]</p>
+                            }
+                        </details>
+                    }
+
+                    @if (report.MissingCount == 0 && report.NotTrackedCount == 0)
+                    {
+                        <p class="mb-0 text-success">@T["The sitemaps contain exactly the tracked pages."]</p>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
