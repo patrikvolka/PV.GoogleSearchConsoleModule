@@ -31,26 +31,27 @@
             },
         });
 
+    // Texty s argumenty přes GetString: T[...] vrací LocalizedHtmlString, jehož Value je nenaformátovaný text ({0})
     var components = new (string Name, int? Score, string Note, string? Unavailable, int Weight)[]
     {
         (
             T["SEO audit"].Value,
             state.AuditScore,
-            state.AuditRunUtc is { } auditUtc ? T["Audit from {0}", auditUtc.ToLocalTime().ToString("g")].Value : string.Empty,
+            state.AuditRunUtc is { } auditUtc ? T.GetString("Audit from {0}", auditUtc.ToLocalTime().ToString("g")).Value : string.Empty,
             !Model.AvailableSources.Contains(SeoTaskSource.Audit) ? T["The SEO audit feature is not enabled."].Value : T["No evaluated audit yet."].Value,
             SeoTaskScoring.AuditWeight
         ),
         (
             T["Pages in the Google index"].Value,
             state.IndexedPercent,
-            T["{0} inspected pages", state.IndexingInspected].Value,
+            T.GetString("{0} inspected pages", state.IndexingInspected).Value,
             !Model.AvailableSources.Contains(SeoTaskSource.Indexing) ? T["The indexing feature is not enabled."].Value : T["No inspected pages yet."].Value,
             SeoTaskScoring.IndexingWeight
         ),
         (
             T["Page speed"].Value,
             state.SpeedScore,
-            T["{0} measurements", state.SpeedMeasured].Value,
+            T.GetString("{0} measurements", state.SpeedMeasured).Value,
             !Model.AvailableSources.Contains(SeoTaskSource.PageSpeed) ? T["The page speed feature is not enabled."].Value : T["No measured pages yet."].Value,
             SeoTaskScoring.SpeedWeight
         ),
