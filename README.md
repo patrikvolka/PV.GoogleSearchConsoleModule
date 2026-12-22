@@ -591,7 +591,10 @@ Console API (it works even without a configured module).
   address), **title and description** (missing, length 30–60 and 70–160 characters, duplicates), **structure** (H1
   missing / multiple, skipped heading level, images without `alt`, fewer than 200 words, missing `lang`),
   **structured data** (invalid JSON; required and recommended properties of common Google types per
-  `SeoAuditStructuredData`, including `@graph` and nested objects; blocks truncated by the parser are skipped),
+  `SeoAuditStructuredData`, including `@graph` and nested objects; "at least N of" rules in `_minimumOf`, e.g.
+  `SoftwareApplication` / `WebApplication` / `MobileApplication` need at least two of `offers`, `aggregateRating`,
+  `applicationCategory`, `operatingSystem`, reported as `Type.(a / b / …) ≥ N`; blocks truncated by the parser are
+  skipped),
   **links** (orphan = a page only from the sitemap without a link from crawled pages, depth over 3, a page without
   internal links).
 - Content rules (title, description, structure, orphans, depth) are evaluated only for indexable pages (HTML 200

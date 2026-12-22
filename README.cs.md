@@ -562,7 +562,9 @@ pravidla (nálezy se závažností a skóre). Na Search Console API nezávisí (
   **titulek a popis** (chybí, délka 30–60 a 70–160 znaků, duplicity), **struktura** (H1 chybí / více, přeskočená úroveň
   nadpisu, obrázky bez `alt`, méně než 200 slov, chybí `lang`), **strukturovaná data** (neplatný JSON; povinné
   a doporučené vlastnosti běžných typů Google podle `SeoAuditStructuredData`, včetně `@graph` a vnořených objektů;
-  bloky zkrácené parserem se přeskočí), **odkazy** (sirotek = stránka jen ze sitemapy bez odkazu z prošlých stránek,
+  pravidla „aspoň N z“ v `_minimumOf`, např. `SoftwareApplication` / `WebApplication` / `MobileApplication` potřebují
+  aspoň dvě z `offers`, `aggregateRating`, `applicationCategory`, `operatingSystem`, hlášeno jako
+  `Typ.(a / b / …) ≥ N`; bloky zkrácené parserem se přeskočí), **odkazy** (sirotek = stránka jen ze sitemapy bez odkazu z prošlých stránek,
   hloubka nad 3, stránka bez interních odkazů).
 - Obsahová pravidla (titulek, popis, struktura, sirotci, hloubka) se vyhodnocují jen u indexovatelných stránek
   (HTML 200 bez `noindex` a s canonical na sebe). Cíle odkazů, canonical a hreflang se posuzují jen u prošlých adres.

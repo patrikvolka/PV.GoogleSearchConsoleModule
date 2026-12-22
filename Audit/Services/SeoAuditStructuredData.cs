@@ -46,6 +46,8 @@ namespace PV.GoogleSearchConsoleModule.Audit.Services
             ["VideoObject"] = ([["name"], ["thumbnailUrl"], ["uploadDate"]], [["description"], ["duration"], ["contentUrl", "embedUrl"]]),
             ["Course"] = ([["name"], ["description"]], [["provider"]]),
             ["SoftwareApplication"] = ([["name"]], [["offers"], ["aggregateRating", "review"], ["applicationCategory"], ["operatingSystem"]]),
+            ["WebApplication"] = ([["name"]], [["offers"], ["aggregateRating", "review"], ["applicationCategory"], ["operatingSystem"]]),
+            ["MobileApplication"] = ([["name"]], [["offers"], ["aggregateRating", "review"], ["applicationCategory"], ["operatingSystem"]]),
             ["LocalBusiness"] = ([["name"], ["address"]], [["telephone"], ["openingHoursSpecification"], ["geo"], ["url"]]),
             ["Organization"] = ([], [["name"], ["url"], ["logo"]]),
             ["Person"] = ([["name"]], []),
@@ -54,6 +56,18 @@ namespace PV.GoogleSearchConsoleModule.Audit.Services
             ["NewsArticle"] = ([], [["headline"], ["image"], ["datePublished"], ["author"]]),
             ["BlogPosting"] = ([], [["headline"], ["image"], ["datePublished"], ["author"]]),
             ["Dataset"] = ([["name"], ["description"]], []),
+        };
+
+        /// <summary>
+        /// Povinná pravidla typu „aspoň N z vlastností“ (doplněk ke skupinám v <see cref="_types"/>, kde stačí jedna).
+        /// Aplikace: Test výsledků s rozšířenými informacemi hlásí jako kritickou chybu, když objekt nemá aspoň dvě
+        /// z vlastností <c>offers</c>, <c>aggregateRating</c>, <c>applicationCategory</c> a <c>operatingSystem</c>.
+        /// </summary>
+        private static readonly Dictionary<string, (int Minimum, string[] Names)[]> _minimumOf = new(StringComparer.Ordinal)
+        {
+            ["SoftwareApplication"] = [(2, ["offers", "aggregateRating", "applicationCategory", "operatingSystem"])],
+            ["WebApplication"] = [(2, ["offers", "aggregateRating", "applicationCategory", "operatingSystem"])],
+            ["MobileApplication"] = [(2, ["offers", "aggregateRating", "applicationCategory", "operatingSystem"])],
         };
 
         /// <summary>
@@ -123,6 +137,11 @@ namespace PV.GoogleSearchConsoleModule.Audit.Services
                             AddMissing(element, type, rules.Required, required);
                             AddMissing(element, type, rules.Recommended, recommended);
                         }
+
+                        if (_minimumOf.TryGetValue(type, out var minimumRules))
+                        {
+                            AddMissingMinimum(element, type, minimumRules, required);
+                        }
                     }
 
                     foreach (var property in element.EnumerateObject())
@@ -151,6 +170,25 @@ namespace PV.GoogleSearchConsoleModule.Audit.Services
                 if (!group.Any(name => HasValue(element, name)))
                 {
                     missing.Add(type + "." + string.Join(" / ", group));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Zapíše pravidla „aspoň N z vlastností“, která objekt nesplňuje, ve tvaru
+        /// <c>Typ.(a / b / c) ≥ N</c>.
+        /// </summary>
+        /// <param name="element">Objekt.</param>
+        /// <param name="type">Typ objektu.</param>
+        /// <param name="rules">Pravidla: nejmenší počet a vlastnosti, ze kterých se počítá.</param>
+        /// <param name="missing">Seznam chybějících vlastností.</param>
+        private static void AddMissingMinimum(JsonElement element, string type, (int Minimum, string[] Names)[] rules, List<string> missing)
+        {
+            foreach (var (minimum, names) in rules)
+            {
+                if (names.Count(name => HasValue(element, name)) < minimum)
+                {
+                    missing.Add($"{type}.({string.Join(" / ", names)}) ≥ {minimum}");
                 }
             }
         }
