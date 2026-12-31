@@ -643,7 +643,7 @@ Když widget místo dat ukazuje hlášku, popisuje příčinu: nenakonfigurovan�
 
 ## 17. Kdo smí modul používat
 
-Role **Administrator** má přístup automaticky. Jiné roli oprávnění přidělíte v **Zabezpečení → Role**:
+Role **Administrator** má přístup automaticky. Jiné roli oprávnění přidělíte v **Řízení přístupu → Role**:
 
 | Oprávnění | Co povoluje |
 | --- | --- |
