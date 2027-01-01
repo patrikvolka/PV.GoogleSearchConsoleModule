@@ -68,7 +68,7 @@ namespace PV.GoogleSearchConsoleModule.Indexing.Services
         public const string HttpClientName = "PV.GoogleSearchConsoleModule.Indexing.Sitemaps";
 
         /// <summary>Hlavička User-Agent při stahování sitemap.</summary>
-        public const string UserAgent = "PVSearchConsoleSitemaps/3.0.1 (Orchard Core)";
+        public const string UserAgent = "PVSearchConsoleSitemaps/3.0.2 (Orchard Core)";
 
         /// <summary>Jak často kontrolu sitemap spouští úloha na pozadí.</summary>
         public static readonly TimeSpan RefreshInterval = TimeSpan.FromDays(1);

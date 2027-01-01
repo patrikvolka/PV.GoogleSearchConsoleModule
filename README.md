@@ -2,7 +2,7 @@
 
 **English** · [Čeština](README.cs.md)
 
-An [Orchard Core](https://orchardcore.net) 3.0.1 (.NET 10) module that shows Google Search Console data in the admin:
+An [Orchard Core](https://orchardcore.net) 3.0.2 (.NET 10) module that shows Google Search Console data in the admin:
 clicks, impressions, CTR and average position in Google Search, plus top queries, pages, countries and devices, for
 web as well as image, video, news and Discover search, optionally only for brand or non-brand queries and including
 fresh data. On top of the data it runs SEO analyses (striking-distance opportunities, low CTR for the position,
@@ -25,7 +25,7 @@ License: [MIT](LICENSE).
 
 ## 0. Installation
 
-Requirements: Orchard Core 3.0.1, .NET 10.
+Requirements: Orchard Core 3.0.2, .NET 10.
 
 1. Clone the repository next to your Orchard Core host application.
 2. Add a reference to the module in the host application project:
@@ -65,7 +65,7 @@ Requirements: Orchard Core 3.0.1, .NET 10.
 | Feature `PV.GoogleSearchConsoleModule.History` | "Google Search Console – historie metrik". Daily site totals and monthly snapshots of the top pages and queries (Web type, final data) stored permanently, overview by month and year with the year-over-year change, comparison of two months, totals of a compared period older than 16 months on the Comparison tab. |
 | Dependencies | `PV.GoogleSearchConsoleModule` |
 | License | MIT, no license key |
-| NuGet | `AngleSharp` 1.10.0 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` for the weekly summary), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.1) |
+| NuGet | `AngleSharp` 1.11.4 (HTML parser of the audit), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` for indexing), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` for the weekly summary), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (all 3.0.2) |
 
 The module version matches the Orchard Core version it targets (`<Version>` in the csproj, `Version` in
 `Manifest.cs`, `ModuleVersion` of the resources).
@@ -561,7 +561,7 @@ Console API (it works even without a configured module).
 
 - `SeoAuditCrawler` – BFS from the start address, then the sitemap phase (addresses the crawl did not find). Only the
   same site (`SeoAuditUrl.IsSameSite`: the same host regardless of `www` and scheme, the same port), without
-  fragments, without files by extension (`IsAsset`). User-Agent `PVSeoAudit/3.0.1 (Orchard Core SEO audit)`, robots.txt
+  fragments, without files by extension (`IsAsset`). User-Agent `PVSeoAudit/3.0.2 (Orchard Core SEO audit)`, robots.txt
   group `PVSeoAudit`.
 - Redirects are followed manually (`AllowAutoRedirect = false`, at most 10); a target on the same site is queued with
   the `Redirect` source. HTML is read up to 5 MB, encoding from the header. Errors are stored as the texts `Timeout`,
@@ -571,7 +571,7 @@ Console API (it works even without a configured module).
   (RFC 9309 recommends disallowing on 5xx; the audit is a diagnostic tool, so it crawls on and reports the state in
   the results).
 - `SitemapParser` – `urlset` and `sitemapindex` (at most 20 files, `MaxPages × 2` addresses), `DtdProcessing.Prohibit`.
-- `SeoAuditHtmlParser` – AngleSharp 1.10.0 (the same version as HtmlSanitizer in Orchard Core); limits: 500 internal
+- `SeoAuditHtmlParser` – AngleSharp 1.11.4 (the same version as HtmlSanitizer in Orchard Core); limits: 500 internal
   and 200 external links, 10 JSON-LD blocks of 50,000 characters, 200 headings, texts of 1,000 characters.
 - HttpClient `PV.GoogleSearchConsoleModule.Audit` (timeout 30 s, decompression, `PooledConnectionLifetime` 5 min).
 

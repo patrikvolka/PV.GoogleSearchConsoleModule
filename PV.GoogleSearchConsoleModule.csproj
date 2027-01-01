@@ -7,10 +7,10 @@
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
 		<AssemblyName>PV.GoogleSearchConsoleModule</AssemblyName>
 		<Product>PV.GoogleSearchConsoleModule</Product>
-		<Version>3.0.1</Version>
-		<AssemblyVersion>3.0.1.0</AssemblyVersion>
-		<FileVersion>3.0.1.0</FileVersion>
-		<InformationalVersion>3.0.1</InformationalVersion>
+		<Version>3.0.2</Version>
+		<AssemblyVersion>3.0.2.0</AssemblyVersion>
+		<FileVersion>3.0.2.0</FileVersion>
+		<InformationalVersion>3.0.2</InformationalVersion>
 
 		<Company>Patrik Volka</Company>
 		<Authors>Patrik Volka</Authors>
@@ -21,18 +21,18 @@
 
 	<ItemGroup>
 		<!-- HTML parser SEO auditu (feature PV.GoogleSearchConsoleModule.Audit) -->
-		<PackageReference Include="AngleSharp" Version="1.10.0" />
+		<PackageReference Include="AngleSharp" Version="1.11.4" />
 		<PackageReference Include="Google.Apis.Auth" Version="1.77.0" />
 		<PackageReference Include="Google.Apis.SearchConsole.v1" Version="1.75.0.4234" />
 		<!-- Widgety Admin Dashboardu (feature PV.GoogleSearchConsoleModule.DashboardWidgets) -->
-		<PackageReference Include="OrchardCore.AdminDashboard" Version="3.0.1" />
+		<PackageReference Include="OrchardCore.AdminDashboard" Version="3.0.2" />
 		<!-- AutoroutePartIndex: publikované stránky s adresou pro kontrolu indexace (feature PV.GoogleSearchConsoleModule.Indexing) -->
-		<PackageReference Include="OrchardCore.Autoroute.Core" Version="3.0.1" />
-		<PackageReference Include="OrchardCore.DisplayManagement" Version="3.0.1" />
-		<PackageReference Include="OrchardCore.Email.Abstractions" Version="3.0.1" />
-		<PackageReference Include="OrchardCore.Module.Targets" Version="3.0.1" />
-		<PackageReference Include="OrchardCore.Navigation.Core" Version="3.0.1" />
-		<PackageReference Include="OrchardCore.Settings" Version="3.0.1" />
+		<PackageReference Include="OrchardCore.Autoroute.Core" Version="3.0.2" />
+		<PackageReference Include="OrchardCore.DisplayManagement" Version="3.0.2" />
+		<PackageReference Include="OrchardCore.Email.Abstractions" Version="3.0.2" />
+		<PackageReference Include="OrchardCore.Module.Targets" Version="3.0.2" />
+		<PackageReference Include="OrchardCore.Navigation.Core" Version="3.0.2" />
+		<PackageReference Include="OrchardCore.Settings" Version="3.0.2" />
 	</ItemGroup>
 
 </Project>

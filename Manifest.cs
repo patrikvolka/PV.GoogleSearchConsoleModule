@@ -5,7 +5,7 @@
     Id = "PV.GoogleSearchConsoleModule",
     Author = "Patrik Volka",
     Website = "https://patrik-volka.cz",
-    Version = "3.0.1",
+    Version = "3.0.2",
     Description = "Modul pro zobrazování Google Search Console dat v administraci OrchardCore pomocí Google Search Console API.",
     Category = "SEO"
 )]

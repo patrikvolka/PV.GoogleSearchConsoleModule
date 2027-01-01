@@ -2,7 +2,7 @@
 
 [English](README.md) · **Čeština**
 
-Modul OrchardCore 3.0.1 (.NET 10), který v administraci zobrazuje data z Google Search Console: kliknutí, zobrazení,
+Modul OrchardCore 3.0.2 (.NET 10), který v administraci zobrazuje data z Google Search Console: kliknutí, zobrazení,
 CTR a průměrnou pozici ve vyhledávání Google, nejčastější dotazy, stránky, země a zařízení, pro web i obrázky, videa,
 zprávy a Discover, volitelně jen pro značkové nebo neznačkové dotazy a včetně čerstvých dat. Nad daty počítá SEO
 analýzy (příležitosti „na dosah“, nízké CTR vůči pozici, srovnání s předchozím obdobím a meziročně, kanibalizace)
@@ -20,7 +20,7 @@ Licence: [MIT](LICENSE).
 
 ## 0. Instalace
 
-Požadavky: Orchard Core 3.0.1, .NET 10.
+Požadavky: Orchard Core 3.0.2, .NET 10.
 
 1. Naklonujte repozitář vedle své hostitelské aplikace Orchard Core.
 2. V projektu hostitelské aplikace přidejte odkaz na modul:
@@ -60,7 +60,7 @@ Požadavky: Orchard Core 3.0.1, .NET 10.
 | Feature `PV.GoogleSearchConsoleModule.History` | „Google Search Console – historie metrik“. Denní souhrnné metriky webu a měsíční snímky nejlepších stránek a dotazů (typ Web, finální data) uložené natrvalo, přehled po měsících a letech s meziroční změnou, srovnání dvou měsíců, souhrn srovnávaného období starší než 16 měsíců na záložce Srovnání. |
 | Závislosti | `PV.GoogleSearchConsoleModule` |
 | Licence | MIT, bez licenčního klíče |
-| NuGet | `AngleSharp` 1.10.0 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` pro týdenní souhrn), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.1) |
+| NuGet | `AngleSharp` 1.11.4 (HTML parser auditu), `Google.Apis.Auth` 1.77.0, `Google.Apis.SearchConsole.v1` 1.75.0.4234, `OrchardCore.AdminDashboard`, `OrchardCore.Autoroute.Core` (`AutoroutePartIndex` pro indexaci), `OrchardCore.DisplayManagement`, `OrchardCore.Email.Abstractions` (`IEmailService` pro týdenní souhrn), `OrchardCore.Module.Targets`, `OrchardCore.Navigation.Core`, `OrchardCore.Settings` (vše 3.0.2) |
 
 Verze modulu odpovídá verzi OrchardCore, pro kterou je určený (`<Version>` v csproj, `Version` v `Manifest.cs`,
 `ModuleVersion` u resources).
@@ -534,7 +534,7 @@ pravidla (nálezy se závažností a skóre). Na Search Console API nezávisí (
 
 - `SeoAuditCrawler` – BFS od výchozí adresy, pak fáze sitemapy (adresy, které procházení nenašlo). Jen stejný web
   (`SeoAuditUrl.IsSameSite`: stejný host bez ohledu na `www` a schéma, stejný port), bez fragmentů, bez souborů podle
-  přípony (`IsAsset`). User-Agent `PVSeoAudit/3.0.1 (Orchard Core SEO audit)`, skupina v robots.txt `PVSeoAudit`.
+  přípony (`IsAsset`). User-Agent `PVSeoAudit/3.0.2 (Orchard Core SEO audit)`, skupina v robots.txt `PVSeoAudit`.
 - Přesměrování ručně (`AllowAutoRedirect = false`, nejvýše 10), cíl na stejném webu se zařadí do fronty se zdrojem
   `Redirect`. HTML se čte nejvýše 5 MB, kódování z hlavičky. Chyby se ukládají jako texty `Timeout`,
   `Too many redirects`, `Invalid redirect location` (view je překládá).
@@ -542,7 +542,7 @@ pravidla (nálezy se závažností a skóre). Na Search Console API nezávisí (
   `Allow`, zástupné znaky `*` a `$`, `Crawl-delay`, `Sitemap`. Neúspěšná odpověď nebo chyba sítě = vše povoleno
   (RFC 9309 při 5xx doporučuje zákaz; audit je diagnostika, proto prochází dál a stav ukáže ve výsledcích).
 - `SitemapParser` – `urlset` i `sitemapindex` (nejvýše 20 souborů, `MaxPages × 2` adres), `DtdProcessing.Prohibit`.
-- `SeoAuditHtmlParser` – AngleSharp 1.10.0 (stejná verze jako HtmlSanitizer v OrchardCore); limity: 500 interních
+- `SeoAuditHtmlParser` – AngleSharp 1.11.4 (stejná verze jako HtmlSanitizer v OrchardCore); limity: 500 interních
   a 200 externích odkazů, 10 bloků JSON-LD po 50 000 znacích, 200 nadpisů, texty 1 000 znaků.
 - HttpClient `PV.GoogleSearchConsoleModule.Audit` (timeout 30 s, dekomprese, `PooledConnectionLifetime` 5 min).
 

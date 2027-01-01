@@ -52,7 +52,7 @@ namespace PV.GoogleSearchConsoleModule.Audit.Services
         public const string RobotName = "PVSeoAudit";
 
         /// <summary>Hlavička User-Agent požadavků auditu.</summary>
-        public const string UserAgent = RobotName + "/3.0.1 (Orchard Core SEO audit)";
+        public const string UserAgent = RobotName + "/3.0.2 (Orchard Core SEO audit)";
 
         /// <summary>Nejvyšší počet přesměrování v řetězci.</summary>
         private const int MaxRedirects = 10;
